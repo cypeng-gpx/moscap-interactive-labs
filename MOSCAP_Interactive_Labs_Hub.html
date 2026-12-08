@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MOSCAP 互動物理實驗室總入口｜介面與氧化層缺陷表徵學習套件</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --ink: #0F172A;
+    --body: #334155;
+    --muted: #64748B;
+    --blue: #1D4ED8;
+    --blue-dk: #1E40AF;
+    --sky: #0284C7;
+    --blue-bg: #EFF6FF;
+    --blue-bd: #BFDBFE;
+    --amber: #D97706;
+    --amber-dk: #B45309;
+    --amber-bg: #FFFBEB;
+    --amber-bd: #FDE68A;
+    --red: #DC2626;
+    --red-dk: #B91C1C;
+    --red-bg: #FEF2F2;
+    --red-bd: #FECACA;
+    --green: #059669;
+    --green-dk: #047857;
+    --green-bg: #ECFDF5;
+    --green-bd: #A7F3D0;
+    --purple: #7C3AED;
+    --purple-bg: #F5F3FF;
+    --purple-bd: #DDD6FE;
+    --font: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
+    --mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Shared 5-Page Top Navigation Bar + Language Switcher */
+  .top-nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+  }
+  .nav-inner {
+    max-width: 1380px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; min-height: 52px; flex-wrap: wrap; padding: 6px 0;
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13.8px; font-weight: 800; color: var(--ink); text-decoration: none;
+    white-space: nowrap;
+  }
+  .nav-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--blue), var(--green));
+  }
+  .nav-right {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .nav-link {
+    text-decoration: none; font-size: 11.8px; font-weight: 700;
+    color: var(--body); padding: 5px 8px; border-radius: 8px;
+    border: 1px solid transparent; transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .nav-link:hover { background: var(--bg); border-color: var(--border); color: var(--ink); }
+  .nav-link.active {
+    background: var(--blue-bg); color: var(--blue);
+    border-color: var(--blue-bd);
+  }
+
+  /* Segmented Language Switcher Pill */
+  .lang-switch {
+    display: inline-flex; align-items: center;
+    background: #F1F5F9; border: 1px solid var(--border-strong);
+    border-radius: 999px; padding: 2px; gap: 2px; flex-shrink: 0;
+  }
+  .lang-btn {
+    border: none; background: transparent; color: var(--muted);
+    font-family: var(--font); font-size: 11.8px; font-weight: 800;
+    padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    transition: all 0.15s ease; line-height: 1.2;
+  }
+  .lang-btn:hover { color: var(--ink); }
+  .lang-btn.active {
+    background: var(--blue); color: #FFFFFF;
+    box-shadow: 0 1px 4px rgba(29, 78, 216, 0.28);
+  }
+
+  /* Page Wrapper */
+  .container {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 18px 20px 36px 20px;
+  }
+
+  /* Hero Section */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 55%, #EFF6FF 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px;
+    align-items: center;
+  }
+  .hero::before {
+    content: "";
+    position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--blue) 0%, var(--green) 35%, var(--amber) 70%, var(--red) 100%);
+  }
+  .hero-kicker {
+    display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+  }
+  .badge-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bd); }
+  .badge-green { background: var(--green-bg); color: var(--green-dk); border: 1px solid var(--green-bd); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber-dk); border: 1px solid var(--amber-bd); }
+  .badge-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
+  .badge-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-bd); }
+  .badge-slate { background: #F1F5F9; color: var(--body); border: 1px solid var(--border); }
+
+  .hero h1 {
+    font-size: 24px; font-weight: 900; color: var(--ink);
+    letter-spacing: -0.015em; line-height: 1.25; margin-bottom: 6px;
+  }
+  .hero-desc {
+    font-size: 13.6px; color: var(--body); max-width: 810px; margin-bottom: 11px;
+  }
+  .hero-specs {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .spec-pill {
+    font-size: 11.6px; font-weight: 700; color: var(--muted);
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid var(--border);
+    padding: 3px 9px; border-radius: 7px;
+  }
+  .spec-pill code {
+    font-family: var(--mono); font-size: 11.4px; color: var(--ink); font-weight: 700;
+  }
+
+  .hero-actions {
+    display: flex; flex-direction: column; align-items: stretch; gap: 9px;
+    min-width: 280px;
+  }
+  .btn-slides {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none;
+    background: var(--blue); color: #FFFFFF;
+    border: 1px solid var(--blue);
+    padding: 11px 16px; border-radius: 10px;
+    font-size: 13.3px; font-weight: 800;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22);
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  .btn-slides:hover {
+    background: var(--blue-dk); transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(29, 78, 216, 0.30);
+  }
+  .btn-secondary-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .btn-ghost {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    text-decoration: none; cursor: pointer; font-family: var(--font);
+    background: #FFFFFF; color: var(--body);
+    border: 1px solid var(--border-strong);
+    padding: 7px 10px; border-radius: 8px;
+    font-size: 11.8px; font-weight: 800;
+    transition: all 0.15s ease; white-space: nowrap;
+  }
+  .btn-ghost:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-bg); }
+  .progress-mini {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: #FFFFFF; border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 10px; font-size: 11.8px; font-weight: 700; color: var(--muted);
+  }
+  .progress-bar-wrap {
+    flex: 1; height: 6px; background: #E2E8F0; border-radius: 999px; overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--green));
+    border-radius: 999px; transition: width 0.25s ease;
+  }
+
+  /* Interactive Question Router Section */
+  .router-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .router-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .router-title-wrap { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .router-icon {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: var(--amber-bg); border: 1px solid var(--amber-bd); color: var(--amber-dk);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 900;
+  }
+  .router-head h2 { font-size: 16px; font-weight: 900; color: var(--ink); }
+  .router-sub { font-size: 12.4px; color: var(--muted); font-weight: 600; }
+
+  .router-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-input {
+    font-family: var(--font); font-size: 12.2px; color: var(--ink);
+    background: var(--bg); border: 1px solid var(--border-strong);
+    border-radius: 8px; padding: 5px 10px; width: 280px; max-width: 100%;
+    outline: none; transition: border-color 0.15s, background 0.15s;
+  }
+  .search-input:focus { border-color: var(--blue); background: #FFFFFF; }
+  .btn-clear {
+    font-family: var(--font); font-size: 12px; font-weight: 800;
+    background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 10px; cursor: pointer;
+    transition: all 0.15s; white-space: nowrap;
+  }
+  .btn-clear:hover { color: var(--ink); border-color: var(--border-strong); background: #FFFFFF; }
+  .btn-clear.visible { color: var(--blue); border-color: var(--blue-bd); background: var(--blue-bg); }
+
+  .question-chips {
+    display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 11px;
+  }
+  .q-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--font); font-size: 12.2px; font-weight: 700;
+    color: var(--body); background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 5.5px 11px; border-radius: 999px;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .q-chip:hover {
+    border-color: var(--blue-bd); background: var(--blue-bg); color: var(--blue);
+    transform: translateY(-1px);
+  }
+  .q-chip .q-lab-dot {
+    width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+  }
+  .dot-l1 { background: var(--blue); }
+  .dot-l2 { background: var(--green); }
+  .dot-l3 { background: var(--amber); }
+  .dot-l4 { background: var(--red); }
+  .dot-l5 { background: var(--purple); }
+
+  .q-chip.active {
+    background: var(--ink); color: #FFFFFF; border-color: var(--ink);
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.2);
+  }
+  .q-chip.hidden-chip { display: none; }
+
+  /* Preview Guidance Banner */
+  .guidance-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap;
+    background: #F1F5F9; border: 1px dashed var(--border-strong);
+    border-radius: 10px; padding: 10px 14px;
+    transition: all 0.2s ease;
+  }
+  .guidance-bar.state-l1 { background: var(--blue-bg); border: 1px solid var(--blue-bd); }
+  .guidance-bar.state-l2 { background: var(--green-bg); border: 1px solid var(--green-bd); }
+  .guidance-bar.state-l3 { background: var(--amber-bg); border: 1px solid var(--amber-bd); }
+  .guidance-bar.state-l4 { background: var(--red-bg); border: 1px solid var(--red-bd); }
+  .guidance-bar.state-l5 { background: var(--purple-bg); border: 1px solid var(--purple-bd); }
+
+  .guidance-main { flex: 1; min-width: 260px; }
+  .guidance-meta {
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 3px;
+  }
+  .guidance-title { font-size: 13px; font-weight: 900; color: var(--ink); }
+  .guidance-text { font-size: 12.9px; color: var(--body); line-height: 1.5; }
+  .guidance-tip {
+    font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px;
+  }
+  .guidance-cta {
+    display: inline-flex; align-items: center; gap: 6px;
+    text-decoration: none; white-space: nowrap;
+    padding: 8px 14px; border-radius: 9px;
+    font-size: 12.8px; font-weight: 800; color: #FFFFFF;
+    background: var(--blue); transition: all 0.15s ease;
+  }
+  .guidance-cta:hover { filter: brightness(0.92); transform: translateY(-1px); }
+  .guidance-cta.cta-l1 { background: var(--blue); }
+  .guidance-cta.cta-l2 { background: var(--green); }
+  .guidance-cta.cta-l3 { background: var(--amber-dk); }
+  .guidance-cta.cta-l4 { background: var(--red); }
+  .guidance-cta.cta-l5 { background: var(--purple); }
+
+  /* Section Header */
+  .section-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin: 6px 2px 11px 2px;
+  }
+  .section-head h2 { font-size: 17px; font-weight: 900; color: var(--ink); }
+  .section-head span { font-size: 12.4px; font-weight: 600; color: var(--muted); }
+
+  /* Four Lab Entry Cards Grid */
+  .labs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+  .lab-card {
+    position: relative;
+    display: flex; flex-direction: column;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px 15px 18px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, opacity 0.2s ease;
+    overflow: hidden;
+  }
+  .lab-card::before {
+    content: "";
+    position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  }
+  .lab-card[data-lab="lab1"]::before { background: linear-gradient(90deg, var(--blue), var(--sky)); }
+  .lab-card[data-lab="lab2"]::before { background: linear-gradient(90deg, var(--green), #10B981); }
+  .lab-card[data-lab="lab3"]::before { background: linear-gradient(90deg, var(--amber), #F59E0B); }
+  .lab-card[data-lab="lab4"]::before { background: linear-gradient(90deg, var(--red), var(--purple)); }
+  .lab-card[data-lab="lab5"]::before { background: linear-gradient(90deg, var(--purple), #6366F1); }
+
+  .lab-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-strong);
+  }
+  .lab-card.is-dimmed {
+    opacity: 0.42;
+    filter: saturate(0.65);
+  }
+  .lab-card.is-dimmed:hover { opacity: 0.92; filter: none; }
+  .lab-card.is-highlighted {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+  .lab-card[data-lab="lab1"].is-highlighted { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.16), var(--shadow-md); }
+  .lab-card[data-lab="lab2"].is-highlighted { border-color: var(--green); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16), var(--shadow-md); }
+  .lab-card[data-lab="lab3"].is-highlighted { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.18), var(--shadow-md); }
+  .lab-card[data-lab="lab4"].is-highlighted { border-color: var(--red); box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16), var(--shadow-md); }
+  .lab-card[data-lab="lab5"].is-highlighted { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.16), var(--shadow-md); }
+
+  .card-top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 10px; margin-bottom: 8px;
+  }
+  .card-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .match-pill {
+    display: none; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    background: var(--ink); color: #FFFFFF;
+  }
+  .lab-card.is-highlighted .match-pill { display: inline-flex; }
+
+  .card-svg {
+    width: 92px; height: 42px; flex-shrink: 0;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 2px;
+  }
+  .svg-lbl {
+    font-family: var(--mono); font-size: 6.6px; font-weight: 700;
+  }
+
+  .lab-card h3 {
+    font-size: 16.8px; font-weight: 900; color: var(--ink);
+    line-height: 1.3; margin-bottom: 3px;
+  }
+  .card-subtitle {
+    font-size: 12.2px; font-weight: 700; color: var(--muted); margin-bottom: 10px;
+  }
+
+  .card-block {
+    margin-bottom: 10px;
+  }
+  .block-label {
+    font-size: 11.4px; font-weight: 800; color: var(--muted);
+    letter-spacing: 0.02em; margin-bottom: 5px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .phenom-list {
+    list-style: none; display: flex; flex-direction: column; gap: 4px;
+  }
+  .phenom-list li {
+    position: relative; padding-left: 14px;
+    font-size: 12.6px; color: var(--body); line-height: 1.48;
+  }
+  .phenom-list li::before {
+    content: ""; position: absolute; left: 0; top: 8px;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--blue);
+  }
+  .lab-card[data-lab="lab2"] .phenom-list li::before { background: var(--green); }
+  .lab-card[data-lab="lab3"] .phenom-list li::before { background: var(--amber); }
+  .lab-card[data-lab="lab4"] .phenom-list li::before { background: var(--red); }
+  .lab-card[data-lab="lab5"] .phenom-list li::before { background: var(--purple); }
+
+  .pitfall-box {
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-bd);
+    border-left: 3.5px solid var(--amber);
+    border-radius: 9px;
+    padding: 8px 11px;
+    margin-bottom: 11px;
+  }
+  .lab-card[data-lab="lab3"] .pitfall-box,
+  .lab-card[data-lab="lab4"] .pitfall-box {
+    background: var(--red-bg);
+    border-color: var(--red-bd);
+    border-left-color: var(--red);
+  }
+  .lab-card[data-lab="lab5"] .pitfall-box {
+    background: var(--purple-bg);
+    border-color: var(--purple-bd);
+    border-left-color: var(--purple);
+  }
+  .pitfall-title {
+    font-size: 11.5px; font-weight: 900; color: var(--amber-dk); margin-bottom: 3px;
+  }
+  .lab-card[data-lab="lab3"] .pitfall-title,
+  .lab-card[data-lab="lab4"] .pitfall-title { color: var(--red-dk); }
+  .lab-card[data-lab="lab5"] .pitfall-title { color: var(--purple); }
+  .pitfall-text { font-size: 12.2px; color: var(--body); line-height: 1.45; }
+
+  .kw-row {
+    display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 13px;
+  }
+  .kw-tag {
+    font-size: 11.2px; font-weight: 700; color: var(--body);
+    background: #F1F5F9; border: 1px solid var(--border);
+    padding: 2px 8px; border-radius: 6px;
+  }
+
+  .card-foot {
+    margin-top: auto;
+    padding-top: 11px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .done-toggle {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    cursor: pointer; user-select: none;
+  }
+  .done-toggle input { width: 15px; height: 15px; accent-color: var(--green); cursor: pointer; }
+  .done-toggle.checked { color: var(--green-dk); }
+
+  .btn-launch {
+    display: inline-flex; align-items: center; gap: 6px;
+    text-decoration: none;
+    padding: 8px 15px; border-radius: 9px;
+    font-size: 12.8px; font-weight: 800; color: #FFFFFF;
+    transition: all 0.15s ease; white-space: nowrap;
+  }
+  .btn-launch:hover { transform: translateX(2px); filter: brightness(0.93); }
+  .launch-l1 { background: var(--blue); box-shadow: 0 3px 10px rgba(29, 78, 216, 0.22); }
+  .launch-l2 { background: var(--green); box-shadow: 0 3px 10px rgba(5, 150, 105, 0.22); }
+  .launch-l3 { background: var(--amber-dk); box-shadow: 0 3px 10px rgba(180, 83, 9, 0.22); }
+  .launch-l4 { background: var(--red); box-shadow: 0 3px 10px rgba(220, 38, 38, 0.22); }
+  .launch-l5 { background: var(--purple); box-shadow: 0 3px 10px rgba(124, 58, 237, 0.24); }
+
+  /* 30-Minute Recommended Learning Timeline */
+  .timeline-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .timeline-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .timeline-head h2 { font-size: 16.5px; font-weight: 900; color: var(--ink); }
+  .timeline-sub { font-size: 12.4px; color: var(--muted); font-weight: 600; }
+
+  .timeline-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    position: relative;
+  }
+  .step-card {
+    position: relative;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    display: flex; flex-direction: column;
+    transition: all 0.16s ease;
+  }
+  .step-card:hover {
+    background: #FFFFFF; border-color: var(--blue-bd);
+    box-shadow: var(--shadow-sm); transform: translateY(-1px);
+  }
+  .step-card:not(:last-child)::after {
+    content: "→";
+    position: absolute; right: -12px; top: 24px; z-index: 2;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #FFFFFF; border: 1px solid var(--border-strong);
+    color: var(--muted); font-size: 11px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 6px; margin-bottom: 7px;
+  }
+  .step-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 999px;
+    color: #FFFFFF;
+  }
+  .sn-1 { background: var(--blue); }
+  .sn-2 { background: var(--green); }
+  .sn-3 { background: var(--amber-dk); }
+  .sn-4 { background: var(--red); }
+  .sn-5 { background: var(--purple); }
+  .step-time {
+    font-family: var(--mono); font-size: 11.3px; font-weight: 700; color: var(--muted);
+  }
+  .step-title {
+    font-size: 13.8px; font-weight: 900; color: var(--ink); margin-bottom: 4px;
+  }
+  .step-goal {
+    font-size: 12.1px; color: var(--body); line-height: 1.48; margin-bottom: 9px;
+  }
+  .step-action {
+    margin-top: auto;
+    font-size: 12px; font-weight: 800; color: var(--blue);
+    text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .step-action:hover { text-decoration: underline; }
+  .step-card.step-done {
+    border-color: var(--green-bd); background: var(--green-bg);
+  }
+
+  /* Bottom Reference Strip */
+  .footer-strip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap;
+    font-size: 12.2px; color: var(--muted);
+  }
+  .footer-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .footer-left strong { color: var(--ink); }
+  .footer-links { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .footer-link {
+    text-decoration: none; font-weight: 800; color: var(--blue);
+    padding: 4px 9px; border-radius: 7px; background: var(--blue-bg); border: 1px solid var(--blue-bd);
+    white-space: nowrap;
+  }
+  .footer-link:hover { background: var(--blue); color: #FFFFFF; }
+
+  @media (max-width: 1140px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-actions { max-width: 440px; }
+    .timeline-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .step-card:not(:last-child)::after { display: none; }
+  }
+  @media (max-width: 820px) {
+    .labs-grid { grid-template-columns: 1fr; }
+    .timeline-grid { grid-template-columns: 1fr; }
+    .search-input { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="top-nav" id="topNav" aria-label="MOSCAP 互動實驗室導覽">
+  <div class="nav-inner">
+    <a class="nav-brand" href="MOSCAP_Interactive_Labs_Hub.html">
+      <span class="nav-dot"></span>
+      <span data-i18n="navBrand">MOSCAP 互動物理實驗室套件</span>
+    </a>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a class="nav-link active" href="MOSCAP_Interactive_Labs_Hub.html" data-i18n="navHub">總入口 Hub</a>
+        <a class="nav-link" href="01_lab_high_low_berglund.html" data-i18n="navLab1">Lab 1｜High-Low &amp; Berglund</a>
+        <a class="nav-link" href="02_lab_conductance_method.html" data-i18n="navLab2">Lab 2｜Conductance Method</a>
+        <a class="nav-link" href="03_lab_terman_method.html" data-i18n="navLab3">Lab 3｜Terman's Method</a>
+        <a class="nav-link" href="04_lab_cv_freq_dispersion.html" data-i18n="navLab4">Lab 4｜C-V Dispersion</a>
+        <a class="nav-link" href="05_lab_two_freq_calibration.html" data-i18n="navLab5">Lab 5｜雙頻校正</a>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" id="btnLangZh" data-lang="zh">中文</button>
+        <button type="button" class="lang-btn" id="btnLangEn" data-lang="en">EN</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+  <!-- Hero Section -->
+  <section class="hero">
+    <div>
+      <div class="hero-kicker">
+        <span class="badge badge-blue" data-i18n="heroBadge1">MOSCAP 介面與氧化層 Trap 表徵</span>
+        <span class="badge badge-green" data-i18n="heroBadge2">100% 離線可用・零外部 CDN</span>
+        <span class="badge badge-slate" data-i18n="heroBadge3">5 套即時數值物理引擎</span>
+      </div>
+      <h1 data-i18n="heroTitle">MOSCAP 參數互動物理實驗室總入口</h1>
+      <p class="hero-desc" data-i18n="heroDesc">
+        透過親手調整摻雜濃度、EOT、interface traps (D_it)、series resistance (R_s)、gate leakage 與量測溫度，即時驗證 High-Low C-V、Berglund 積分、Conductance Method、Terman stretch-out、多頻 C-V frequency dispersion 與 Yang–Hu 雙頻校正背後的物理機制與實務地雷。
+      </p>
+      <div class="hero-specs">
+        <span class="spec-pill" data-i18n-html="spec1">統一符號：<code>C<sub>it</sub> = q D<sub>it</sub></code>（cm<sup>−2</sup>eV<sup>−1</sup>）</span>
+        <span class="spec-pill" data-i18n-html="spec2">基準極性：n-type <code>ψ<sub>s</sub> &gt; 0</code> 向下彎曲（accumulation）</span>
+        <span class="spec-pill" data-i18n-html="spec3">電容歸一化：單位面積 F/cm<sup>2</sup>（μF/cm<sup>2</sup>）或實測 pF</span>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <a class="btn-slides" href="MOSCAP_Trap_Characterization_Slides.html">
+        <span data-i18n="btnSlides">開啟 12 頁雙語教學簡報投影片</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+      <div class="btn-secondary-row">
+        <a class="btn-ghost" href="#labs-section" data-i18n="btnJumpLabs">瀏覽 5 套實驗室 ↓</a>
+        <a class="btn-ghost" href="#timeline-section" data-i18n="btnJumpPath">38 分鐘學習路徑 ↓</a>
+      </div>
+      <div class="progress-mini" id="progressMini" title="勾選下方實驗室卡片即可記錄自主探索進度">
+        <span id="progressLabel">探索進度：0 / 5</span>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Question Router -->
+  <section class="router-box" id="routerBox" aria-label="互動問題快速定位導流器">
+    <div class="router-head">
+      <div class="router-title-wrap">
+        <span class="router-icon" aria-hidden="true">?</span>
+        <h2 data-i18n="routerTitle">我想釐清什麼問題？</h2>
+        <span class="router-sub" data-i18n="routerSub">點選下方常見困惑，立即高亮對應實驗室並預覽關鍵物理導引</span>
+      </div>
+      <div class="router-controls">
+        <input type="text" class="search-input" id="questionSearch" placeholder="篩選關鍵字（如 1.98、leakage、stretch-out、負 Dit）" aria-label="篩選問題關鍵字" />
+        <button type="button" class="btn-clear" id="btnResetRouter" data-i18n="btnReset">顯示全部實驗室</button>
+      </div>
+    </div>
+
+    <div class="question-chips" id="questionChips">
+      <!-- Populated by JS -->
+    </div>
+
+    <div class="guidance-bar" id="guidanceBar" aria-live="polite">
+      <div class="guidance-main">
+        <div class="guidance-meta">
+          <span class="badge badge-slate" id="guidanceBadge">快速導航提示</span>
+          <span class="guidance-title" id="guidanceTitle">尚未鎖定單一問題 — 下方五套實驗室均已展開</span>
+        </div>
+        <div class="guidance-text" id="guidanceText"></div>
+        <div class="guidance-tip" id="guidanceTip"></div>
+      </div>
+      <a class="guidance-cta cta-l1" id="guidanceCta" href="01_lab_high_low_berglund.html" style="display:none;">前往對應實驗室 →</a>
+    </div>
+  </section>
+
+  <!-- Five Interactive Lab Entry Cards -->
+  <div class="section-head" id="labs-section">
+    <h2 data-i18n="labsSecTitle">五大 MOSCAP 互動物理實驗室</h2>
+    <span data-i18n="labsSecSub">純 HTML5 / Canvas 數值物理引擎・點擊卡片右下方按鈕即可離線開啟</span>
+  </div>
+
+  <section class="labs-grid" id="labsGrid">
+    <!-- Lab 1 -->
+    <article class="lab-card" data-lab="lab1" id="card-lab1">
+      <div class="card-top">
+        <div class="card-badges">
+          <span class="badge badge-blue" data-i18n="l1Badge1">Lab 01｜High-Low C-V</span>
+          <span class="badge badge-slate" data-i18n="l1Badge2">4 格聯動・6 大預設・pF / C/Cox</span>
+          <span class="match-pill" data-i18n="matchPill">✓ 對應你的問題</span>
+        </div>
+        <svg class="card-svg" viewBox="0 0 92 42" aria-hidden="true">
+          <line x1="8" y1="35" x2="86" y2="35" stroke="#CBD5E1" stroke-width="1" />
+          <line x1="8" y1="6" x2="8" y2="35" stroke="#CBD5E1" stroke-width="1" />
+          <path d="M12 31 C26 31, 34 25, 45 16 C56 8, 66 7, 84 7" fill="none" stroke="#1D4ED8" stroke-width="2" />
+          <path d="M12 10 C24 10, 32 27, 44 23 C55 19, 66 7, 84 7" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="3.5 1.8" />
+          <path d="M35 25 L54 13 L54 19 L35 28 Z" fill="rgba(5,150,105,0.20)" />
+          <text x="11" y="9" class="svg-lbl" fill="#059669" data-i18n="svgL1Top">LF/QSCV</text>
+          <text x="53" y="32" class="svg-lbl" fill="#1D4ED8" data-i18n="svgL1Bot">HF 1MHz</text>
+        </svg>
+      </div>
+      <h3 data-i18n="l1Title">High-Low C-V 與 Berglund 積分互動實驗室</h3>
+      <div class="card-subtitle" data-i18n="l1Sub">雙頻陷阱響應對比 × Berglund 積分面積直覺 × 超薄 EOT (0.5–1 nm) &amp; 4H-SiC</div>
+
+      <div class="card-block">
+        <div class="block-label" data-i18n="lblPhenom">你將親手調到什麼物理現象</div>
+        <ul class="phenom-list">
+          <li data-i18n-html="l1P1">拖動閘壓游標 V<sub>g</sub>，即時聯動觀察能帶彎曲 ψ<sub>s</sub>、LF 跟得上 vs HF 被凍結的 interface traps (D<sub>it</sub>)，以及 C<sub>LF</sub> − C<sub>HF</sub> 陰影面積。</li>
+          <li data-i18n-html="l1P2">直覺圖解 Berglund 積分 1 − C<sub>LF</sub>/C<sub>ox</sub> 的串聯分壓意義、相對爬升量 Δψ<sub>s</sub> 與 fixed charge (Q<sub>f</sub>) 相減自動消去；支援實測電容 pF、μF/cm<sup>2</sup> 與 C/C<sub>ox</sub> 切換。</li>
+          <li data-i18n-html="l1P3">一鍵切換 Si（E<sub>g</sub> = 1.12 eV）與寬能隙 4H-SiC（3.26 eV），見證室溫深態熱凍結與 deep depletion 現象。</li>
+        </ul>
+      </div>
+
+      <div class="pitfall-box">
+        <div class="pitfall-title" data-i18n="lblPitfall">必玩踩雷實驗</div>
+        <div class="pitfall-text" data-i18n-html="l1Pit">
+          把 C<sub>ox</sub> 低估 −5% 觀察近 accumulation 區 D<sub>it</sub> 假性噴發；開啟高 DC leakage 看 QSCV 報廢且 Berglund 積分反走崩壞；測試高 D<sub>it</sub> Fermi-level pinning 與錨點 ψ<sub>s0</sub> 偏 0.25 V 的能譜錯位。
+        </div>
+      </div>
+
+      <div class="kw-row">
+        <span class="kw-tag" data-i18n-html="l1K1">High-Low C-V</span>
+        <span class="kw-tag" data-i18n-html="l1K2">Berglund Integral</span>
+        <span class="kw-tag" data-i18n-html="l1K3">Fermi-level pinning</span>
+        <span class="kw-tag" data-i18n-html="l1K4">QSCV leakage</span>
+        <span class="kw-tag" data-i18n-html="l1K5">Anchor ψ<sub>s0</sub></span>
+        <span class="kw-tag" data-i18n-html="l1K6">Si vs 4H-SiC</span>
+      </div>
+
+      <div class="card-foot">
+        <label class="done-toggle" id="lbl-done-lab1">
+          <input type="checkbox" data-done="lab1" />
+          <span data-i18n="l1Done">標記已探索（約 7 分鐘）</span>
+        </label>
+        <a class="btn-launch launch-l1" href="01_lab_high_low_berglund.html" data-i18n="btnLaunch">啟動實驗室 →</a>
+      </div>
+    </article>
+
+    <!-- Lab 2 -->
+    <article class="lab-card" data-lab="lab2" id="card-lab2">
+      <div class="card-top">
+        <div class="card-badges">
+          <span class="badge badge-green" data-i18n="l2Badge1">Lab 02｜Conductance Method</span>
+          <span class="badge badge-slate" data-i18n="l2Badge2">5 大互動分頁・7 大核心機制</span>
+          <span class="match-pill" data-i18n="matchPill">✓ 對應你的問題</span>
+        </div>
+        <svg class="card-svg" viewBox="0 0 92 42" aria-hidden="true">
+          <line x1="8" y1="35" x2="86" y2="35" stroke="#CBD5E1" stroke-width="1" />
+          <line x1="8" y1="6" x2="8" y2="35" stroke="#CBD5E1" stroke-width="1" />
+          <path d="M12 34 C25 34, 33 7, 45 7 C57 7, 65 34, 83 34" fill="none" stroke="#1D4ED8" stroke-width="1.5" stroke-dasharray="2.5 2" />
+          <path d="M12 34 C23 34, 32 13, 47 13 C61 13, 69 34, 83 34" fill="none" stroke="#059669" stroke-width="2" />
+          <path d="M12 34 C22 34, 33 21, 51 21 C66 21, 73 34, 83 34" fill="none" stroke="#D97706" stroke-width="1.8" />
+          <text x="10" y="10" class="svg-lbl" fill="#059669" data-i18n="svgL2Top">ωτn=1.98</text>
+          <text x="65" y="18" class="svg-lbl" fill="#D97706" data-i18n="svgL2Bot">σs↑</text>
+        </svg>
+      </div>
+      <h3 data-i18n="l2Title">Conductance Method 七大機制與變溫實驗室</h3>
+      <div class="card-subtitle" data-i18n="l2Sub">全景 Gp/ω × CV 聯動 × 1.98 / 2.5 推導 × σs 展寬 × CET 厚度 vs leakage 去嵌 × Arrhenius</div>
+
+      <div class="card-block">
+        <div class="block-label" data-i18n="lblPhenom">你將親手調到什麼物理現象</div>
+        <ul class="phenom-list">
+          <li data-i18n-html="l2P1">Tab 1 全景聯動對照多頻 G<sub>p</sub>/ω(V<sub>g</sub>) 與雙頻 C-V；Tab 2 同圖比較單態 Debye 峰、連續態積分峰（ωτ<sub>n</sub> = 1.98，係數 2.5/q）與 σ<sub>s</sub> 高斯捲積展寬，分清 capture cross-section 與 τ<sub>n</sub> = 2τ<sub>rel</sub>。</li>
+          <li data-i18n-html="l2P2">Tab 3 滑動 CET（0.8–60 nm）、gate leakage G<sub>ox,leak</sub>、R<sub>s</sub> 與面積 A，對比錯誤直減 dI<sub>g</sub>/dV<sub>g</sub> 與正確複數氧化層阻抗 de-embedding。</li>
+          <li data-i18n-html="l2P3">Tab 4 辨識 interface traps (D<sub>it</sub>)、border traps (N<sub>bt</sub>) 與 bulk traps (N<sub>T</sub>) 的 f<sub>p</sub>(V<sub>g</sub>) 軌跡；Tab 5 於 200–450 K 演練 Arrhenius 萃取。</li>
+        </ul>
+      </div>
+
+      <div class="pitfall-box">
+        <div class="pitfall-title" data-i18n="lblPitfall">必玩踩雷實驗</div>
+        <div class="pitfall-text" data-i18n-html="l2Pit">
+          在 Tab 3 同時體驗「CET 過厚 C<sub>it</sub> ≳ C<sub>ox</sub> 分壓屏蔽」與「過薄高 leakage 淹沒」雙夾擊，驗證縮面積救不了均勻面漏電；在 Tab 5 抓出「固定 ψ<sub>s</sub> 作 ln(ω<sub>p</sub>/T<sup>2</sup>)」雙重地雷！
+        </div>
+      </div>
+
+      <div class="kw-row">
+        <span class="kw-tag" data-i18n-html="l2K1">1.98 &amp; 2.5</span>
+        <span class="kw-tag" data-i18n-html="l2K2">σ<sub>s</sub> broadening</span>
+        <span class="kw-tag" data-i18n-html="l2K3">τ<sub>n</sub> = 2τ<sub>rel</sub></span>
+        <span class="kw-tag" data-i18n-html="l2K4">EOT sweet spot</span>
+        <span class="kw-tag" data-i18n-html="l2K5">De-embedding</span>
+        <span class="kw-tag" data-i18n-html="l2K6">Variable-T Arrhenius</span>
+      </div>
+
+      <div class="card-foot">
+        <label class="done-toggle" id="lbl-done-lab2">
+          <input type="checkbox" data-done="lab2" />
+          <span data-i18n="l2Done">標記已探索（約 9 分鐘）</span>
+        </label>
+        <a class="btn-launch launch-l2" href="02_lab_conductance_method.html" data-i18n="btnLaunch">啟動實驗室 →</a>
+      </div>
+    </article>
+
+    <!-- Lab 3 -->
+    <article class="lab-card" data-lab="lab3" id="card-lab3">
+      <div class="card-top">
+        <div class="card-badges">
+          <span class="badge badge-amber" data-i18n="l3Badge1">Lab 03｜Terman's Method</span>
+          <span class="badge badge-slate" data-i18n="l3Badge2">6 大地雷爆破・Gauge Invariance</span>
+          <span class="match-pill" data-i18n="matchPill">✓ 對應你的問題</span>
+        </div>
+        <svg class="card-svg" viewBox="0 0 92 42" aria-hidden="true">
+          <line x1="8" y1="35" x2="86" y2="35" stroke="#CBD5E1" stroke-width="1" />
+          <line x1="8" y1="6" x2="8" y2="35" stroke="#CBD5E1" stroke-width="1" />
+          <path d="M12 32 C24 32, 31 26, 38 14 C43 7, 50 7, 83 7" fill="none" stroke="#1D4ED8" stroke-width="1.8" stroke-dasharray="3 1.6" />
+          <path d="M12 32 C31 32, 42 25, 53 15 C62 8, 68 7, 83 7" fill="none" stroke="#D97706" stroke-width="2" />
+          <line x1="37" y1="18" x2="50" y2="18" stroke="#DC2626" stroke-width="2" />
+          <text x="11" y="12" class="svg-lbl" fill="#1D4ED8" data-i18n="svgL3Top">Ideal</text>
+          <text x="56" y="25" class="svg-lbl" fill="#DC2626" data-i18n="svgL3Bot">ΔVg</text>
+        </svg>
+      </div>
+      <h3 data-i18n="l3Title">Terman's Method 原理與六大地雷爆破實驗室</h3>
+      <div class="card-subtitle" data-i18n="l3Sub">高頻 C-V 水平 stretch-out ΔVg(ψs) × 假峰與負 Dit 實境重現 × Gauge Invariance</div>
+
+      <div class="card-block">
+        <div class="block-label" data-i18n="lblPhenom">你將親手調到什麼物理現象</div>
+        <ul class="phenom-list">
+          <li data-i18n-html="l3P1">拖動探測游標 ψ<sub>s</sub>*，直觀檢視實測 C<sub>HF</sub> 相對 ideal C-V 的水平 stretch-out 箭頭 ΔV<sub>g</sub> 與局部微分斜率反推 D<sub>it,Terman</sub>。</li>
+          <li data-i18n-html="l3P2">獨立操控分析者的模型偏差：doping 誤差 ΔN<sub>D</sub>、C<sub>ox</sub> 誤差、忽略 quantum confinement 暗層 z<sub>qm</sub>、快態未凍／慢 N<sub>bt</sub> 混入與 0.3% 量測雜訊。</li>
+          <li data-i18n-html="l3P3">開啟多微區高斯分佈平帶電壓平均，見證橫向 fixed charge (Q<sub>f</sub>) 不均勻如何將曲線平滑拉扁成假性 stretch-out。</li>
+        </ul>
+      </div>
+
+      <div class="pitfall-box">
+        <div class="pitfall-title" data-i18n="lblPitfall">必玩踩雷實驗</div>
+        <div class="pitfall-text" data-i18n-html="l3Pit">
+          點選「摻雜誤 −10%」立刻炸出非物理<strong>負值 D<sub>it</sub></strong>；啟用「橫向 Q<sub>f</sub> 不均勻」在真實 D<sub>it</sub> = 0 時造出 100% 無法區分的假峰；按「魔術師調包」驗證 Donor/Acceptor 調包具 gauge invariance，曲線一像素不動！
+        </div>
+      </div>
+
+      <div class="kw-row">
+        <span class="kw-tag" data-i18n-html="l3K1">Stretch-out</span>
+        <span class="kw-tag" data-i18n-html="l3K2">Negative D<sub>it</sub></span>
+        <span class="kw-tag" data-i18n-html="l3K3">Lateral Q<sub>f</sub></span>
+        <span class="kw-tag" data-i18n-html="l3K4">Quantum confinement</span>
+        <span class="kw-tag" data-i18n-html="l3K5">Diff. noise</span>
+        <span class="kw-tag" data-i18n-html="l3K6">Gauge invariance</span>
+      </div>
+
+      <div class="card-foot">
+        <label class="done-toggle" id="lbl-done-lab3">
+          <input type="checkbox" data-done="lab3" />
+          <span data-i18n="l3Done">標記已探索（約 6 分鐘）</span>
+        </label>
+        <a class="btn-launch launch-l3" href="03_lab_terman_method.html" data-i18n="btnLaunch">啟動實驗室 →</a>
+      </div>
+    </article>
+
+    <!-- Lab 4 -->
+    <article class="lab-card" data-lab="lab4" id="card-lab4">
+      <div class="card-top">
+        <div class="card-badges">
+          <span class="badge badge-red" data-i18n="l4Badge1">Lab 04｜Frequency Dispersion</span>
+          <span class="badge badge-slate" data-i18n="l4Badge2">8 大病因混音・4 大法醫拆解</span>
+          <span class="match-pill" data-i18n="matchPill">✓ 對應你的問題</span>
+        </div>
+        <svg class="card-svg" viewBox="0 0 92 42" aria-hidden="true">
+          <line x1="8" y1="35" x2="86" y2="35" stroke="#CBD5E1" stroke-width="1" />
+          <line x1="8" y1="6" x2="8" y2="35" stroke="#CBD5E1" stroke-width="1" />
+          <path d="M12 28 C28 28, 41 19, 57 9 L83 8" fill="none" stroke="#1D4ED8" stroke-width="1.8" />
+          <path d="M12 31 C30 31, 43 22, 59 15 L83 14" fill="none" stroke="#D97706" stroke-width="1.8" />
+          <path d="M12 33 C31 33, 45 27, 61 23 L83 22" fill="none" stroke="#DC2626" stroke-width="1.8" />
+          <text x="11" y="12" class="svg-lbl" fill="#DC2626" data-i18n="svgL4Top">1k–10M</text>
+          <text x="52" y="33" class="svg-lbl" fill="#1D4ED8" data-i18n="svgL4Bot">Rs / Nbt</text>
+        </svg>
+      </div>
+      <h3 data-i18n="l4Title">C-V Frequency Dispersion 八大病因混音台與法醫拆解</h3>
+      <div class="card-subtitle" data-i18n="l4Sub">5 頻複數導納引擎 × 累積／空乏／反轉指紋 × Area Scaling &amp; Yang–Hu Two-Frequency Correction</div>
+
+      <div class="card-block">
+        <div class="block-label" data-i18n="lblPhenom">你將親手調到什麼物理現象</div>
+        <ul class="phenom-list">
+          <li data-i18n-html="l4P1">自由混搭 accumulation 區 5 大元兇（series resistance R<sub>s</sub>、border traps N<sub>bt</sub> 彈性/NMP、DIGS、gate leakage、探針電感 L）、depletion 區（D<sub>it</sub>, N<sub>T</sub>）與 inversion 區少數載子，觀察 5 頻 C<sub>m</sub> 與同步 G<sub>m</sub>/ω。</li>
+          <li data-i18n-html="l4P2">操作四大法醫測試旋鈕：area scaling（1× ↔ 4×）、Yang–Hu (1999) two-frequency correction、200–450 K 變溫與外圍 guard ring，逐一分離寄生與真缺陷。</li>
+          <li data-i18n-html="l4P3">點擊下方「病因 × 圖形指紋 × 拆解手法」完整速查表任一列，一鍵載入對應實戰情境。</li>
+        </ul>
+      </div>
+
+      <div class="pitfall-box">
+        <div class="pitfall-title" data-i18n="lblPitfall">必玩踩雷實驗</div>
+        <div class="pitfall-text" data-i18n-html="l4Pit">
+          同時混開 R<sub>s</sub> + N<sub>bt</sub> + leakage，先切「Area 4×」看 R<sub>s</sub> 惡化而真 N<sub>bt</sub> 紋絲不動；再套用「Yang–Hu two-frequency correction」壓平寄生假色散、留下修不掉的真穿隧 N<sub>bt</sub> 指紋！
+        </div>
+      </div>
+
+      <div class="kw-row">
+        <span class="kw-tag" data-i18n-html="l4K1">Frequency dispersion</span>
+        <span class="kw-tag" data-i18n-html="l4K2">Two-freq correction</span>
+        <span class="kw-tag" data-i18n-html="l4K3">Area scaling</span>
+        <span class="kw-tag" data-i18n-html="l4K4">R<sub>s</sub> vs N<sub>bt</sub></span>
+        <span class="kw-tag" data-i18n-html="l4K5">DIGS / NMP</span>
+        <span class="kw-tag" data-i18n-html="l4K6">Guard ring &amp; G<sub>m</sub>/ω</span>
+      </div>
+
+      <div class="card-foot">
+        <label class="done-toggle" id="lbl-done-lab4">
+          <input type="checkbox" data-done="lab4" />
+          <span data-i18n="l4Done">標記已探索（約 8 分鐘）</span>
+        </label>
+        <a class="btn-launch launch-l4" href="04_lab_cv_freq_dispersion.html" data-i18n="btnLaunch">啟動實驗室 →</a>
+      </div>
+    </article>
+
+    <!-- Lab 5 -->
+    <article class="lab-card" data-lab="lab5" id="card-lab5">
+      <div class="card-top">
+        <div class="card-badges">
+          <span class="badge badge-purple" data-i18n="l5Badge1">Lab 05｜Two-Frequency Calibration</span>
+          <span class="badge badge-slate" data-i18n="l5Badge2">Roll-off / Roll-up・5 大假設・6 大地雷</span>
+          <span class="match-pill" data-i18n="matchPill">✓ 對應你的問題</span>
+        </div>
+        <svg class="card-svg" viewBox="0 0 92 42" aria-hidden="true">
+          <line x1="8" y1="35" x2="86" y2="35" stroke="#CBD5E1" stroke-width="1" />
+          <line x1="8" y1="6" x2="8" y2="35" stroke="#CBD5E1" stroke-width="1" />
+          <path d="M12 31 C28 31, 41 21, 56 10 L83 10" fill="none" stroke="#1D4ED8" stroke-width="1.8" stroke-dasharray="3 1.5" />
+          <path d="M12 31 C28 31, 41 21, 56 10 L83 10" fill="none" stroke="#059669" stroke-width="2" />
+          <path d="M12 31 C28 31, 41 22, 54 14 C64 17, 73 25, 83 31" fill="none" stroke="#DC2626" stroke-width="1.8" />
+          <text x="11" y="12" class="svg-lbl" fill="#059669" data-i18n="svgL5Top">Yang-Hu</text>
+          <text x="51" y="33" class="svg-lbl" fill="#DC2626" data-i18n="svgL5Bot">Roll-off</text>
+        </svg>
+      </div>
+      <h3 data-i18n="l5Title">高漏電 C-V Roll-off／Roll-up 與雙頻校正實驗室</h3>
+      <div class="card-subtitle" data-i18n="l5Sub">Yang &amp; Hu (1999) 雙頻校正原理 × 5 大核心假設即時亮燈 × 6 大實務地雷與第三頻驗證</div>
+
+      <div class="card-block">
+        <div class="block-label" data-i18n="lblPhenom">你將親手調到什麼物理現象</div>
+        <ul class="phenom-list">
+          <li data-i18n-html="l5P1">對比 high-leakage 下同一顆元件如何因 <code>R<sub>s</sub>·G<sub>ox</sub></code> 發生累積區 <strong>roll-off</strong>，又為何切到 <code>C<sub>s</sub></code> 模式、低頻儀表發散或串聯電感 <code>L</code> 時暴衝成 <strong>roll-up</strong>。</li>
+          <li data-i18n-html="l5P2">在「電容 + 5 點線性驗證 <code>f<sup>2</sup>C(1+D<sup>2</sup>)</code> + 損耗因數 <code>D &lt; 10</code> 安全視窗」三連圖上，逐一驗證 Yang–Hu 三元件等價與第三頻自我檢查 <code>|C<sub>corr,12</sub> − C<sub>corr,23</sub>|</code>。</li>
+          <li data-i18n-html="l5P3">自由注入 6 大地雷：<code>D<sub>it</sub>/N<sub>bt</sub></code> 隨頻變、封裝電感 <code>L</code>、頻率太近／雜訊、2D 閘極分布電阻（<code>200 μm</code> vs <code>20 μm</code>）、<code>I·R<sub>s</sub></code> DC 壓降漂移與應力偏壓漏電飄移。</li>
+        </ul>
+      </div>
+
+      <div class="pitfall-box">
+        <div class="pitfall-title" data-i18n="lblPitfall">必玩踩雷實驗</div>
+        <div class="pitfall-text" data-i18n-html="l5Pit">
+          一鍵開啟「Ideal 雙頻成功校正」看 <code>−53%</code> roll-off 被瞬間救回至 <code>0.002%</code> 誤差；接著點「③ 電感 L 過高」看校正後竟假性過衝 <code>+14%</code>，並點「⑤ 2D Gate RC」把元件從 <code>200 μm</code> 縮到 <code>20 μm</code> 驗證為何分布電阻非面積比例縮放！
+        </div>
+      </div>
+
+      <div class="kw-row">
+        <span class="kw-tag" data-i18n-html="l5K1">Roll-off / Roll-up</span>
+        <span class="kw-tag" data-i18n-html="l5K2">Yang–Hu 1999</span>
+        <span class="kw-tag" data-i18n-html="l5K3">3rd-Freq Check</span>
+        <span class="kw-tag" data-i18n-html="l5K4">D &lt; 10 Window</span>
+        <span class="kw-tag" data-i18n-html="l5K5">Inductance L</span>
+        <span class="kw-tag" data-i18n-html="l5K6">2D Gate RC &amp; IR-Drop</span>
+      </div>
+
+      <div class="card-foot">
+        <label class="done-toggle" id="lbl-done-lab5">
+          <input type="checkbox" data-done="lab5" />
+          <span data-i18n="l5Done">標記已探索（約 8 分鐘）</span>
+        </label>
+        <a class="btn-launch launch-l5" href="05_lab_two_freq_calibration.html" data-i18n="btnLaunch">啟動實驗室 →</a>
+      </div>
+    </article>
+  </section>
+
+  <!-- 38-Minute Recommended Learning Timeline -->
+  <section class="timeline-card" id="timeline-section" aria-label="推薦 38 分鐘自主探索學習順序">
+    <div class="timeline-head">
+      <div>
+        <h2 data-i18n="tlTitle">推薦 38 分鐘自主探索學習順序時間軸</h2>
+        <div class="timeline-sub" data-i18n="tlSub">從能帶直覺出發 → 掌握黃金標準 Conductance Method → 識破 Terman 模型地雷 → 用多頻混音台破案 → 精修高漏電雙頻校正與假設邊界</div>
+      </div>
+      <span class="badge badge-blue" data-i18n="tlBadge">全套建議時間：38 分鐘</span>
+    </div>
+
+    <div class="timeline-grid">
+      <div class="step-card" id="step-lab1">
+        <div class="step-top">
+          <span class="step-num sn-1">STEP 1</span>
+          <span class="step-time">00 – 07 min</span>
+        </div>
+        <div class="step-title" data-i18n="st1Title">High-Low &amp; Berglund 打地基</div>
+        <div class="step-goal" data-i18n-html="st1Goal">
+          建立高低頻陷阱跟隨差與「Berglund 面積 = Δψ<sub>s</sub>」幾何直覺，確認 Q<sub>f</sub> 自動消去與 C<sub>ox</sub>／QSCV leakage 失效邊界。
+        </div>
+        <a class="step-action" href="01_lab_high_low_berglund.html" data-i18n="st1Act">進入 Lab 1 →</a>
+      </div>
+
+      <div class="step-card" id="step-lab2">
+        <div class="step-top">
+          <span class="step-num sn-2">STEP 2</span>
+          <span class="step-time">07 – 16 min</span>
+        </div>
+        <div class="step-title" data-i18n="st2Title">Conductance 黃金標準精修</div>
+        <div class="step-goal" data-i18n-html="st2Goal">
+          弄懂 1.98 / 2.5 起源、σ<sub>s</sub> 展寬低估、CET 厚度與 leakage de-embedding 對策，並徹底排掉變溫 Arrhenius 固定 ψ<sub>s</sub> 誤區。
+        </div>
+        <a class="step-action" href="02_lab_conductance_method.html" data-i18n="st2Act">進入 Lab 2 →</a>
+      </div>
+
+      <div class="step-card" id="step-lab3">
+        <div class="step-top">
+          <span class="step-num sn-3">STEP 3</span>
+          <span class="step-time">16 – 22 min</span>
+        </div>
+        <div class="step-title" data-i18n="st3Title">Terman 六大地雷實境爆破</div>
+        <div class="step-goal" data-i18n-html="st3Goal">
+          親手引爆 doping 誤差負 D<sub>it</sub>、橫向 Q<sub>f</sub> 偽裝 stretch-out 與 Donor/Acceptor gauge invariance，建立對理想模型減法誤差的警覺。
+        </div>
+        <a class="step-action" href="03_lab_terman_method.html" data-i18n="st3Act">進入 Lab 3 →</a>
+      </div>
+
+      <div class="step-card" id="step-lab4">
+        <div class="step-top">
+          <span class="step-num sn-4">STEP 4</span>
+          <span class="step-time">22 – 30 min</span>
+        </div>
+        <div class="step-title" data-i18n="st4Title">Frequency Dispersion 法醫驗收</div>
+        <div class="step-goal" data-i18n-html="st4Goal">
+          面對真實機台多頻色散混雜波形，活用 area scaling、Yang–Hu two-frequency correction、變溫與 guard ring／G<sub>m</sub>/ω 同步圖拆解真兇！
+        </div>
+        <a class="step-action" href="04_lab_cv_freq_dispersion.html" data-i18n="st4Act">進入 Lab 4 →</a>
+      </div>
+
+      <div class="step-card" id="step-lab5">
+        <div class="step-top">
+          <span class="step-num sn-5">STEP 5</span>
+          <span class="step-time">30 – 38 min</span>
+        </div>
+        <div class="step-title" data-i18n="st5Title">高漏電雙頻校正排雷</div>
+        <div class="step-goal" data-i18n-html="st5Goal">
+          看透 high-leakage 下的 roll-off／roll-up 機制，實測 Yang–Hu 雙頻校正的 5 大假設、第三頻檢查與 6 大失效地雷！
+        </div>
+        <a class="step-action" href="05_lab_two_freq_calibration.html" data-i18n="st5Act">進入 Lab 5 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Compact Footer Reference Strip -->
+  <footer class="footer-strip">
+    <div class="footer-left">
+      <strong data-i18n="ftStrong">延伸參考教材：</strong>
+      <span data-i18n-html="ftText">全套實驗室對齊 <code>MOSCAP_Trap_Characterization_Guide.md</code> 與 <code>08_conductance_qa_notes.md</code> 物理公約，可直接離線雙擊開啟。</span>
+    </div>
+    <div class="footer-links">
+      <a class="footer-link" href="MOSCAP_Trap_Characterization_Slides.html" data-i18n="ftSlides">開啟 12 頁雙語互動投影片 ↗</a>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  const LANG_STORAGE_KEY = "moscap_lang";
+  const PROGRESS_STORAGE_KEY = "moscap_interactive_labs_done_v1";
+
+  const I18N = {
+    zh: {
+      docTitle: "MOSCAP 互動物理實驗室總入口｜介面與氧化層缺陷表徵學習套件",
+      navAria: "MOSCAP 互動實驗室導覽",
+      routerAria: "互動問題快速定位導流器",
+      timelineAria: "推薦 38 分鐘自主探索學習順序",
+      searchAria: "篩選問題關鍵字",
+      searchPlaceholder: "篩選關鍵字（如 1.98、leakage、負 Dit、雙頻）",
+      progressTitle: "勾選下方實驗室卡片即可記錄自主探索進度",
+      progressPrefix: "探索進度：",
+      navBrand: "MOSCAP 互動物理實驗室套件",
+      navHub: "總入口 Hub",
+      navLab1: "Lab 1｜High-Low & Berglund",
+      navLab2: "Lab 2｜Conductance Method",
+      navLab3: "Lab 3｜Terman's Method",
+      navLab4: "Lab 4｜C-V Dispersion",
+      navLab5: "Lab 5｜雙頻校正",
+      heroBadge1: "MOSCAP 介面與氧化層 Trap 表徵",
+      heroBadge2: "100% 離線可用・零外部 CDN",
+      heroBadge3: "5 套即時數值物理引擎",
+      heroTitle: "MOSCAP 參數互動物理實驗室總入口",
+      heroDesc: "透過親手調整摻雜濃度、EOT、interface traps (Dit)、series resistance (Rs)、gate leakage 與量測溫度，即時驗證 High-Low C-V、Berglund 積分、Conductance Method、Terman stretch-out、多頻 C-V frequency dispersion 與 Yang–Hu 雙頻校正背後的物理機制與實務地雷。",
+      spec1: "統一符號：<code>C<sub>it</sub> = q D<sub>it</sub></code>（cm<sup>−2</sup>eV<sup>−1</sup>）",
+      spec2: "基準極性：n-type <code>ψ<sub>s</sub> &gt; 0</code> 向下彎曲（accumulation）",
+      spec3: "電容歸一化：單位面積 F/cm<sup>2</sup>（μF/cm<sup>2</sup>）或實測 pF",
+      btnSlides: "開啟 12 頁雙語教學簡報投影片",
+      btnJumpLabs: "瀏覽 5 套實驗室 ↓",
+      btnJumpPath: "38 分鐘學習路徑 ↓",
+      routerTitle: "我想釐清什麼問題？",
+      routerSub: "點選下方常見困惑，立即高亮對應實驗室並預覽關鍵物理導引",
+      btnReset: "顯示全部實驗室",
+      guideDefaultBadge: "快速導航提示",
+      guideDefaultTitle: "尚未鎖定單一問題 — 下方五套實驗室均已展開",
+      guideDefaultText: "點擊任一問題標籤（例如「Berglund 積分面積代表什麼？」、「1.98 和 2.5 怎麼來的？」或「為什麼 high-leakage C-V 會 roll-off 或 roll-up？」），系統會立刻為你亮燈指路並提供實作建議。",
+      guideDefaultTip: "提示：建議依「Lab 1 → Lab 2 → Lab 3 → Lab 4 → Lab 5」順序探索，38 分鐘完整打通 MOSCAP trap 表徵與高漏電校正邏輯。",
+      guideNoMatchBadge: "無完全相符標籤",
+      guideNoMatchTitlePrefix: "找不到「",
+      guideNoMatchTitleSuffix: "」對應的快捷問題",
+      guideNoMatchText: "建議清除搜尋字詞，或直接瀏覽下方五套實驗室的核心關鍵詞進入探索。",
+      guideNoMatchTip: "常用關鍵字：Berglund、1.98、leakage、roll-off、Yang-Hu、D<10、stretch-out、負 Dit、Qf、Rs、Nbt。",
+      guideMatchedPrefix: "問題定位：",
+      guideTipPrefix: "實作建議：",
+      labsSecTitle: "五大 MOSCAP 互動物理實驗室",
+      labsSecSub: "純 HTML5 / Canvas 數值物理引擎・點擊卡片右下方按鈕即可離線開啟",
+      matchPill: "✓ 對應你的問題",
+      lblPhenom: "你將親手調到什麼物理現象",
+      lblPitfall: "必玩踩雷實驗",
+      btnLaunch: "啟動實驗室 →",
+      svgL1Top: "LF/QSCV",
+      svgL1Bot: "HF 1MHz",
+      svgL2Top: "ωτn=1.98",
+      svgL2Bot: "σs↑",
+      svgL3Top: "Ideal",
+      svgL3Bot: "ΔVg",
+      svgL4Top: "1k–10M",
+      svgL4Bot: "Rs / Nbt",
+      l1Badge1: "Lab 01｜High-Low C-V",
+      l1Badge2: "4 格聯動・6 大預設・pF / C/Cox",
+      l1Title: "High-Low C-V 與 Berglund 積分互動實驗室",
+      l1Sub: "雙頻陷阱響應對比 × Berglund 積分面積直覺 × 超薄 EOT (0.5–1 nm) & 4H-SiC",
+      l1P1: "拖動閘壓游標 V<sub>g</sub>，即時聯動觀察能帶彎曲 ψ<sub>s</sub>、LF 跟得上 vs HF 被凍結的 interface traps (D<sub>it</sub>)，以及 C<sub>LF</sub> − C<sub>HF</sub> 陰影面積。",
+      l1P2: "直覺圖解 Berglund 積分 1 − C<sub>LF</sub>/C<sub>ox</sub> 的串聯分壓意義、相對爬升量 Δψ<sub>s</sub> 與 fixed charge (Q<sub>f</sub>) 相減自動消去；支援實測電容 pF、μF/cm<sup>2</sup> 與 C/C<sub>ox</sub> 切換。",
+      l1P3: "一鍵切換 Si（E<sub>g</sub> = 1.12 eV）與寬能隙 4H-SiC（3.26 eV），見證室溫深態熱凍結與 deep depletion 現象。",
+      l1Pit: "把 C<sub>ox</sub> 低估 −5% 觀察近 accumulation 區 D<sub>it</sub> 假性噴發；開啟高 DC leakage 看 QSCV 報廢且 Berglund 積分反走崩壞；測試高 D<sub>it</sub> Fermi-level pinning 與錨點 ψ<sub>s0</sub> 偏 0.25 V 的能譜錯位。",
+      l1K1: "High-Low C-V",
+      l1K2: "Berglund Integral",
+      l1K3: "Fermi-level pinning",
+      l1K4: "QSCV leakage",
+      l1K5: "Anchor ψ<sub>s0</sub>",
+      l1K6: "Si vs 4H-SiC",
+      l1Done: "標記已探索（約 7 分鐘）",
+      l2Badge1: "Lab 02｜Conductance Method",
+      l2Badge2: "5 大互動分頁・7 大核心機制",
+      l2Title: "Conductance Method 七大機制與變溫實驗室",
+      l2Sub: "全景 Gp/ω × CV 聯動 × 1.98 / 2.5 推導 × σs 展寬 × CET 厚度 vs leakage 去嵌 × Arrhenius",
+      l2P1: "Tab 1 全景聯動對照多頻 G<sub>p</sub>/ω(V<sub>g</sub>) 與雙頻 C-V；Tab 2 同圖比較單態 Debye 峰、連續態積分峰（ωτ<sub>n</sub> = 1.98，係數 2.5/q）與 σ<sub>s</sub> 高斯捲積展寬，分清 capture cross-section 與 τ<sub>n</sub> = 2τ<sub>rel</sub>。",
+      l2P2: "Tab 3 滑動 CET（0.8–60 nm）、gate leakage G<sub>ox,leak</sub>、R<sub>s</sub> 與面積 A，對比錯誤直減 dI<sub>g</sub>/dV<sub>g</sub> 與正確複數氧化層阻抗 de-embedding。",
+      l2P3: "Tab 4 辨識 interface traps (D<sub>it</sub>)、border traps (N<sub>bt</sub>) 與 bulk traps (N<sub>T</sub>) 的 f<sub>p</sub>(V<sub>g</sub>) 軌跡；Tab 5 於 200–450 K 演練 Arrhenius 萃取。",
+      l2Pit: "在 Tab 3 同時體驗「CET 過厚 C<sub>it</sub> ≳ C<sub>ox</sub> 分壓屏蔽」與「過薄高 leakage 淹沒」雙夾擊，驗證縮面積救不了均勻面漏電；在 Tab 5 抓出「固定 ψ<sub>s</sub> 作 ln(ω<sub>p</sub>/T<sup>2</sup>)」雙重地雷！",
+      l2K1: "1.98 &amp; 2.5",
+      l2K2: "σ<sub>s</sub> broadening",
+      l2K3: "τ<sub>n</sub> = 2τ<sub>rel</sub>",
+      l2K4: "EOT sweet spot",
+      l2K5: "De-embedding",
+      l2K6: "Variable-T Arrhenius",
+      l2Done: "標記已探索（約 9 分鐘）",
+      l3Badge1: "Lab 03｜Terman's Method",
+      l3Badge2: "6 大地雷爆破・Gauge Invariance",
+      l3Title: "Terman's Method 原理與六大地雷爆破實驗室",
+      l3Sub: "高頻 C-V 水平 stretch-out ΔVg(ψs) × 假峰與負 Dit 實境重現 × Gauge Invariance",
+      l3P1: "拖動探測游標 ψ<sub>s</sub>*，直觀檢視實測 C<sub>HF</sub> 相對 ideal C-V 的水平 stretch-out 箭頭 ΔV<sub>g</sub> 與局部微分斜率反推 D<sub>it,Terman</sub>。",
+      l3P2: "獨立操控分析者的模型偏差：doping 誤差 ΔN<sub>D</sub>、C<sub>ox</sub> 誤差、忽略 quantum confinement 暗層 z<sub>qm</sub>、快態未凍／慢 N<sub>bt</sub> 混入與 0.3% 量測雜訊。",
+      l3P3: "開啟多微區高斯分佈平帶電壓平均，見證橫向 fixed charge (Q<sub>f</sub>) 不均勻如何將曲線平滑拉扁成假性 stretch-out。",
+      l3Pit: "點選「摻雜誤 −10%」立刻炸出非物理<strong>負值 D<sub>it</sub></strong>；啟用「橫向 Q<sub>f</sub> 不均勻」在真實 D<sub>it</sub> = 0 時造出 100% 無法區分的假峰；按「魔術師調包」驗證 Donor/Acceptor 調包具 gauge invariance，曲線一像素不動！",
+      l3K1: "Stretch-out",
+      l3K2: "Negative D<sub>it</sub>",
+      l3K3: "Lateral Q<sub>f</sub>",
+      l3K4: "Quantum confinement",
+      l3K5: "Diff. noise",
+      l3K6: "Gauge invariance",
+      l3Done: "標記已探索（約 6 分鐘）",
+      l4Badge1: "Lab 04｜Frequency Dispersion",
+      l4Badge2: "8 大病因混音・4 大法醫拆解",
+      l4Title: "C-V Frequency Dispersion 八大病因混音台與法醫拆解",
+      l4Sub: "5 頻複數導納引擎 × 累積／空乏／反轉指紋 × Area Scaling & Yang–Hu Two-Frequency Correction",
+      l4P1: "自由混搭 accumulation 區 5 大元兇（series resistance R<sub>s</sub>、border traps N<sub>bt</sub> 彈性/NMP、DIGS、gate leakage、探針電感 L）、depletion 區（D<sub>it</sub>, N<sub>T</sub>）與 inversion 區少數載子，觀察 5 頻 C<sub>m</sub> 與同步 G<sub>m</sub>/ω。",
+      l4P2: "操作四大法醫測試旋鈕：area scaling（1× ↔ 4×）、Yang–Hu (1999) two-frequency correction、200–450 K 變溫與外圍 guard ring，逐一分離寄生與真缺陷。",
+      l4P3: "點擊下方「病因 × 圖形指紋 × 拆解手法」完整速查表任一列，一鍵載入對應實戰情境。",
+      l4Pit: "同時混開 R<sub>s</sub> + N<sub>bt</sub> + leakage，先切「Area 4×」看 R<sub>s</sub> 惡化而真 N<sub>bt</sub> 紋絲不動；再套用「Yang–Hu two-frequency correction」壓平寄生假色散、留下修不掉的真穿隧 N<sub>bt</sub> 指紋！",
+      l4K1: "Frequency dispersion",
+      l4K2: "Two-freq correction",
+      l4K3: "Area scaling",
+      l4K4: "R<sub>s</sub> vs N<sub>bt</sub>",
+      l4K5: "DIGS / NMP",
+      l4K6: "Guard ring &amp; G<sub>m</sub>/ω",
+      l4Done: "標記已探索（約 8 分鐘）",
+      svgL5Top: "Yang-Hu",
+      svgL5Bot: "Roll-off",
+      l5Badge1: "Lab 05｜Two-Frequency Calibration",
+      l5Badge2: "Roll-off / Roll-up・5 大假設・6 大地雷",
+      l5Title: "高漏電 C-V Roll-off／Roll-up 與雙頻校正實驗室",
+      l5Sub: "Yang & Hu (1999) 雙頻校正原理 × 5 大核心假設即時亮燈 × 6 大實務地雷與第三頻驗證",
+      l5P1: "對比 high-leakage 下同一顆元件如何因 <code>R<sub>s</sub>·G<sub>ox</sub></code> 發生累積區 <strong>roll-off</strong>，又為何切到 <code>C<sub>s</sub></code> 模式、低頻儀表發散或串聯電感 <code>L</code> 時暴衝成 <strong>roll-up</strong>。",
+      l5P2: "在「電容 + 5 點線性驗證 <code>f<sup>2</sup>C(1+D<sup>2</sup>)</code> + 損耗因數 <code>D &lt; 10</code> 安全視窗」三連圖上，逐一驗證 Yang–Hu 三元件等價與第三頻自我檢查 <code>|C<sub>corr,12</sub> − C<sub>corr,23</sub>|</code>。",
+      l5P3: "自由注入 6 大地雷：<code>D<sub>it</sub>/N<sub>bt</sub></code> 隨頻變、封裝電感 <code>L</code>、頻率太近／雜訊、2D 閘極分布電阻（<code>200 μm</code> vs <code>20 μm</code>）、<code>I·R<sub>s</sub></code> DC 壓降漂移與應力偏壓漏電飄移。",
+      l5Pit: "一鍵開啟「Ideal 雙頻成功校正」看 <code>−53%</code> roll-off 被瞬間救回至 <code>0.002%</code> 誤差；接著點「③ 電感 L 過高」看校正後竟假性過衝 <code>+14%</code>，並點「⑤ 2D Gate RC」把元件從 <code>200 μm</code> 縮到 <code>20 μm</code> 驗證為何分布電阻非面積比例縮放！",
+      l5K1: "Roll-off / Roll-up",
+      l5K2: "Yang–Hu 1999",
+      l5K3: "3rd-Freq Check",
+      l5K4: "D &lt; 10 Window",
+      l5K5: "Inductance L",
+      l5K6: "2D Gate RC &amp; IR-Drop",
+      l5Done: "標記已探索（約 8 分鐘）",
+      tlTitle: "推薦 38 分鐘自主探索學習順序時間軸",
+      tlSub: "從能帶直覺出發 → 掌握黃金標準 Conductance Method → 識破 Terman 模型地雷 → 用多頻混音台破案 → 精修高漏電雙頻校正與假設邊界",
+      tlBadge: "全套建議時間：38 分鐘",
+      st1Title: "High-Low & Berglund 打地基",
+      st1Goal: "建立高低頻陷阱跟隨差與「Berglund 面積 = Δψ<sub>s</sub>」幾何直覺，確認 Q<sub>f</sub> 自動消去與 C<sub>ox</sub>／QSCV leakage 失效邊界。",
+      st1Act: "進入 Lab 1 →",
+      st2Title: "Conductance 黃金標準精修",
+      st2Goal: "弄懂 1.98 / 2.5 起源、σ<sub>s</sub> 展寬低估、CET 厚度與 leakage de-embedding 對策，並徹底排掉變溫 Arrhenius 固定 ψ<sub>s</sub> 誤區。",
+      st2Act: "進入 Lab 2 →",
+      st3Title: "Terman 六大地雷實境爆破",
+      st3Goal: "親手引爆 doping 誤差負 D<sub>it</sub>、橫向 Q<sub>f</sub> 偽裝 stretch-out 與 Donor/Acceptor gauge invariance，建立對理想模型減法誤差的警覺。",
+      st3Act: "進入 Lab 3 →",
+      st4Title: "Frequency Dispersion 法醫驗收",
+      st4Goal: "面對真實機台多頻色散混雜波形，活用 area scaling、Yang–Hu two-frequency correction、變溫與 guard ring／G<sub>m</sub>/ω 同步圖拆解真兇！",
+      st4Act: "進入 Lab 4 →",
+      st5Title: "高漏電雙頻校正排雷",
+      st5Goal: "看透 high-leakage 下的 roll-off／roll-up 機制，實測 Yang–Hu 雙頻校正的 5 大假設、第三頻檢查與 6 大失效地雷！",
+      st5Act: "進入 Lab 5 →",
+      st4Act: "進入 Lab 4 →",
+      ftStrong: "延伸參考教材：",
+      ftText: "全套實驗室對齊 <code>MOSCAP_Trap_Characterization_Guide.md</code> 與 <code>08_conductance_qa_notes.md</code> 物理公約，可直接離線雙擊開啟。",
+      ftSlides: "開啟 12 頁雙語互動投影片 ↗"
+    },
+    en: {
+      docTitle: "MOSCAP Interactive Physics Labs Hub | Interface & Oxide Trap Characterization Suite",
+      navAria: "MOSCAP Interactive Labs Navigation",
+      routerAria: "Interactive Question Quick-Locator",
+      timelineAria: "Recommended 38-Minute Self-Guided Learning Path",
+      searchAria: "Filter troubleshooting questions by keyword",
+      searchPlaceholder: "Filter keywords (1.98, leakage, roll-off, Yang-Hu)",
+      progressTitle: "Check off lab cards below to track your self-guided progress",
+      progressPrefix: "Progress: ",
+      navBrand: "MOSCAP Interactive Labs",
+      navHub: "Hub",
+      navLab1: "Lab 1 | High-Low & Berglund",
+      navLab2: "Lab 2 | Conductance",
+      navLab3: "Lab 3 | Terman's Method",
+      navLab4: "Lab 4 | C-V Dispersion",
+      navLab5: "Lab 5 | Two-Freq Cal",
+      heroBadge1: "MOSCAP Interface & Oxide Trap Characterization",
+      heroBadge2: "100% Offline・Zero External CDN",
+      heroBadge3: "5 Real-Time Physics Engines",
+      heroTitle: "MOSCAP Interactive Physics Labs Hub",
+      heroDesc: "Interactively sweep doping, EOT, interface traps (Dit), series resistance (Rs), gate leakage, and temperature to verify the physics and practical failure modes behind High-Low C-V, Berglund integration, the Conductance Method, Terman stretch-out, multi-frequency C-V dispersion, and Yang–Hu two-frequency calibration.",
+      spec1: "Convention: <code>C<sub>it</sub> = q D<sub>it</sub></code> (cm<sup>−2</sup>eV<sup>−1</sup>)",
+      spec2: "Polarity: n-type <code>ψ<sub>s</sub> &gt; 0</code> downward band bending (accumulation)",
+      spec3: "Normalization: per-area F/cm<sup>2</sup> (μF/cm<sup>2</sup>) or measured pF",
+      btnSlides: "Open 12-Slide Bilingual Deck",
+      btnJumpLabs: "Explore 5 Labs ↓",
+      btnJumpPath: "38-Min Study Path ↓",
+      routerTitle: "What Concept Do You Want to Clarify?",
+      routerSub: "Click a question to spotlight the matching lab & physics preview",
+      btnReset: "Show All Labs",
+      guideDefaultBadge: "Quick Locator",
+      guideDefaultTitle: "No filter active — all five interactive labs are ready below",
+      guideDefaultText: "Click any question chip (e.g., \"What does the Berglund integral area represent?\", \"Where do 1.98 and 2.5 come from?\", or \"Why does high-leakage C-V roll off or roll up?\") to highlight the exact lab and hands-on preset.",
+      guideDefaultTip: "Tip: Follow Lab 1 → Lab 2 → Lab 3 → Lab 4 → Lab 5 for a cohesive 38-minute walkthrough of MOSCAP trap metrology and high-leakage calibration.",
+      guideNoMatchBadge: "No Direct Match",
+      guideNoMatchTitlePrefix: "No preset question matches \"",
+      guideNoMatchTitleSuffix: "\"",
+      guideNoMatchText: "Clear the filter or scan the keyword tags across the five lab cards below to jump straight in.",
+      guideNoMatchTip: "Try keywords: Berglund, 1.98, leakage, roll-off, Yang-Hu, D<10, stretch-out, negative Dit, Qf, Rs, Nbt.",
+      guideMatchedPrefix: "Question Spotlight: ",
+      guideTipPrefix: "Hands-On Tip: ",
+      labsSecTitle: "Five Interactive MOSCAP Physics Labs",
+      labsSecSub: "Pure HTML5 / Canvas numerical solvers・click Launch Lab on any card to run locally offline",
+      matchPill: "✓ Matches Your Question",
+      lblPhenom: "What You Will Explore Hands-On",
+      lblPitfall: "Must-Try Pitfall Experiments",
+      btnLaunch: "Launch Lab →",
+      svgL1Top: "LF/QSCV",
+      svgL1Bot: "HF 1MHz",
+      svgL2Top: "ωτn=1.98",
+      svgL2Bot: "σs↑",
+      svgL3Top: "Ideal",
+      svgL3Bot: "ΔVg",
+      svgL4Top: "1k–10M",
+      svgL4Bot: "Rs / Nbt",
+      l1Badge1: "Lab 01｜High-Low C-V",
+      l1Badge2: "4 Linked Plots・6 Presets・pF / C/Cox",
+      l1Title: "High-Low C-V & Berglund Integral Interactive Lab",
+      l1Sub: "Dual-Frequency Trap Response × Berglund Area Intuition × Scaled EOT (0.5–1 nm) & 4H-SiC",
+      l1P1: "Drag the V<sub>g</sub> cursor to watch live band bending ψ<sub>s</sub>, LF-following vs. HF-frozen interface traps (D<sub>it</sub>), and the shaded C<sub>LF</sub> − C<sub>HF</sub> capacitance gap.",
+      l1P2: "Visualize the Berglund integrand 1 − C<sub>LF</sub>/C<sub>ox</sub> as a series voltage-divider ratio, verify Δψ<sub>s</sub> and Q<sub>f</sub> cancellation, and toggle capacitance display between pF, μF/cm<sup>2</sup>, and C/C<sub>ox</sub>.",
+      l1P3: "Switch between Si (E<sub>g</sub> = 1.12 eV) and wide-bandgap 4H-SiC (3.26 eV) to observe room-temperature deep-trap freeze-out and deep depletion.",
+      l1Pit: "Underestimate C<sub>ox</sub> by −5% to trigger accumulation D<sub>it</sub> blow-up; raise DC leakage to break QSCV and invert the Berglund integral; test Fermi-level pinning and a 0.25 V anchor ψ<sub>s0</sub> shift.",
+      l1K1: "High-Low C-V",
+      l1K2: "Berglund Integral",
+      l1K3: "Fermi-level pinning",
+      l1K4: "QSCV leakage",
+      l1K5: "Anchor ψ<sub>s0</sub>",
+      l1K6: "Si vs 4H-SiC",
+      l1Done: "Mark explored (~7 min)",
+      l2Badge1: "Lab 02｜Conductance Method",
+      l2Badge2: "5 Interactive Tabs・7 Core Mechanisms",
+      l2Title: "Conductance Method: 7 Mechanisms & Variable-T Lab",
+      l2Sub: "Gp/ω × CV Panorama × 1.98 / 2.5 Derivation × σs Broadening × CET vs. Leakage De-Embedding × Arrhenius",
+      l2P1: "Tab 1 pairs multi-frequency G<sub>p</sub>/ω(V<sub>g</sub>) with dual-frequency C-V; Tab 2 overlays single-level Debye, continuum integral (ωτ<sub>n</sub> = 1.98, 2.5/q), and σ<sub>s</sub>-broadened peaks while clarifying τ<sub>n</sub> = 2τ<sub>rel</sub>.",
+      l2P2: "Tab 3 sweeps CET (0.8–60 nm), gate leakage G<sub>ox,leak</sub>, R<sub>s</sub>, and area A to contrast naive dI<sub>g</sub>/dV<sub>g</sub> subtraction against exact complex oxide-impedance de-embedding.",
+      l2P3: "Tab 4 separates interface (D<sub>it</sub>), border (N<sub>bt</sub>), and bulk (N<sub>T</sub>) traps via f<sub>p</sub>(V<sub>g</sub>) trajectories; Tab 5 runs 200–450 K Arrhenius analysis.",
+      l2Pit: "Experience the thick-CET (C<sub>it</sub> ≳ C<sub>ox</sub> shielding) vs. thin-oxide leakage squeeze in Tab 3 (proving area scaling cannot fix uniform leakage); expose the fixed-ψ<sub>s</sub> ln(ω<sub>p</sub>/T<sup>2</sup>) Arrhenius trap in Tab 5!",
+      l2K1: "1.98 &amp; 2.5",
+      l2K2: "σ<sub>s</sub> broadening",
+      l2K3: "τ<sub>n</sub> = 2τ<sub>rel</sub>",
+      l2K4: "EOT sweet spot",
+      l2K5: "De-embedding",
+      l2K6: "Variable-T Arrhenius",
+      l2Done: "Mark explored (~9 min)",
+      l3Badge1: "Lab 03｜Terman's Method",
+      l3Badge2: "6 Pitfall Triggers・Gauge Invariance",
+      l3Title: "Terman's Method Principles & Six Pitfalls Lab",
+      l3Sub: "HF C-V Stretch-Out ΔVg(ψs) × Artifact Peaks & Negative Dit × Donor/Acceptor Gauge Invariance",
+      l3P1: "Drag the ψ<sub>s</sub>* cursor to inspect horizontal C<sub>HF</sub> stretch-out arrows ΔV<sub>g</sub> relative to the ideal C-V and extract D<sub>it,Terman</sub> from the local derivative.",
+      l3P2: "Inject modeling errors independently: doping offset ΔN<sub>D</sub>, C<sub>ox</sub> error, neglected quantum-confinement dark space z<sub>qm</sub>, fast/slow N<sub>bt</sub> leakage into DC stretch-out, and 0.3% measurement noise.",
+      l3P3: "Enable Gaussian lateral flat-band averaging to see non-uniform fixed charge (Q<sub>f</sub>) flatten C<sub>HF</sub>(V<sub>g</sub>) into a false stretch-out.",
+      l3Pit: "Trigger a −10% doping error to produce unphysical <strong>negative D<sub>it</sub></strong>; turn on lateral Q<sub>f</sub> non-uniformity at true D<sub>it</sub> = 0 for a 100% indistinguishable fake peak; click the Gauge Swap button to confirm zero-pixel C<sub>HF</sub> invariance!",
+      l3K1: "Stretch-out",
+      l3K2: "Negative D<sub>it</sub>",
+      l3K3: "Lateral Q<sub>f</sub>",
+      l3K4: "Quantum confinement",
+      l3K5: "Diff. noise",
+      l3K6: "Gauge invariance",
+      l3Done: "Mark explored (~6 min)",
+      l4Badge1: "Lab 04｜Frequency Dispersion",
+      l4Badge2: "8-Cause Mixer・4 Forensic Diagnostics",
+      l4Title: "C-V Frequency Dispersion 8-Cause Mixer & Forensics Lab",
+      l4Sub: "5-Frequency Complex Admittance Engine × Acc/Dep/Inv Fingerprints × Area Scaling & Yang–Hu Correction",
+      l4P1: "Mix five accumulation causes (series resistance R<sub>s</sub>, elastic/NMP border traps N<sub>bt</sub>, DIGS, gate leakage, probe inductance L), depletion traps (D<sub>it</sub>, N<sub>T</sub>), and minority-carrier inversion across 1 kHz–10 MHz C<sub>m</sub> and G<sub>m</sub>/ω.",
+      l4P2: "Run four forensic tests: area scaling (1× ↔ 4×), Yang–Hu (1999) two-frequency correction, variable temperature (200–450 K), and an external guard ring.",
+      l4P3: "Click any row in the interactive Cause × Fingerprint × Diagnostic table below to load that exact benchmark scenario instantly.",
+      l4Pit: "Enable R<sub>s</sub> + N<sub>bt</sub> + leakage together, toggle 4× Area to watch R<sub>s</sub> worsen while true N<sub>bt</sub> stays invariant, then apply Yang–Hu two-frequency correction to flatten parasitics and isolate true tunneling N<sub>bt</sub>!",
+      l4K1: "Frequency dispersion",
+      l4K2: "Two-freq correction",
+      l4K3: "Area scaling",
+      l4K4: "R<sub>s</sub> vs N<sub>bt</sub>",
+      l4K5: "DIGS / NMP",
+      l4K6: "Guard ring &amp; G<sub>m</sub>/ω",
+      l4Done: "Mark explored (~8 min)",
+      svgL5Top: "Yang-Hu",
+      svgL5Bot: "Roll-off",
+      l5Badge1: "Lab 05 | Two-Frequency Calibration",
+      l5Badge2: "Roll-off / Roll-up・5 Assumptions・6 Pitfalls",
+      l5Title: "High-Leakage C-V Roll-Off / Roll-Up & Two-Frequency Calibration Lab",
+      l5Sub: "Yang & Hu (1999) Extraction Principle × Live 5-Assumption Diagnostics × 6 Real-World Pitfalls & 3rd-Frequency Check",
+      l5P1: "Contrast how high gate leakage causes accumulation <strong>roll-off</strong> via <code>R<sub>s</sub>·G<sub>ox</sub></code>, and why switching to series <code>C<sub>s</sub></code> mode, low-frequency blowing up, or bondwire inductance <code>L</code> turns it into anomalous <strong>roll-up</strong>.",
+      l5P2: "Inspect the linked C-V restoration, 5-point linearity plot <code>f<sup>2</sup>C(1+D<sup>2</sup>)</code> vs. <code>f<sup>2</sup></code> (<code>R<sup>2</sup></code>), dissipation factor <code>D &lt; 10</code> safe window, and 3rd-frequency check <code>|C<sub>corr,12</sub> − C<sub>corr,23</sub>|</code>.",
+      l5P3: "Inject 6 pitfalls on demand: frequency-dispersive <code>D<sub>it</sub>/N<sub>bt</sub></code>, probe/lead inductance <code>L</code>, closely spaced frequencies + noise, 2D gate RC sheet resistance (<code>200 μm</code> vs. <code>20 μm</code>), <code>I·R<sub>s</sub></code> voltage drift, and stress-induced leakage drift.",
+      l5Pit: "Click \"Ideal Two-Freq Recovery\" to restore a <code>−53%</code> roll-off to <code>0.002%</code> error; then trigger \"③ High Inductance L\" for a false <code>+14%</code> overshoot, or toggle \"⑤ 2D Gate RC\" from <code>200 μm</code> to <code>20 μm</code> to see non-area-scalable distributed RC recovery!",
+      l5K1: "Roll-off / Roll-up",
+      l5K2: "Yang–Hu 1999",
+      l5K3: "3rd-Freq Check",
+      l5K4: "D &lt; 10 Window",
+      l5K5: "Inductance L",
+      l5K6: "2D Gate RC &amp; IR-Drop",
+      l5Done: "Mark explored (~8 min)",
+      tlTitle: "Recommended 38-Minute Self-Guided Learning Path",
+      tlSub: "Build band-bending intuition → master the gold-standard Conductance Method → expose Terman artifacts → solve multi-frequency forensics → master high-leakage calibration limits",
+      tlBadge: "Suggested Total: 38 min",
+      st1Title: "High-Low & Berglund Foundations",
+      st1Goal: "Master dual-frequency trap response and the geometric meaning of Berglund area = Δψ<sub>s</sub>, Q<sub>f</sub> cancellation, and C<sub>ox</sub> / QSCV leakage limits.",
+      st1Act: "Open Lab 1 →",
+      st2Title: "Conductance Gold Standard",
+      st2Goal: "Demystify 1.98 / 2.5, σ<sub>s</sub> broadening, thick-CET vs. thin-leakage de-embedding, and correct variable-T Arrhenius extraction.",
+      st2Act: "Open Lab 2 →",
+      st3Title: "Terman Six-Pitfall Stress Test",
+      st3Goal: "Trigger negative D<sub>it</sub> from doping offsets, lateral Q<sub>f</sub> false stretch-out, and gauge invariance to respect model-subtraction limits.",
+      st3Act: "Open Lab 3 →",
+      st4Title: "Frequency Dispersion Forensics",
+      st4Goal: "Unscramble realistic multi-frequency dispersion using area scaling, Yang–Hu two-frequency correction, temperature sweeps, and guard-ring / G<sub>m</sub>/ω checks.",
+      st4Act: "Open Lab 4 →",
+      st5Title: "High-Leakage Calibration & Pitfalls",
+      st5Goal: "Distinguish roll-off vs. roll-up physics and stress-test Yang–Hu's 5 core assumptions, 3rd-frequency check, and 6 real-world failure modes.",
+      st5Act: "Open Lab 5 →",
+      st4Act: "Open Lab 4 →",
+      ftStrong: "Companion Technical Notes:",
+      ftText: "All labs follow the unified conventions in <code>MOSCAP_Trap_Characterization_Guide.md</code> and <code>08_conductance_qa_notes.md</code> and run fully offline.",
+      ftSlides: "Open 12-Slide Bilingual Deck ↗"
+    }
+  };
+
+  const LAB_META = {
+    lab1: {
+      badgeClass: "badge-blue",
+      stateClass: "state-l1",
+      ctaClass: "cta-l1",
+      href: "01_lab_high_low_berglund.html",
+      zh: { badge: "推薦前往 Lab 1｜High-Low & Berglund", ctaText: "開啟 Lab 1 驗證 →" },
+      en: { badge: "Recommended: Lab 1｜High-Low & Berglund", ctaText: "Verify in Lab 1 →" }
+    },
+    lab2: {
+      badgeClass: "badge-green",
+      stateClass: "state-l2",
+      ctaClass: "cta-l2",
+      href: "02_lab_conductance_method.html",
+      zh: { badge: "推薦前往 Lab 2｜Conductance Method", ctaText: "開啟 Lab 2 驗證 →" },
+      en: { badge: "Recommended: Lab 2｜Conductance Method", ctaText: "Verify in Lab 2 →" }
+    },
+    lab3: {
+      badgeClass: "badge-amber",
+      stateClass: "state-l3",
+      ctaClass: "cta-l3",
+      href: "03_lab_terman_method.html",
+      zh: { badge: "推薦前往 Lab 3｜Terman's Method", ctaText: "開啟 Lab 3 驗證 →" },
+      en: { badge: "Recommended: Lab 3｜Terman's Method", ctaText: "Verify in Lab 3 →" }
+    },
+    lab4: {
+      badgeClass: "badge-red",
+      stateClass: "state-l4",
+      ctaClass: "cta-l4",
+      href: "04_lab_cv_freq_dispersion.html",
+      zh: { badge: "推薦前往 Lab 4｜C-V Frequency Dispersion", ctaText: "開啟 Lab 4 驗證 →" },
+      en: { badge: "Recommended: Lab 4 | C-V Dispersion Forensics", ctaText: "Verify in Lab 4 →" }
+    },
+    lab5: {
+      badgeClass: "badge-purple",
+      stateClass: "state-l5",
+      ctaClass: "cta-l5",
+      href: "05_lab_two_freq_calibration.html",
+      zh: { badge: "推薦前往 Lab 5｜Two-Frequency Calibration", ctaText: "開啟 Lab 5 驗證 →" },
+      en: { badge: "Recommended: Lab 5 | Two-Frequency Calibration", ctaText: "Verify in Lab 5 →" }
+    }
+  };
+
+  const QUESTIONS = [
+    {
+      id: "q-berglund",
+      lab: "lab1",
+      dotClass: "dot-l1",
+      keywords: "berglund 積分 面積 表面位勢 費米釘札 調制效率 分壓 integral area surface potential fermi pinning modulation efficiency voltage divider",
+      zh: {
+        label: "Berglund 積分面積代表什麼？",
+        preview: "dψ<sub>s</sub>/dV<sub>g</sub> = 1 − C<sub>LF</sub>/C<sub>ox</sub> 代表沒被氧化層吃掉、真正讓半導體能帶彎曲的分壓比；積分陰影面積即相對表面位勢爬升量 Δψ<sub>s</sub>，當比值趨近 0 時免摻雜資訊即可直接揪出 Fermi-level pinning。",
+        tip: "進入 Lab 1 後，拖動 V<sub>g</sub> 游標觀察面板 C 陰影面積，並切換「高 D<sub>it</sub> 費米釘札」與「超薄高漏電」對比！"
+      },
+      en: {
+        label: "What does the Berglund area mean?",
+        preview: "dψ<sub>s</sub>/dV<sub>g</sub> = 1 − C<sub>LF</sub>/C<sub>ox</sub> is the voltage-divider fraction not dropped across the oxide that actually bends the semiconductor bands; integrating it gives relative Δψ<sub>s</sub>, and a vanishing ratio flags Fermi-level pinning without knowing doping.",
+        tip: "In Lab 1, drag the V<sub>g</sub> cursor across Panel C and compare the High-D<sub>it</sub> Pinning vs. Ultra-Thin High-Leakage presets."
+      }
+    },
+    {
+      id: "q-cox-anchor",
+      lab: "lab1",
+      dotClass: "dot-l1",
+      keywords: "cox 誤差 發散 錨點 ψs0 能譜 錯位 high-low qf 4h-sic error blow-up divergence anchor shift spectrum sic",
+      zh: {
+        label: "C<sub>ox</sub> 估錯 5% 或錨點偏 0.25 V 會怎樣？",
+        preview: "C<sub>ox</sub> 低估會讓分母 (C<sub>ox</sub> − C<sub>LF</sub>) 在近 accumulation 區逼近零而觸發 D<sub>it</sub> 假性發散；錨點 ψ<sub>s0</sub> 偏 0.25 V 則會讓整條 D<sub>it</sub>(E) 能譜剛性橫移，而 fixed charge (Q<sub>f</sub>) 在 High-Low 相減時會自動消去。",
+        tip: "進入 Lab 1 後，一鍵點擊預設「④ C<sub>ox</sub> 低估 5%」與「⑤ Berglund 錨點偏 0.25 V」立即對照真值與提取值！"
+      },
+      en: {
+        label: "C<sub>ox</sub> off 5% or anchor ψ<sub>s0</sub> shifted 0.25 V?",
+        preview: "Underestimating C<sub>ox</sub> drives the denominator (C<sub>ox</sub> − C<sub>LF</sub>) toward zero near accumulation, causing artificial D<sub>it</sub> divergence; a 0.25 V anchor ψ<sub>s0</sub> offset rigidly shifts D<sub>it</sub>(E), whereas fixed charge Q<sub>f</sub> cancels automatically.",
+        tip: "In Lab 1, click presets ④ C<sub>ox</sub> −5% Error and ⑤ Anchor Offset +0.25 V to inspect true vs. extracted D<sub>it</sub>(E)."
+      }
+    },
+    {
+      id: "q-198-25",
+      lab: "lab2",
+      dotClass: "dot-l2",
+      keywords: "1.98 2.5 debye 連續態 積分 σs 展寬 捕獲時間 弛豫時間 τn τrel continuum broadening capture cross-section relaxation time",
+      zh: {
+        label: "1.98 和 2.5 怎麼來的？",
+        preview: "將單態 Debye 峰對連續能階積分得 (qD<sub>it</sub>/2ωτ<sub>n</sub>)ln(1+ω<sup>2</sup>τ<sub>n</sub><sup>2</sup>)，極大值在 ωτ<sub>n</sub> ≈ 1.9803（峰值 0.4024），倒數即 2.5；一旦存在表面位勢起伏 σ<sub>s</sub>，峰被壓扁，盲套 2.5 就會嚴重低估 D<sub>it</sub>！",
+        tip: "進入 Lab 2 的 Tab 2，滑動 σ<sub>s</sub> 觀察多微區子峰疊加壓扁與低估倍率，並核對 τ<sub>n</sub> = 2τ<sub>rel</sub> 來源！"
+      },
+      en: {
+        label: "Where do 1.98 and 2.5 come from?",
+        preview: "Integrating the single-level Debye peak over a continuum yields (qD<sub>it</sub>/2ωτ<sub>n</sub>)ln(1+ω<sup>2</sup>τ<sub>n</sub><sup>2</sup>), peaking at ωτ<sub>n</sub> ≈ 1.9803 (height 0.4024, reciprocal ≈ 2.5). Surface-potential fluctuations σ<sub>s</sub> broaden and suppress the peak, causing blind 2.5/q extraction to underestimate D<sub>it</sub>.",
+        tip: "In Lab 2 Tab 2, sweep σ<sub>s</sub> to observe multi-patch broadening, underestimation ratio, and the factor-of-2 relation τ<sub>n</sub> = 2τ<sub>rel</sub>."
+      }
+    },
+    {
+      id: "q-thin-leakage",
+      lab: "lab2",
+      dotClass: "dot-l2",
+      keywords: "太薄 漏電 leakage 縮面積 去嵌 複數阻抗 cet 甜蜜點 rs thin oxide area scaling de-embedding complex impedance sweet spot",
+      zh: {
+        label: "太薄漏電怎麼辦？縮面積有用嗎？",
+        preview: "均勻面漏電下 G<sub>leak</sub>/(ωC<sub>ox</sub>) 與面積無關，縮面積救的是 series resistance (R<sub>s</sub>) 與避開針孔！正解須改用複數氧化層阻抗 (G<sub>ox,leak</sub> + jωC<sub>ox</sub>)<sup>−1</sup> de-embedding、拉高量測頻率、適度降溫或選 EOT sweet spot 結構。",
+        tip: "進入 Lab 2 的 Tab 3，對比「錯誤直減 dI<sub>g</sub>/dV<sub>g</sub>」與「正確複數氧化層阻抗 de-embedding」，並切換面積 A 驗證迷思！"
+      },
+      en: {
+        label: "Thin-oxide leakage: does shrinking area help?",
+        preview: "For uniform areal leakage, G<sub>leak</sub>/(ωC<sub>ox</sub>) is area-independent—shrinking area fixes series resistance R<sub>s</sub> and pinholes, not uniform leakage. Use complex oxide-impedance (G<sub>ox,leak</sub> + jωC<sub>ox</sub>)<sup>−1</sup> de-embedding, higher frequency, cooling, or an EOT sweet-spot test capacitor.",
+        tip: "In Lab 2 Tab 3, compare naive dI<sub>g</sub>/dV<sub>g</sub> subtraction vs. complex impedance de-embedding while toggling device area A."
+      }
+    },
+    {
+      id: "q-thick-cet",
+      lab: "lab2",
+      dotClass: "dot-l2",
+      keywords: "cet 太厚 cox cit 分壓 屏蔽 低估 eot 甜蜜點 thick oxide voltage divider shielding underestimate",
+      zh: {
+        label: "CET 太厚為什麼會低估 D<sub>it</sub>？",
+        preview: "當氧化層過厚導致 C<sub>it</sub> ≳ C<sub>ox</sub> 時，交流測試訊號幾乎全數降在氧化層上，表面位勢調制 δψ<sub>s</sub> 被壓死，使 G<sub>p</sub>/ω 提取落入分壓屏蔽與奇異低估區。",
+        tip: "進入 Lab 2 的 Tab 3，把 CET 從 3 nm 拉高至 50 nm，親眼看提取靈敏度撞上 C<sub>it</sub> ≳ C<sub>ox</sub> 天花板！"
+      },
+      en: {
+        label: "Why does thick CET underestimate D<sub>it</sub>?",
+        preview: "When a thick dielectric makes C<sub>it</sub> ≳ C<sub>ox</sub>, nearly all AC small-signal voltage drops across the oxide, starving surface-potential modulation δψ<sub>s</sub> and pushing G<sub>p</sub>/ω extraction into numerical shielding and underestimation.",
+        tip: "In Lab 2 Tab 3, sweep CET from 3 nm up to 50 nm to watch extraction hit the C<sub>it</sub> ≳ C<sub>ox</sub> ceiling."
+      }
+    },
+    {
+      id: "q-arrhenius",
+      lab: "lab2",
+      dotClass: "dot-l2",
+      keywords: "變溫 arrhenius 固定 ψs t2 t1/2 活化能 eb vg 溫度 variable temperature fixed psi_s activation energy",
+      zh: {
+        label: "變溫電導為什麼不能固定 ψ<sub>s</sub>？",
+        preview: "固定 ψ<sub>s</sub> 時表面電子濃度 n<sub>s</sub> = N<sub>D</sub>·exp(qψ<sub>s</sub>/k<sub>B</sub>T) 會消去有效態密度 N<sub>c</sub>(T)，若仍畫 ln(ω<sub>p</sub>/T<sup>2</sup>) 會把前置與活化能全算錯！正解須逐溫調 V<sub>g</sub>(T) 鎖定 E<sub>c</sub> − E<sub>Fs</sub>，或固定 ψ<sub>s</sub> 改畫 ln(ω<sub>p</sub>/T<sup>1/2</sup>)。",
+        tip: "進入 Lab 2 的 Tab 5 變溫 Arrhenius 模擬器，三條回歸直線並排對照假活化能與真活化能！"
+      },
+      en: {
+        label: "Why avoid fixed-ψ<sub>s</sub> ln(ω<sub>p</sub>/T<sup>2</sup>) vs. T?",
+        preview: "Holding ψ<sub>s</sub> constant makes n<sub>s</sub> = N<sub>D</sub>·exp(qψ<sub>s</sub>/k<sub>B</sub>T), canceling N<sub>c</sub>(T) so plotting ln(ω<sub>p</sub>/T<sup>2</sup>) yields the wrong prefactor and activation energy. Dynamically tune V<sub>g</sub>(T) to lock E<sub>c</sub> − E<sub>Fs</sub>, or plot ln(ω<sub>p</sub>/T<sup>1/2</sup>) at fixed ψ<sub>s</sub>.",
+        tip: "In Lab 2 Tab 5, compare all three Arrhenius lines side by side to see the biased vs. exact activation energies."
+      }
+    },
+    {
+      id: "q-terman-neg",
+      lab: "lab3",
+      dotClass: "dot-l3",
+      keywords: "terman 負 dit 負值 摻雜 nd 誤差 量子侷限 雜訊 微分 stretch-out negative doping quantum confinement noise",
+      zh: {
+        label: "Terman 為什麼會算出負 D<sub>it</sub>？",
+        preview: "Terman 將實測 C<sub>HF</sub> 與『假設 ideal C-V』求水平 stretch-out 再微分：只要近表面摻雜估錯 ±10% 或忽略 quantum confinement，實測斜率就會比理想更陡，微分立刻炸出非物理的負 D<sub>it</sub> 或假山峰！",
+        tip: "進入 Lab 3 後，一鍵按下「② 摻雜誤 −10%」與「④ C<sub>ox</sub>／量子侷限誤差」，看右圖紅線直接墜入負值禁區！"
+      },
+      en: {
+        label: "Why can Terman give negative D<sub>it</sub>?",
+        preview: "Terman extracts D<sub>it</sub> by differentiating horizontal stretch-out against an assumed ideal C-V: even a ±10% near-surface doping error or omitted quantum confinement makes the measured curve steeper than assumed, generating unphysical negative D<sub>it</sub>.",
+        tip: "In Lab 3, click Preset ② Doping Error or ④ C<sub>ox</sub> / Quantum Confinement to watch the red trace plunge into the negative forbidden zone."
+      }
+    },
+    {
+      id: "q-terman-qf",
+      lab: "lab3",
+      dotClass: "dot-l3",
+      keywords: "橫向 qf 不均勻 偽裝 donor acceptor 規範不變性 魔術師 terman stretch-out lateral fixed charge non-uniformity gauge invariance",
+      zh: {
+        label: "橫向 Q<sub>f</sub> 不均勻為何會偽裝成 D<sub>it</sub>？",
+        preview: "介面各微區若具高斯分佈的 fixed charge (Q<sub>f</sub>)，平帶電壓不齊造成面積平均後的 C<sub>HF</sub>(V<sub>g</sub>) 產生假性 stretch-out，在 Terman 法中與真 D<sub>it</sub> 數學上 100% 無法區分；且調包 Donor/Acceptor 與 Q<sub>f</sub> 具 gauge invariance。",
+        tip: "進入 Lab 3 後，按「③ 橫向 Q<sub>f</sub> 不均勻偽裝」與右上角「🎩 魔術師調包」按鈕親眼驗證！"
+      },
+      en: {
+        label: "How does lateral Q<sub>f</sub> mimic D<sub>it</sub>?",
+        preview: "Spatially varying fixed charge Q<sub>f</sub> shifts local V<sub>FB</sub> across patches; area averaging flattens C<sub>HF</sub>(V<sub>g</sub>) into stretch-out mathematically indistinguishable from true D<sub>it</sub> in Terman analysis—and swapping Donor/Acceptor with Q<sub>f</sub> is gauge-invariant.",
+        tip: "In Lab 3, run Preset ③ Lateral Q<sub>f</sub> Non-Uniformity and click the Gauge Invariance Swap button to verify zero curve shift."
+      }
+    },
+    {
+      id: "q-acc-rs-nbt",
+      lab: "lab4",
+      dotClass: "dot-l4",
+      keywords: "累積區 往下掉 色散 rs nbt yang-hu 雙頻校正 面積 縮放 digs 電感 accumulation roll-off dispersion series resistance border traps two-frequency correction area scaling inductance",
+      zh: {
+        label: "C-V accumulation 區往下掉是 R<sub>s</sub> 還是 N<sub>bt</sub>？",
+        preview: "兩招法醫測試立判真兇：將面積放大 1× → 4× 若單位面積 C<sub>m</sub>/A 嚴重惡化就是 series resistance (R<sub>s</sub>)，真 border traps (N<sub>bt</sub>) 紋絲不動；套用 Yang–Hu two-frequency correction 能壓平回 C<sub>ox</sub> 的是 R<sub>s</sub>／leakage，修不掉的 ln f 衰減才是真 N<sub>bt</sub>！",
+        tip: "進入 Lab 4 後，混開 R<sub>s</sub> 與 N<sub>bt</sub>，依序測試「面積 1× ↔ 4×」與「Yang–Hu 1999 雙頻校正」！"
+      },
+      en: {
+        label: "Accumulation roll-off: R<sub>s</sub> or N<sub>bt</sub>?",
+        preview: "Two forensic tests separate them cleanly: scaling area 1× → 4× worsens normalized C<sub>m</sub>/A for series resistance R<sub>s</sub> while leaving true border traps N<sub>bt</sub> invariant; Yang–Hu two-frequency correction flattens R<sub>s</sub>/leakage back to C<sub>ox</sub> but cannot remove true tunneling N<sub>bt</sub>.",
+        tip: "In Lab 4, mix R<sub>s</sub> and N<sub>bt</sub>, then toggle 4× Area Scaling and Yang–Hu Two-Frequency Correction."
+      }
+    },
+    {
+      id: "q-dep-dit-nt",
+      lab: "lab4",
+      dotClass: "dot-l4",
+      keywords: "空乏區 駝峰 hump 反轉 少數載子 guard ring 保護環 體陷阱 nt dit gm/w 變溫 depletion inversion minority carrier bulk traps interface traps temperature",
+      zh: {
+        label: "空乏區 hump 與反轉回升怎麼拆解？",
+        preview: "搭配同步 G<sub>m</sub>/ω 圖、變溫與外圍 guard ring 拆解：interface traps (D<sub>it</sub>) 損耗峰頻隨 V<sub>g</sub> 指數飛奔，bulk traps (N<sub>T</sub>) 峰位幾乎停滯，而 inversion 區低頻回升可用 guard ring 與降溫分離外圍反轉與少數載子產生。",
+        tip: "進入 Lab 4 後，點擊底部速查表空乏／反轉區案例，同步開啟 Guard Ring 與 200 K ↔ 450 K 溫度測試！"
+      },
+      en: {
+        label: "Depletion hump (D<sub>it</sub> vs. N<sub>T</sub>) & inversion?",
+        preview: "Use synchronized G<sub>m</sub>/ω, temperature sweeps, and a guard ring: interface D<sub>it</sub> loss peaks shift exponentially in frequency with V<sub>g</sub>, bulk N<sub>T</sub> peaks stay nearly pinned in f<sub>p</sub>, and low-frequency inversion upturn separates via guard-ring gating and cooling.",
+        tip: "In Lab 4, click depletion/inversion rows in the bottom lookup table and toggle Guard Ring plus 200 K ↔ 450 K."
+      }
+    },
+    {
+      id: "q-rolloff-rollup",
+      lab: "lab5",
+      dotClass: "dot-l5",
+      keywords: "高漏電 roll-off roll-up 往下掉 往上衝 暴衝 cs cp 並聯 串聯 電感 leakage high leak",
+      zh: {
+        label: "為什麼 High-Leakage C-V 會 Roll-off 或 Roll-up？",
+        preview: "並聯 C<sub>p</sub> 模式下，強累積區直流穿隧電導 G<sub>ox</sub> 與 R<sub>s</sub> 形成分壓衰減 1/(1 + R<sub>s</sub>G<sub>ox</sub>)<sup>2</sup>，造成異常 <strong>roll-off</strong>；若誤切串聯 C<sub>s</sub> 模式、低頻損耗因數 D 過大或寄生電感 L 共振，分母趨近零就會暴衝成 <strong>roll-up</strong>。",
+        tip: "進入 Lab 5 後，先看預設①「Ideal 雙頻校正」的 −53% roll-off，再點預設②「Roll-up 暴衝」直接對比 C<sub>s</sub> 與電感共振！"
+      },
+      en: {
+        label: "Why does high-leakage C-V roll off or roll up?",
+        preview: "In parallel C<sub>p</sub> mode, tunneling conductance G<sub>ox</sub> and R<sub>s</sub> attenuate measured capacitance by 1/(1 + R<sub>s</sub>G<sub>ox</sub>)<sup>2</sup>, causing severe <strong>roll-off</strong>; switching to series C<sub>s</sub> mode or hitting probe inductance L drives denominator terms small and causes anomalous <strong>roll-up</strong>.",
+        tip: "In Lab 5, inspect Preset ① (Ideal Recovery from −53% roll-off) and switch to Preset ② (Anomalous Roll-Up) to see C<sub>s</sub> & inductance blow-up."
+      }
+    },
+    {
+      id: "q-twofreq-cal",
+      lab: "lab5",
+      dotClass: "dot-l5",
+      keywords: "雙頻校正 yang-hu 1999 核心假設 盲點 地雷 第三頻 2d gate rc ir drop silc d<10 two-frequency calibration assumptions pitfalls",
+      zh: {
+        label: "Yang–Hu 雙頻校正有哪些核心假設與實務地雷？",
+        preview: "Yang & Hu (1999) 嚴格假設三元件 (C∥G<sub>ox</sub>)+R<sub>s</sub> 與頻率無關且僅 1D 集中參數；實際上 <strong>D<sub>it</sub>/N<sub>bt</sub> 隨頻變、封裝電感 L、D &gt; 10（f 太近）、2D 閘極分布電阻、I·R<sub>s</sub> 壓降與 SILC 飄移</strong>都會騙過雙頻公式，必須用「第三頻自我檢核 + Plot B 線性度 R<sup>2</sup>」抓鬼！",
+        tip: "進入 Lab 5，逐一點擊預設③–⑧，並把 2D Gate RC 的元件尺寸從 200 μm 縮到 20 μm 實測保護效應！"
+      },
+      en: {
+        label: "What are Yang–Hu's core assumptions & real pitfalls?",
+        preview: "Yang & Hu (1999) strictly require a frequency-independent, lumped 3-element (C∥G<sub>ox</sub>)+R<sub>s</sub> circuit. In practice, dispersive D<sub>it</sub>/N<sub>bt</sub>, bondwire inductance L, D &gt; 10 / close frequencies, 2D gate sheet resistance, DC IR drop, and SILC drift all break it—use the 3rd-frequency check &amp; Plot B linearity R<sup>2</sup>!",
+        tip: "In Lab 5, click Presets ③–⑧ and shrink the 2D Gate RC test pad from 200 μm down to 20 μm to verify layout recovery."
+      }
+    }
+  ];
+
+  const chipsWrap = document.getElementById("questionChips");
+  const searchInput = document.getElementById("questionSearch");
+  const btnReset = document.getElementById("btnResetRouter");
+  const guidanceBar = document.getElementById("guidanceBar");
+  const guidanceBadge = document.getElementById("guidanceBadge");
+  const guidanceTitle = document.getElementById("guidanceTitle");
+  const guidanceText = document.getElementById("guidanceText");
+  const guidanceTip = document.getElementById("guidanceTip");
+  const guidanceCta = document.getElementById("guidanceCta");
+  const labCards = Array.from(document.querySelectorAll(".lab-card"));
+  const langButtons = Array.from(document.querySelectorAll(".lang-btn"));
+  const topNav = document.getElementById("topNav");
+  const routerBox = document.getElementById("routerBox");
+  const timelineSection = document.getElementById("timeline-section");
+  const progressMini = document.getElementById("progressMini");
+  const progressLabel = document.getElementById("progressLabel");
+  const progressBar = document.getElementById("progressBar");
+  const checkboxes = Array.from(document.querySelectorAll("input[data-done]"));
+
+  let currentLang = "zh";
+  let activeQuestionId = null;
+
+  function safeGetStorage(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function safeSetStorage(key, val) {
+    try {
+      window.localStorage.setItem(key, val);
+    } catch (e) {
+      // Ignore restricted file:// storage exceptions
+    }
+  }
+
+  function detectInitialLang() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = params.get("lang");
+      if (fromUrl === "en" || fromUrl === "zh") {
+        safeSetStorage(LANG_STORAGE_KEY, fromUrl);
+        return fromUrl;
+      }
+    } catch (e) {
+      // Ignore URLSearchParams fallback errors
+    }
+    const stored = safeGetStorage(LANG_STORAGE_KEY);
+    if (stored === "en" || stored === "zh") {
+      return stored;
+    }
+    return "zh";
+  }
+
+  function withLangParam(href, lang) {
+    if (!href) return href;
+    if (/^(https?:|mailto:|javascript:|#)/i.test(href)) return href;
+    const hashIdx = href.indexOf("#");
+    const hash = hashIdx >= 0 ? href.slice(hashIdx) : "";
+    const beforeHash = hashIdx >= 0 ? href.slice(0, hashIdx) : href;
+    const qIdx = beforeHash.indexOf("?");
+    const base = qIdx >= 0 ? beforeHash.slice(0, qIdx) : beforeHash;
+    if (!/\.html$/i.test(base)) return href;
+    const qs = qIdx >= 0 ? beforeHash.slice(qIdx + 1) : "";
+    const params = new URLSearchParams(qs);
+    params.set("lang", lang);
+    return base + "?" + params.toString() + hash;
+  }
+
+  function syncInternalLinks(lang) {
+    Array.from(document.querySelectorAll("a[href]")).forEach(function (a) {
+      const raw = a.getAttribute("href");
+      const updated = withLangParam(raw, lang);
+      if (updated !== raw) {
+        a.setAttribute("href", updated);
+      }
+    });
+  }
+
+  function loadProgress() {
+    const raw = safeGetStorage(PROGRESS_STORAGE_KEY);
+    if (!raw) return {};
+    try {
+      return JSON.parse(raw) || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveProgress(state) {
+    try {
+      safeSetStorage(PROGRESS_STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // Ignore serialization errors
+    }
+  }
+
+  const progressState = loadProgress();
+
+  function syncProgressUI() {
+    let count = 0;
+    checkboxes.forEach(function (cb) {
+      const key = cb.dataset.done;
+      const done = Boolean(progressState[key]);
+      cb.checked = done;
+      if (done) count += 1;
+      const lbl = document.getElementById("lbl-done-" + key);
+      if (lbl) lbl.classList.toggle("checked", done);
+      const stepEl = document.getElementById("step-" + key);
+      if (stepEl) stepEl.classList.toggle("step-done", done);
+    });
+    const dict = I18N[currentLang];
+    const totalLabs = Object.keys(LAB_META).length;
+    progressLabel.textContent = dict.progressPrefix + count + " / " + totalLabs;
+    progressBar.style.width = String((count / totalLabs) * 100) + "%";
+  }
+
+  function renderChips() {
+    chipsWrap.innerHTML = "";
+    QUESTIONS.forEach(function (q) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "q-chip" + (activeQuestionId === q.id ? " active" : "");
+      btn.dataset.qid = q.id;
+      btn.innerHTML = '<span class="q-lab-dot ' + q.dotClass + '"></span><span>' + q[currentLang].label + "</span>";
+      btn.addEventListener("click", function () {
+        if (activeQuestionId === q.id) {
+          clearSelection();
+        } else {
+          selectQuestion(q.id);
+        }
+      });
+      chipsWrap.appendChild(btn);
+    });
+  }
+
+  function renderDefaultGuidance() {
+    const dict = I18N[currentLang];
+    guidanceBar.className = "guidance-bar";
+    guidanceBadge.className = "badge badge-slate";
+    guidanceBadge.textContent = dict.guideDefaultBadge;
+    guidanceTitle.textContent = dict.guideDefaultTitle;
+    guidanceText.innerHTML = dict.guideDefaultText;
+    guidanceTip.textContent = dict.guideDefaultTip;
+    guidanceCta.textContent = dict.btnLaunch;
+    guidanceCta.style.display = "none";
+  }
+
+  function clearSelection() {
+    activeQuestionId = null;
+    Array.from(chipsWrap.querySelectorAll(".q-chip")).forEach(function (el) {
+      el.classList.remove("active");
+    });
+    labCards.forEach(function (card) {
+      card.classList.remove("is-highlighted", "is-dimmed");
+    });
+    renderDefaultGuidance();
+    btnReset.classList.remove("visible");
+  }
+
+  function selectQuestion(qid) {
+    const q = QUESTIONS.find(function (item) { return item.id === qid; });
+    if (!q) return;
+    activeQuestionId = qid;
+
+    Array.from(chipsWrap.querySelectorAll(".q-chip")).forEach(function (el) {
+      el.classList.toggle("active", el.dataset.qid === qid);
+    });
+
+    labCards.forEach(function (card) {
+      const match = card.dataset.lab === q.lab;
+      card.classList.toggle("is-highlighted", match);
+      card.classList.toggle("is-dimmed", !match);
+    });
+
+    const dict = I18N[currentLang];
+    const meta = LAB_META[q.lab];
+    const metaLang = meta[currentLang];
+    const qLang = q[currentLang];
+
+    guidanceBar.className = "guidance-bar " + meta.stateClass;
+    guidanceBadge.className = "badge " + meta.badgeClass;
+    guidanceBadge.textContent = metaLang.badge;
+    guidanceTitle.innerHTML = dict.guideMatchedPrefix + qLang.label;
+    guidanceText.innerHTML = qLang.preview;
+    guidanceTip.innerHTML = dict.guideTipPrefix + qLang.tip;
+    guidanceCta.className = "guidance-cta " + meta.ctaClass;
+    guidanceCta.setAttribute("href", withLangParam(meta.href, currentLang));
+    guidanceCta.textContent = metaLang.ctaText;
+    guidanceCta.style.display = "inline-flex";
+    btnReset.classList.add("visible");
+  }
+
+  function filterChipsByKeyword(raw) {
+    const query = raw.trim().toLowerCase();
+    const matchedIds = [];
+    Array.from(chipsWrap.querySelectorAll(".q-chip")).forEach(function (el) {
+      const q = QUESTIONS.find(function (item) { return item.id === el.dataset.qid; });
+      const labelZh = q.zh.label.replace(/<[^>]+>/g, "");
+      const labelEn = q.en.label.replace(/<[^>]+>/g, "");
+      const haystack = (labelZh + " " + labelEn + " " + q.keywords).toLowerCase();
+      const visible = !query || haystack.indexOf(query) !== -1;
+      el.classList.toggle("hidden-chip", !visible);
+      if (visible) matchedIds.push(q.id);
+    });
+
+    const dict = I18N[currentLang];
+    if (query && matchedIds.length === 1) {
+      selectQuestion(matchedIds[0]);
+    } else if (query && matchedIds.length === 0) {
+      activeQuestionId = null;
+      labCards.forEach(function (c) { c.classList.remove("is-highlighted", "is-dimmed"); });
+      guidanceBar.className = "guidance-bar";
+      guidanceBadge.className = "badge badge-slate";
+      guidanceBadge.textContent = dict.guideNoMatchBadge;
+      guidanceTitle.textContent = dict.guideNoMatchTitlePrefix + raw.trim() + dict.guideNoMatchTitleSuffix;
+      guidanceText.textContent = dict.guideNoMatchText;
+      guidanceTip.textContent = dict.guideNoMatchTip;
+      guidanceCta.style.display = "none";
+      btnReset.classList.add("visible");
+    } else if (!query && !activeQuestionId) {
+      clearSelection();
+    }
+  }
+
+  function setLang(lang) {
+    const normalized = lang === "en" ? "en" : "zh";
+    currentLang = normalized;
+    safeSetStorage(LANG_STORAGE_KEY, normalized);
+
+    const dict = I18N[normalized];
+    document.documentElement.lang = normalized === "en" ? "en" : "zh-Hant";
+    document.title = dict.docTitle;
+
+    topNav.setAttribute("aria-label", dict.navAria);
+    routerBox.setAttribute("aria-label", dict.routerAria);
+    timelineSection.setAttribute("aria-label", dict.timelineAria);
+    searchInput.setAttribute("aria-label", dict.searchAria);
+    searchInput.setAttribute("placeholder", dict.searchPlaceholder);
+    progressMini.setAttribute("title", dict.progressTitle);
+
+    langButtons.forEach(function (btn) {
+      const isAct = btn.dataset.lang === normalized;
+      btn.classList.toggle("active", isAct);
+      btn.setAttribute("aria-pressed", isAct ? "true" : "false");
+    });
+
+    Array.from(document.querySelectorAll("[data-i18n]")).forEach(function (el) {
+      const key = el.getAttribute("data-i18n");
+      if (dict[key] !== undefined) {
+        el.textContent = dict[key];
+      }
+    });
+
+    Array.from(document.querySelectorAll("[data-i18n-html]")).forEach(function (el) {
+      const key = el.getAttribute("data-i18n-html");
+      if (dict[key] !== undefined) {
+        el.innerHTML = dict[key];
+      }
+    });
+
+    renderChips();
+    if (searchInput.value.trim()) {
+      filterChipsByKeyword(searchInput.value);
+    }
+    if (activeQuestionId) {
+      selectQuestion(activeQuestionId);
+    } else if (!searchInput.value.trim()) {
+      renderDefaultGuidance();
+    }
+
+    syncProgressUI();
+    syncInternalLinks(normalized);
+  }
+
+  langButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setLang(btn.dataset.lang);
+    });
+  });
+
+  searchInput.addEventListener("input", function (e) {
+    filterChipsByKeyword(e.target.value);
+  });
+
+  btnReset.addEventListener("click", function () {
+    searchInput.value = "";
+    filterChipsByKeyword("");
+    clearSelection();
+  });
+
+  checkboxes.forEach(function (cb) {
+    cb.addEventListener("change", function () {
+      progressState[cb.dataset.done] = cb.checked;
+      saveProgress(progressState);
+      syncProgressUI();
+    });
+  });
+
+  setLang(detectInitialLang());
+})();
+</script>
+</body>
+</html>

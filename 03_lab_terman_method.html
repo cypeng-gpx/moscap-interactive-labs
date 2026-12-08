@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lab 3｜Terman's Method 原理與六大地雷爆破互動實驗室</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --border: #E2E8F0;
+    --ink: #0F172A;
+    --body: #334155;
+    --muted: #64748B;
+    --blue: #1D4ED8;
+    --sky: #0284C7;
+    --blue-bg: #EFF6FF;
+    --blue-bd: #BFDBFE;
+    --amber: #D97706;
+    --amber-dk: #B45309;
+    --amber-bg: #FFFBEB;
+    --amber-bd: #FDE68A;
+    --red: #DC2626;
+    --red-bg: #FEF2F2;
+    --red-bd: #FECACA;
+    --green: #059669;
+    --green-bg: #ECFDF5;
+    --green-bd: #A7F3D0;
+    --purple: #7C3AED;
+    --purple-bg: #F5F3FF;
+    --purple-bd: #DDD6FE;
+    --font: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
+    --mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+  }
+  html[lang="en"] {
+    --font: "Segoe UI", system-ui, -apple-system, "Microsoft JhengHei", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Shared 5-Page Top Navigation Bar */
+  .top-nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+  }
+  .nav-inner {
+    max-width: 1420px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; min-height: 52px; flex-wrap: wrap; padding: 6px 0;
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 800; color: var(--ink); text-decoration: none;
+  }
+  .nav-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue), var(--amber));
+  }
+  .nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .nav-link {
+    text-decoration: none; font-size: 11.8px; font-weight: 700;
+    color: var(--body); padding: 5px 8px; border-radius: 8px;
+    border: 1px solid transparent; transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .nav-link:hover { background: var(--bg); border-color: var(--border); color: var(--ink); }
+  .nav-link.active {
+    background: var(--amber-bg); color: var(--amber-dk);
+    border-color: var(--amber-bd);
+  }
+  .lang-switch {
+    display: inline-flex; align-items: center; gap: 2px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 2px; margin-left: 6px; flex-shrink: 0;
+  }
+  .lang-btn {
+    border: none; background: transparent; color: var(--muted);
+    padding: 4px 9px; border-radius: 6px; cursor: pointer;
+    font-family: var(--font); font-size: 11.5px; font-weight: 800;
+    transition: all 0.15s; line-height: 1.25;
+  }
+  .lang-btn:hover { color: var(--ink); }
+  .lang-btn.active {
+    background: var(--ink); color: #FFFFFF;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+  }
+
+  /* Main Container */
+  .container { max-width: 1420px; margin: 0 auto; padding: 10px 18px 28px 18px; }
+
+  /* Compact Hero Header + Preset Strip */
+  .hero {
+    background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+    padding: 10px 14px; margin-bottom: 10px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .hero-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 8px;
+  }
+  .hero-title-group { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+  .hero-badge {
+    font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    background: var(--amber-bg); color: var(--amber-dk); border: 1px solid var(--amber-bd);
+  }
+  .hero h1 { font-size: 18px; font-weight: 900; color: var(--ink); letter-spacing: -0.01em; }
+  .hero-sub { font-size: 12.2px; color: var(--muted); font-weight: 600; }
+
+  .preset-bar {
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  }
+  .preset-lbl { font-size: 11.5px; font-weight: 800; color: var(--muted); margin-right: 1px; }
+  .preset-btn {
+    border: 1px solid var(--border); background: var(--bg); color: var(--body);
+    padding: 5px 9px; border-radius: 7px; cursor: pointer;
+    font-family: var(--font); font-size: 11.6px; font-weight: 700;
+    transition: all 0.15s;
+  }
+  .preset-btn:hover { border-color: var(--blue-bd); background: var(--blue-bg); color: var(--blue); }
+  .preset-btn.active {
+    background: var(--blue); color: #FFFFFF; border-color: var(--blue);
+    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+  }
+  .preset-btn.danger.active {
+    background: var(--red); border-color: var(--red);
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+  }
+  .magic-btn {
+    margin-left: auto;
+    border: 1.5px solid var(--purple); background: var(--purple-bg); color: var(--purple);
+    padding: 5px 10px; border-radius: 7px; cursor: pointer;
+    font-family: var(--font); font-size: 11.6px; font-weight: 800;
+    transition: all 0.15s;
+  }
+  .magic-btn:hover { background: var(--purple); color: #FFFFFF; }
+  .magic-btn.swapped {
+    background: var(--purple); color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.3);
+  }
+
+  /* Main 2-Column Workspace */
+  .workspace {
+    display: grid; grid-template-columns: 332px 1fr; gap: 14px; align-items: start;
+  }
+  @media (max-width: 1120px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  /* Left Control Sidebar */
+  .sidebar { display: flex; flex-direction: column; gap: 11px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .panel-hd {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; font-weight: 800; color: var(--ink);
+    padding-bottom: 7px; margin-bottom: 9px; border-bottom: 1px solid var(--border);
+  }
+  .panel-hd.hd-blue { color: var(--blue); }
+  .panel-hd.hd-red { color: var(--red); }
+  .panel-hd.hd-purple { color: var(--purple); }
+
+  .ctrl { margin-bottom: 9px; }
+  .ctrl:last-child { margin-bottom: 0; }
+  .ctrl-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 12px; font-weight: 700; color: var(--body); margin-bottom: 3px;
+  }
+  .ctrl-val {
+    font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--blue);
+  }
+  .ctrl-val.warn { color: var(--red); }
+  .ctrl-val.amber { color: var(--amber-dk); }
+  input[type="range"] {
+    width: 100%; height: 5px; accent-color: var(--blue); cursor: pointer;
+  }
+  input[type="range"].range-red { accent-color: var(--red); }
+  input[type="range"].range-amber { accent-color: var(--amber); }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 6px 8px; border-radius: 7px;
+    background: var(--bg); border: 1px solid var(--border);
+    font-size: 12px; font-weight: 700; color: var(--body); margin-bottom: 7px;
+    cursor: pointer;
+  }
+  .toggle-row input { width: 15px; height: 15px; accent-color: var(--red); cursor: pointer; }
+  .mini-btn {
+    border: 1px solid var(--border); background: #FFFFFF; color: var(--body);
+    padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;
+    cursor: pointer; font-family: var(--font);
+  }
+  .mini-btn:hover { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-bd); }
+
+  /* Gauge Invariance Card */
+  .gauge-card {
+    background: var(--purple-bg); border: 1.5px solid var(--purple-bd);
+    border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--body);
+  }
+  .gauge-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 7px 0;
+  }
+  .gauge-stat {
+    background: #FFFFFF; border: 1px solid var(--purple-bd); border-radius: 7px;
+    padding: 5px 7px; text-align: center;
+  }
+  .gauge-stat .gs-k { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+  .gauge-stat .gs-v { font-family: var(--mono); font-size: 12px; font-weight: 800; color: var(--purple); }
+  .gauge-eq {
+    font-family: var(--mono); font-size: 11.2px; font-weight: 700;
+    background: #FFFFFF; border: 1px solid var(--purple-bd); border-radius: 6px;
+    padding: 5px 7px; text-align: center; color: #5B21B6; margin-top: 6px;
+  }
+
+  /* Right Visualization Stage */
+  .stage { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+  /* Diagnostic Banner + KPIs */
+  .diag-bar {
+    display: grid; grid-template-columns: repeat(4, minmax(116px, 142px)) 1fr;
+    gap: 8px; align-items: stretch;
+  }
+  @media (max-width: 1280px) {
+    .diag-bar { grid-template-columns: repeat(2, 1fr); }
+    .diag-msg { grid-column: 1 / -1; }
+  }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border); border-radius: 9px;
+    padding: 7px 10px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .kpi-k { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-bottom: 1px; }
+  .kpi-v { font-family: var(--mono); font-size: 14.5px; font-weight: 800; color: var(--ink); }
+  .kpi-v.blue { color: var(--blue); }
+  .kpi-v.red { color: var(--red); }
+  .kpi-v.green { color: var(--green); }
+  .kpi-v.amber { color: var(--amber-dk); }
+
+  .diag-msg {
+    border-radius: 9px; padding: 7px 12px; font-size: 12px; line-height: 1.4;
+    display: flex; flex-direction: column; justify-content: center;
+    border: 1.5px solid var(--green-bd); background: var(--green-bg); color: #065F46;
+  }
+  .diag-msg.state-warn {
+    border-color: var(--amber-bd); background: var(--amber-bg); color: #92400E;
+  }
+  .diag-msg.state-danger {
+    border-color: var(--red-bd); background: var(--red-bg); color: #991B1B;
+  }
+  .diag-msg-title { font-weight: 800; font-size: 12.5px; margin-bottom: 2px; }
+
+  /* Charts Layout */
+  .charts-top { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 10px; }
+  @media (max-width: 960px) { .charts-top { grid-template-columns: 1fr; } }
+
+  .chart-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+    padding: 9px 12px 8px 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    display: flex; flex-direction: column; min-width: 0;
+  }
+  .chart-hd {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 5px; flex-wrap: wrap;
+  }
+  .chart-title { font-size: 13.2px; font-weight: 800; color: var(--ink); }
+  .chart-legend { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 11px; font-weight: 700; color: var(--body); }
+  .leg-item { display: inline-flex; align-items: center; gap: 4px; }
+  .leg-line { width: 15px; height: 3px; border-radius: 2px; display: inline-block; }
+  .leg-dash { width: 15px; height: 0; border-top: 2.5px dashed; display: inline-block; }
+
+  .canvas-wrap { position: relative; width: 100%; }
+  canvas { display: block; width: 100%; border-radius: 6px; }
+  #cvCanvas { height: 224px; cursor: crosshair; }
+  #dvCanvas { height: 224px; cursor: crosshair; }
+  #ditCanvas { height: 222px; }
+
+  .chart-note {
+    margin-top: 4px; font-size: 11.2px; color: var(--muted);
+    display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+
+  /* Bottom Reference & 6-Landmine Checklist Table */
+  .ref-section {
+    margin-top: 14px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 18px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .ref-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .ref-top h2 { font-size: 15.5px; font-weight: 800; color: var(--ink); }
+  .eq-chip {
+    font-family: var(--mono); font-size: 12.5px; font-weight: 700;
+    background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bd);
+    padding: 4px 10px; border-radius: 7px;
+  }
+  table.risk-table {
+    width: 100%; border-collapse: collapse; font-size: 12.8px;
+  }
+  table.risk-table th {
+    text-align: left; padding: 8px 10px; background: var(--bg);
+    border-bottom: 1.5px solid var(--border); color: var(--muted); font-weight: 800;
+  }
+  table.risk-table td {
+    padding: 8px 10px; border-bottom: 1px solid var(--border);
+    color: var(--body); vertical-align: top;
+  }
+  table.risk-table tbody tr { cursor: pointer; transition: background 0.12s; }
+  table.risk-table tbody tr:hover { background: var(--blue-bg); }
+  table.risk-table tbody tr.row-active { background: var(--amber-bg); }
+  .tag-tier {
+    display: inline-block; padding: 2px 7px; border-radius: 5px;
+    font-size: 11px; font-weight: 800; white-space: nowrap;
+  }
+  .t-c { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
+  .t-b { background: var(--amber-bg); color: var(--amber-dk); border: 1px solid var(--amber-bd); }
+</style>
+</head>
+<body>
+
+<nav class="top-nav" id="topNav" aria-label="MOSCAP 互動實驗室導覽">
+  <div class="nav-inner">
+    <a class="nav-brand" href="MOSCAP_Interactive_Labs_Hub.html">
+      <span class="nav-dot"></span>
+      <span data-i18n="navBrand">MOSCAP 互動物理實驗室套件</span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link" href="MOSCAP_Interactive_Labs_Hub.html" data-i18n="navHub">總入口 Hub</a>
+      <a class="nav-link" href="01_lab_high_low_berglund.html" data-i18n="navLab1">Lab 1｜High-Low &amp; Berglund</a>
+      <a class="nav-link" href="02_lab_conductance_method.html" data-i18n="navLab2">Lab 2｜Conductance 電導法</a>
+      <a class="nav-link active" href="03_lab_terman_method.html" data-i18n="navLab3">Lab 3｜Terman's Method</a>
+      <a class="nav-link" href="04_lab_cv_freq_dispersion.html" data-i18n="navLab4">Lab 4｜C-V Frequency Dispersion</a>
+      <a class="nav-link" href="05_lab_two_freq_calibration.html" data-i18n="navLab5">Lab 5｜雙頻校正</a>
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button class="lang-btn active" id="btnLangZh" data-lang="zh" type="button" aria-pressed="true">中文</button>
+        <button class="lang-btn" id="btnLangEn" data-lang="en" type="button" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+  <!-- Hero & Preset Strip -->
+  <section class="hero">
+    <div class="hero-top">
+      <div class="hero-title-group">
+        <span class="hero-badge" data-i18n="heroBadge">Lab 3｜Terman's Method (1962)</span>
+        <h1 data-i18n="heroH1">高頻 C-V Stretch-Out 法原理與六大地雷實境爆破</h1>
+        <span class="hero-sub" data-i18n-html="heroSub">n-type Si MOSCAP（ψ<sub>s</sub> &gt; 0 向下彎曲累積 ｜ C<sub>it</sub> = q D<sub>it</sub>）</span>
+      </div>
+    </div>
+    <div class="preset-bar" id="presetBar">
+      <span class="preset-lbl" data-i18n="presetLbl">情境：</span>
+      <button class="preset-btn active" data-preset="ideal" data-i18n-html="pIdeal" type="button">① 教科書理想</button>
+      <button class="preset-btn danger" data-preset="doping" data-i18n-html="pDoping" type="button">② Doping +10%（炸負 D<sub>it</sub>）</button>
+      <button class="preset-btn danger" data-preset="dopingNeg" data-i18n-html="pDopingNeg" type="button">②b Doping −10%（造假峰）</button>
+      <button class="preset-btn danger" data-preset="lateralQf" data-i18n-html="pLateralQf" type="button">③ Lateral Q<sub>f</sub> 偽裝</button>
+      <button class="preset-btn danger" data-preset="coxQm" data-i18n-html="pCoxQm" type="button">④ C<sub>ox</sub>／Quantum 誤差</button>
+      <button class="preset-btn danger" data-preset="fastSlow" data-i18n-html="pFastSlow" type="button">⑤ 快態＋慢 N<sub>bt</sub></button>
+      <button class="preset-btn danger" data-preset="noise" data-i18n-html="pNoise" type="button">⑥ 微分雜訊刺蝟</button>
+      <button class="magic-btn" id="btnMagicSwap" type="button" title="將全數 Donor-like 調包成 Acceptor-like 並把 Q_f 同步 +qN">🎩 魔術師調包：驗證 Gauge Invariance</button>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <!-- Left Sidebar Controls -->
+    <aside class="sidebar">
+      <!-- Group 1: Cursor & True Device -->
+      <div class="panel">
+        <div class="panel-hd hd-blue">
+          <span data-i18n="hdDevice">真實元件與幾何對齊游標</span>
+          <button class="mini-btn" id="btnResetIdeal" data-i18n="btnResetIdeal" type="button">重設理想</button>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-row">
+            <span data-i18n-html="lblPsi">探測表面位勢 ψ<sub>s</sub>*（可點圖拖移）</span>
+            <span class="ctrl-val amber" id="valPsi">-0.30 V</span>
+          </div>
+          <input type="range" class="range-amber" id="slPsi" min="-0.62" max="0.06" step="0.005" value="-0.30" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-row">
+            <span data-i18n-html="lblNd">真實基板 Doping N<sub>D,true</sub></span>
+            <span class="ctrl-val" id="valNd">1.0×10¹⁶ cm⁻³</span>
+          </div>
+          <input type="range" id="slNd" min="15.0" max="17.0" step="0.05" value="16.0" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-row">
+            <span data-i18n="lblEot">真實等效氧化層厚度 EOT</span>
+            <span class="ctrl-val" id="valEot">5.0 nm</span>
+          </div>
+          <input type="range" id="slEot" min="1.5" max="20.0" step="0.5" value="5.0" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-row">
+            <span data-i18n-html="lblDit">真實介面陷阱強度 D<sub>it,true</sub></span>
+            <span class="ctrl-val" id="valDit">1.5×10¹² cm⁻²eV⁻¹</span>
+          </div>
+          <input type="range" id="slDit" min="0" max="4.0" step="0.1" value="1.5" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-row">
+            <span data-i18n-html="lblQf">固定電荷密度 Q<sub>f</sub> / q</span>
+            <span class="ctrl-val" id="valQf">+0.5×10¹² cm⁻²</span>
+          </div>
+          <input type="range" id="slQf" min="-3.0" max="3.0" step="0.1" value="0.5" />
+        </div>
+      </div>
+
+      <!-- Group 2: 5 Landmine Distortions -->
+      <div class="panel">
+        <div class="panel-hd hd-red">
+          <span data-i18n="hdPitfalls">六大地雷爆破旋鈕（Ideal C-V 偏差）</span>
+          <span style="font-size:11px;color:var(--muted)" data-i18n="zeroIdeal">歸零＝理想</span>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-row">
+            <span data-i18n-html="lblNdErr">地雷①｜假設 Doping 誤差 ΔN<sub>D</sub></span>
+            <span class="ctrl-val warn" id="valNdErr">0%</span>
+          </div>
+          <input type="range" class="range-red" id="slNdErr" min="-25" max="25" step="1" value="0" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-row">
+            <span data-i18n-html="lblLatQf">地雷②｜Lateral Q<sub>f</sub> 起伏 σ<sub>VFB</sub></span>
+            <span class="ctrl-val warn" id="valLatQf">0 mV</span>
+          </div>
+          <input type="range" class="range-red" id="slLatQf" min="0" max="260" step="10" value="0" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-row">
+            <span data-i18n-html="lblCoxErr">地雷③｜假設 C<sub>ox</sub> 估算誤差</span>
+            <span class="ctrl-val warn" id="valCoxErr">0.0%</span>
+          </div>
+          <input type="range" class="range-red" id="slCoxErr" min="-10" max="10" step="0.5" value="0" />
+        </div>
+
+        <label class="toggle-row">
+          <span data-i18n-html="lblIgnoreQm">忽略 Quantum Confinement（z<sub>qm</sub>=0.6 nm）</span>
+          <input type="checkbox" id="chkIgnoreQm" />
+        </label>
+
+        <div class="ctrl">
+          <div class="ctrl-row">
+            <span data-i18n="lblFast">地雷④a｜凍不住 Fast Band-Edge Traps</span>
+            <span class="ctrl-val warn" id="valFast">關閉</span>
+          </div>
+          <input type="range" class="range-red" id="slFast" min="0" max="1" step="0.05" value="0" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-row">
+            <span data-i18n-html="lblNbt">地雷④b｜慢速 Border Traps (N<sub>bt</sub>) Stretch</span>
+            <span class="ctrl-val warn" id="valNbt">0.0×10¹²</span>
+          </div>
+          <input type="range" class="range-red" id="slNbt" min="0" max="2.5" step="0.1" value="0" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-row">
+            <span data-i18n-html="lblNoise">地雷⑤｜C<sub>HF</sub> 量測雜訊（RMS）</span>
+            <span>
+              <span class="ctrl-val warn" id="valNoise">0.00%</span>
+              <button class="mini-btn" id="btnReseed" data-i18n="btnReseed" type="button" style="margin-left:4px">重抽</button>
+            </span>
+          </div>
+          <input type="range" class="range-red" id="slNoise" min="0" max="0.60" step="0.02" value="0" />
+        </div>
+      </div>
+
+      <!-- Group 3: Landmine 6 Gauge Invariance Live Proof -->
+      <div class="gauge-card">
+        <div class="panel-hd hd-purple" style="margin-bottom:5px;padding-bottom:5px;border-color:var(--purple-bd)">
+          <span data-i18n="hdGauge">地雷⑥｜Gauge Invariance 實時驗證</span>
+          <span id="gaugeBadge" style="font-size:11px;font-weight:800">原始配置</span>
+        </div>
+        <div style="font-size:11.6px;line-height:1.4" data-i18n-html="gaugeDesc">
+          點擊頂部「🎩 魔術師調包」將全部 Donor-like 換成 Acceptor-like 並令 Q<sub>f</sub> 同步 +qN<sub>swap</sub>：
+        </div>
+        <div class="gauge-grid">
+          <div class="gauge-stat">
+            <div class="gs-k" data-i18n-html="gsDonor">Donor-like 總數 N<sub>D,t</sub></div>
+            <div class="gs-v" id="gDonor">0.80×10¹²</div>
+          </div>
+          <div class="gauge-stat">
+            <div class="gs-k" data-i18n-html="gsAccep">Acceptor-like 總數 N<sub>A,t</sub></div>
+            <div class="gs-v" id="gAccep">0.80×10¹²</div>
+          </div>
+          <div class="gauge-stat">
+            <div class="gs-k" data-i18n-html="gsQf">有效固定電荷 Q<sub>f,eff</sub>/q</div>
+            <div class="gs-v" id="gQf">+0.50×10¹²</div>
+          </div>
+          <div class="gauge-stat">
+            <div class="gs-k" data-i18n-html="gsDiff">C<sub>HF</sub>(V<sub>g</sub>) 最大位移</div>
+            <div class="gs-v" id="gDiff" style="color:var(--green)">0.000 mV</div>
+          </div>
+        </div>
+        <div class="gauge-eq" data-i18n="gaugeEq">+q(1 − f) − (−q f) = +q（精確常數 → 曲線零像素變化！）</div>
+      </div>
+    </aside>
+
+    <!-- Right Charts Stage -->
+    <section class="stage">
+      <!-- KPI + Live Diagnosis Bar -->
+      <div class="diag-bar">
+        <div class="kpi">
+          <div class="kpi-k" data-i18n-html="kpiELbl">游標能階 E<sub>Fs</sub> − E<sub>v</sub></div>
+          <div class="kpi-v blue" id="kpiE">0.62 eV</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-k" data-i18n-html="kpiTrueLbl">游標處真實 D<sub>it,true</sub></div>
+          <div class="kpi-v blue" id="kpiTrue">1.50×10¹²</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-k" data-i18n-html="kpiEstLbl">Terman 反推 D<sub>it</sub></div>
+          <div class="kpi-v amber" id="kpiEst">1.50×10¹²</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-k" data-i18n="kpiErrLbl">全局失真狀態</div>
+          <div class="kpi-v green" id="kpiErr">吻合 (&lt;3%)</div>
+        </div>
+        <div class="diag-msg" id="diagBox">
+          <div class="diag-msg-title" id="diagTitle">教科書理想情境：Terman 水平 stretch-out 精準還原真實 D<sub>it</sub></div>
+          <div id="diagBody">當 doping profile、C<sub>ox</sub> 與 quantum confinement 皆精準已知且橫向均勻時，同一電容處的水平 stretch-out ΔV<sub>g</sub>(ψ<sub>s</sub>) 微分即可準確反推 D<sub>it</sub>。</div>
+        </div>
+      </div>
+
+      <!-- Top 2 Charts -->
+      <div class="charts-top">
+        <div class="chart-card">
+          <div class="chart-hd">
+            <span class="chart-title" data-i18n-html="c1Title">圖 1｜Ideal C-V C<sub>ideal</sub>(V<sub>g</sub>) vs 實測 Stretch-Out C<sub>HF</sub>(V<sub>g</sub>)</span>
+            <div class="chart-legend">
+              <span class="leg-item"><span class="leg-dash" style="border-color:#1D4ED8"></span><span data-i18n-html="c1LegIdeal">Ideal C<sub>ideal</sub></span></span>
+              <span class="leg-item"><span class="leg-line" style="background:#D97706"></span><span data-i18n-html="c1LegMeas">實測 C<sub>HF</sub></span></span>
+              <span class="leg-item" id="legPatch" style="display:none"><span class="leg-dash" style="border-color:#94A3B8"></span><span data-i18n-html="c1LegPatch">Lateral Q<sub>f</sub> 微區</span></span>
+              <span class="leg-item"><span class="leg-line" style="background:#DC2626"></span><span data-i18n-html="c1LegDv">Stretch-Out ΔV<sub>g</sub></span></span>
+            </div>
+          </div>
+          <div class="canvas-wrap"><canvas id="cvCanvas"></canvas></div>
+          <div class="chart-note">
+            <span data-i18n-html="c1Note">原理：在同一電容值水平對齊（紅箭頭），查表得 ψ<sub>s</sub> 與水平 stretch-out ΔV<sub>g</sub> = V<sub>g,meas</sub> − V<sub>g,ideal</sub></span>
+            <span id="cvReadout" style="font-family:var(--mono);font-weight:700;color:var(--ink)">ΔV<sub>g</sub> = -- V</span>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-hd">
+            <span class="chart-title" data-i18n-html="c2Title">圖 2｜水平偏移 ΔV<sub>g</sub>(ψ<sub>s</sub>) 與局部切線斜率</span>
+            <div class="chart-legend">
+              <span class="leg-item"><span class="leg-line" style="background:#D97706"></span>ΔV<sub>g</sub>(ψ<sub>s</sub>)</span>
+              <span class="leg-item"><span class="leg-line" style="background:#059669"></span><span data-i18n-html="c2LegTan">游標切線 d(ΔV<sub>g</sub>)/dψ<sub>s</sub></span></span>
+            </div>
+          </div>
+          <div class="canvas-wrap"><canvas id="dvCanvas"></canvas></div>
+          <div class="chart-note">
+            <span data-i18n-html="c2Note">斜率越陡 → D<sub>it</sub> = (C<sub>ox</sub>/q)·d(ΔV<sub>g</sub>)/dψ<sub>s</sub> 越大；斜率為負 → 炸出非物理負 D<sub>it</sub>！</span>
+            <span id="dvReadout" style="font-family:var(--mono);font-weight:700;color:var(--green)">斜率 = --</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Full-Width Chart 3 -->
+      <div class="chart-card">
+        <div class="chart-hd">
+          <span class="chart-title" data-i18n-html="c3Title">圖 3｜Terman 反推 D<sub>it,Terman</sub>(E) vs 真實 D<sub>it,true</sub>(E)（含負值禁區警示）</span>
+          <div class="chart-legend">
+            <span class="leg-item"><span class="leg-dash" style="border-color:#1D4ED8"></span><span data-i18n-html="c3LegTrue">真實 D<sub>it,true</sub>(E)</span></span>
+            <span class="leg-item"><span class="leg-line" style="background:#DC2626"></span><span data-i18n-html="c3LegExt">Terman 反推 D<sub>it,Terman</sub>(E)</span></span>
+            <span class="leg-item"><span class="leg-line" style="background:#FECACA;height:10px"></span><span data-i18n-html="c3LegNeg">負值非物理禁區 (D<sub>it</sub> &lt; 0)</span></span>
+          </div>
+        </div>
+        <div class="canvas-wrap"><canvas id="ditCanvas"></canvas></div>
+        <div class="chart-note">
+          <span data-i18n-html="c3NoteL">能量座標：E<sub>t</sub> − E<sub>v</sub>（Si 禁帶 0 → 1.12 eV，中能隙 E<sub>i</sub> = 0.56 eV，體區 E<sub>F</sub> 隨 N<sub>D</sub> 標示）</span>
+          <span data-i18n-html="c3NoteR">現代元件評級：<strong>E<sub>t</sub> Tier B → C</strong> ｜ <strong>x Tier C</strong> ｜ <strong>斜率極性 Tier C</strong></span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Interactive 6-Landmine Risk Table -->
+  <section class="ref-section">
+    <div class="ref-top">
+      <h2 data-i18n="refTitle">Terman's Method 六大致命地雷速查表（點擊任一列立即載入上方實驗室！）</h2>
+      <span class="eq-chip">D<sub>it</sub>(ψ<sub>s</sub>) = (C<sub>ox</sub> / q) · d(ΔV<sub>g</sub>) / dψ<sub>s</sub> = (C<sub>ox</sub> / q)[(dψ<sub>s</sub>/dV<sub>g</sub>)<sup>−1</sup> − 1] − C<sub>s</sub>(ψ<sub>s</sub>) / q</span>
+    </div>
+    <table class="risk-table" id="riskTable">
+      <thead>
+        <tr>
+          <th style="width:195px" data-i18n="thName">地雷名稱</th>
+          <th style="width:110px" data-i18n="thImpact">鑑別衝擊</th>
+          <th data-i18n="thMech">背後物理／數學失效機制</th>
+          <th style="width:285px" data-i18n="thPrint">在上方圖表看到的典型指紋</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-preset="doping">
+          <td data-i18n-html="r1Name"><strong>① Doping Profile 誤差 (±10%)</strong></td>
+          <td><span class="tag-tier t-c" data-i18n="r1Tag">Tier C 崩潰</span></td>
+          <td data-i18n-html="r1Mech">Ideal C-V 高度依賴近表面 doping profile N(x)；熱氧化偏析或磊晶梯度只要差 5–10%，理想斜率與實測錯配即直接製造假峰或非物理負值。</td>
+          <td data-i18n-html="r1Print">真實 D<sub>it</sub> = 0 時，圖 3 仍出現大片<strong>負值禁區下墜</strong>（ΔN<sub>D</sub> &gt; 0）或假山峰（ΔN<sub>D</sub> &lt; 0）。</td>
+        </tr>
+        <tr data-preset="lateralQf">
+          <td data-i18n-html="r2Name"><strong>② Lateral Q<sub>f</sub> Non-Uniformity 偽裝</strong></td>
+          <td><span class="tag-tier t-c" data-i18n="r2Tag">100% 不可分</span></td>
+          <td data-i18n-html="r2Mech">大面積電容上不同微區因局域固定電荷錯位，面積平均 C̄(V<sub>g</sub>) = ∫C(V<sub>g</sub>−ΔV)P(ΔV)dΔV 造成平滑拉寬，數學上與 D<sub>it</sub> stretch-out 完全同形。</td>
+          <td data-i18n-html="r2Print">真實 D<sub>it</sub> = 0，圖 1 淡灰微區平均成平坦 stretch-out 曲線，圖 3 炸出<strong>酷似真實的高 D<sub>it</sub> 假峰</strong>！</td>
+        </tr>
+        <tr data-preset="coxQm">
+          <td data-i18n-html="r3Name"><strong>③ 真 C<sub>ox</sub>、Quantum Confinement 與 Poly-Depletion</strong></td>
+          <td><span class="tag-tier t-c" data-i18n="r3Tag">累積側失真</span></td>
+          <td data-i18n-html="r3Mech">超薄閘氧若未計入三角形量子井暗層（quantum confinement z<sub>qm</sub> ≈ 0.5–1.5 nm）或 poly-depletion，或 C<sub>ox</sub> 估偏，高電容區水平對齊點即大幅漂移。</td>
+          <td data-i18n-html="r3Print">靠近導帶邊（高 ψ<sub>s</sub>）圖 2 曲線急彎，圖 3 近帶邊衝出巨大假尖峰或暴跌成負值。</td>
+        </tr>
+        <tr data-preset="fastSlow">
+          <td data-i18n-html="r4Name"><strong>④ Fast Band-Edge Traps ＋ 慢 Border Traps (N<sub>bt</sub>)</strong></td>
+          <td><span class="tag-tier t-c" data-i18n="r4Tag">雙向大雜燴</span></td>
+          <td data-i18n-html="r4Mech">近帶邊 fast band-edge traps 之 τ<sub>it</sub> 極短、連 1 MHz 都凍不住而混入 C<sub>HF</sub>（低估）；同時慢速 border traps (N<sub>bt</sub>) 跟著慢 DC 充放電一起造成額外 stretch-out（高估）。</td>
+          <td data-i18n-html="r4Print">圖 3 空乏中段<strong>系統性高估</strong>（混計 N<sub>bt</sub>），靠近導帶邊卻反常下墜低估。</td>
+        </tr>
+        <tr data-preset="noise">
+          <td data-i18n-html="r5Name"><strong>⑤ Numerical Differentiation Noise 放大</strong></td>
+          <td><span class="tag-tier t-b" data-i18n="r5Tag">下限 ≳10¹¹</span></td>
+          <td data-i18n-html="r5Mech">Terman 必須對 ΔV<sub>g</sub>(ψ<sub>s</sub>) 做數值微分，儀器僅 0.2%–0.5% 的電容微小雜訊經 numerical differentiation noise 放大數十倍。</td>
+          <td data-i18n-html="r5Print">圖 1 曲線肉眼幾乎光滑，圖 3 反推曲線卻<strong>瞬間炸成正負震盪刺蝟</strong>！</td>
+        </tr>
+        <tr data-preset="gauge">
+          <td data-i18n-html="r6Name"><strong>⑥ 絕對 ΔV<sub>g</sub> Gauge Invariance</strong></td>
+          <td><span class="tag-tier t-c" data-i18n="r6Tag">極性全盲</span></td>
+          <td data-i18n-html="r6Mech">因 +q(1−f) − (−qf) = +q 為常數，只要 Q<sub>f</sub> 未知，把 N 個 Donor-like 換成 Acceptor-like 並把 Q<sub>f</sub> 加 +qN，全曲線 100% 不變；即便 Q<sub>f</sub>=0 也須額外假設 charge neutrality level (CNL) 兩側無重疊。</td>
+          <td data-i18n-html="r6Print">點擊「🎩 魔術師調包」後，左側帳面極性翻轉，但圖 1–3 所有曲線<strong>零像素不動</strong>！</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+(function() {
+  "use strict";
+
+  // ===================== PHYSICAL CONSTANTS (n-type Si, 300 K) =====================
+  const Q = 1.602176634e-19;      // C
+  const VT = 0.025852;            // V (kT/q at 300 K)
+  const EPS0 = 8.8541878e-14;     // F/cm
+  const EPS_SI = 11.7 * EPS0;     // F/cm
+  const EPS_OX = 3.9 * EPS0;      // F/cm
+  const NI = 1.0e10;              // cm^-3
+  const EG = 1.12;                // eV
+  const Z_QM = 0.6e-7;            // cm (0.6 nm quantum dark-space centroid setback)
+
+  // ===================== APPLICATION STATE =====================
+  const state = {
+    preset: "ideal",
+    psiCursor: -0.30,   // V
+    logNd: 16.0,        // log10(cm^-3)
+    eotNm: 5.0,         // nm
+    ditScale: 1.5,      // x1e12 cm^-2 eV^-1
+    qfVal: 0.5,         // x1e12 cm^-2 (Q_f / q)
+    ndErrPct: 0,        // % error in analyst's assumed N_D
+    latQfMv: 0,         // mV std dev of lateral Q_f V_FB fluctuation
+    coxErrPct: 0,       // % error in analyst's assumed C_ox
+    ignoreQm: false,    // analyst ignores quantum confinement
+    fastLeak: 0,        // 0..1 strength of HF failing to freeze near-edge traps
+    nbtMix: 0,          // x1e12 cm^-2 eV^-1 equivalent slow N_bt DC stretch
+    noisePct: 0,        // % RMS capacitance noise
+    noiseSeed: 42,
+    swapped: false      // Magician gauge-invariance swap toggle
+  };
+
+  // Deterministic PRNG for reproducible capacitance noise
+  function mulberry32(a) {
+    return function() {
+      let t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function gaussianNoiseArray(len, seed) {
+    const rng = mulberry32(seed);
+    const out = new Float64Array(len);
+    for (let i = 0; i < len; i += 2) {
+      const u1 = Math.max(1e-9, rng());
+      const u2 = rng();
+      const z0 = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+      const z1 = Math.sqrt(-2 * Math.log(u1)) * Math.sin(2 * Math.PI * u2);
+      out[i] = z0;
+      if (i + 1 < len) out[i + 1] = z1;
+    }
+    return out;
+  }
+
+  // ===================== EXACT 1D MOSCAP PHYSICS ENGINE =====================
+  // True Dit(E) in cm^-2 eV^-1, E = E_t - E_v in [0, EG]
+  // Split into Donor-like (lower/midgap) and Acceptor-like (upper/midgap) so Gauge Swap is exact!
+  function ditComponents(E, scale12) {
+    if (scale12 <= 0) return { d: 0, a: 0, tot: 0 };
+    const base = scale12 * 1e12;
+    // Realistic U-shaped band tails + Pb-like double shoulders
+    const uTail = 0.20 + 0.55 * Math.exp(-E / 0.13) + 0.55 * Math.exp(-(EG - E) / 0.13);
+    const peakD = 0.65 * Math.exp(-Math.pow((E - 0.36) / 0.13, 2));
+    const peakA = 0.85 * Math.exp(-Math.pow((E - 0.72) / 0.14, 2));
+    const total = base * (uTail + peakD + peakA);
+    // Smooth split around CNL = 0.54 eV (with realistic overlap!)
+    const wA = 1 / (1 + Math.exp(-(E - 0.54) / 0.12));
+    const origD = total * (1 - wA);
+    const origA = total * wA;
+    if (!state.swapped) {
+      return { d: origD, a: origA, tot: total };
+    }
+    // Magician swap: ALL Donor traps replaced by Acceptor traps (total Dit unchanged!)
+    return { d: 0, a: total, tot: total };
+  }
+
+  // Integrate total original donor traps N_swap = int_0^Eg origD(E) dE
+  function computeTrapTotals(scale12) {
+    const M = 160;
+    const dE = EG / M;
+    let nD_orig = 0, nA_orig = 0;
+    const prevSwap = state.swapped;
+    state.swapped = false;
+    for (let k = 0; k <= M; k++) {
+      const w = (k === 0 || k === M) ? 0.5 : 1;
+      const c = ditComponents(k * dE, scale12);
+      nD_orig += w * c.d * dE;
+      nA_orig += w * c.a * dE;
+    }
+    state.swapped = prevSwap;
+    return { nD_orig, nA_orig, nTot: nD_orig + nA_orig };
+  }
+
+  // Exact Fermi-Dirac integrated Q_it(psi_s) in C/cm^2
+  function calcQit(psi, phiB, scale12) {
+    if (scale12 <= 0) return 0;
+    const Efs = EG / 2 + phiB + psi; // E_Fs - E_v
+    const M = 140;
+    const dE = EG / M;
+    let qNet = 0;
+    for (let k = 0; k <= M; k++) {
+      const E = k * dE;
+      const w = (k === 0 || k === M) ? 0.5 : 1;
+      const { d, a } = ditComponents(E, scale12);
+      const arg = (E - Efs) / VT;
+      const f = arg > 40 ? 0 : (arg < -40 ? 1 : 1 / (1 + Math.exp(arg)));
+      // Donor: +q*(1 - f); Acceptor: -q*f
+      qNet += w * (d * (1 - f) - a * f) * dE;
+    }
+    return Q * qNet;
+  }
+
+  // Exact Kingston-Neustadter space charge Q_s(psi_s) [C/cm^2] for n-type Si
+  // psi > 0 (accumulation): Q_s < 0; psi < 0 (depletion/inversion): Q_s > 0
+  function calcQs(psi, Nd) {
+    const phiB = VT * Math.log(Nd / NI);
+    const uB = phiB / VT;
+    const LD = Math.sqrt((EPS_SI * VT) / (Q * Nd));
+    const u = psi / VT;
+    const pRatio = Math.exp(-2 * uB);
+    let F;
+    if (Math.abs(u) < 1e-4) {
+      F = Math.abs(u) * Math.sqrt(0.5 * (1 + pRatio));
+    } else {
+      // Clamp extreme exponents for numeric stability while preserving monotonic Qs
+      const eu = u > 35 ? Math.exp(35) * (1 + (u - 35)) : Math.exp(u);
+      const emu = -u > 60 ? Math.exp(60) : Math.exp(-u);
+      const inside = Math.max(0, (eu - u - 1) + pRatio * (emu + u - 1));
+      F = Math.sqrt(inside);
+    }
+    const sgn = psi >= 0 ? 1 : -1;
+    return -sgn * ((Math.SQRT2 * EPS_SI * VT) / LD) * F;
+  }
+
+  // Exact smooth HF semiconductor capacitance C_s,HF(psi_s) [F/cm^2] for n-type Si
+  // Strictly monotonic across depletion -> accumulation, smooth saturation at strong inversion C_d,min
+  function calcCsHF(psi, Nd) {
+    const phiB = VT * Math.log(Nd / NI);
+    const uB = phiB / VT;
+    const LD = Math.sqrt((EPS_SI * VT) / (Q * Nd));
+    const u = psi / VT;
+    // Soft-clamp at strong inversion u_inv = -2 * uB so minority carriers stay frozen at HF
+    const uInv = -2 * uB;
+    const beta = 0.7;
+    const diff = u - uInv;
+    const softPlus = diff > 30 ? diff : (diff < -30 ? 0 : Math.log(1 + Math.exp(beta * diff)) / beta);
+    const uEff = uInv + softPlus;
+    if (Math.abs(uEff) < 1e-4) {
+      return EPS_SI / LD; // exact flatband capacitance C_FB
+    }
+    const eu = uEff > 35 ? Math.exp(35) : Math.exp(uEff);
+    const denom = Math.sqrt(Math.max(1e-18, eu - uEff - 1));
+    return (EPS_SI / (Math.SQRT2 * LD)) * (Math.abs(eu - 1) / denom);
+  }
+
+  // Total ideal HF capacitance C_ideal(psi) [F/cm^2] given Cox, Nd, includeQm
+  function calcCIdeal(psi, Nd, Cox, includeQm) {
+    let Cs = calcCsHF(psi, Nd);
+    if (includeQm) {
+      const Cqm = EPS_SI / Z_QM;
+      Cs = (Cs * Cqm) / (Cs + Cqm);
+    }
+    return (Cox * Cs) / (Cox + Cs);
+  }
+
+  // Ideal V_g(psi) with phi_ms = 0 reference
+  function calcVgIdeal(psi, Nd, Cox) {
+    return psi - calcQs(psi, Nd) / Cox;
+  }
+
+  // Binary search inversion: find psi such that calcCIdeal(psi) == C_target
+  function invertCIdeal(Ctarget, Nd, Cox, includeQm, psiMin, psiMax) {
+    const cMin = calcCIdeal(psiMin, Nd, Cox, includeQm);
+    const cMax = calcCIdeal(psiMax, Nd, Cox, includeQm);
+    if (Ctarget <= cMin) return null;
+    if (Ctarget >= cMax) return null;
+    let lo = psiMin, hi = psiMax;
+    for (let it = 0; it < 42; it++) {
+      const mid = 0.5 * (lo + hi);
+      if (calcCIdeal(mid, Nd, Cox, includeQm) < Ctarget) lo = mid;
+      else hi = mid;
+    }
+    return 0.5 * (lo + hi);
+  }
+
+  // Linear interpolation on sorted arrays (xs ascending)
+  function interp(xs, ys, x) {
+    const n = xs.length;
+    if (x <= xs[0]) return ys[0];
+    if (x >= xs[n - 1]) return ys[n - 1];
+    let lo = 0, hi = n - 1;
+    while (hi - lo > 1) {
+      const m = (lo + hi) >> 1;
+      if (xs[m] <= x) lo = m; else hi = m;
+    }
+    const t = (x - xs[lo]) / Math.max(1e-15, xs[hi] - xs[lo]);
+    return ys[lo] + t * (ys[hi] - ys[lo]);
+  }
+
+  // ===================== MAIN SIMULATION COMPUTATION =====================
+  let lastSim = null;
+
+  function runSimulation() {
+    const NdTrue = Math.pow(10, state.logNd);
+    const phiBTrue = VT * Math.log(NdTrue / NI);
+    const CoxTrue = EPS_OX / (state.eotNm * 1e-7); // F/cm^2
+
+    // Analyst assumed ideal parameters
+    const NdModel = NdTrue * (1 + state.ndErrPct / 100);
+    const phiBModel = VT * Math.log(NdModel / NI);
+    const CoxModel = CoxTrue * (1 + state.coxErrPct / 100);
+    const modelHasQm = !state.ignoreQm;
+
+    // Trap totals & Magician swap effective Q_f
+    const totals = computeTrapTotals(state.ditScale);
+    const qfBaseC = state.qfVal * 1e12 * Q;
+    // When swapped: Donor -> 0, Acceptor -> nTot, Qf_eff = Qf_base + q * nD_orig (EXACT gauge shift!)
+    const qfEffC = state.swapped ? (qfBaseC + Q * totals.nD_orig) : qfBaseC;
+
+    // Fine psi grid for real single-patch MOSCAP
+    const psiMin = -2 * phiBTrue - 0.14;
+    const psiMax = 0.34;
+    const NP = 360;
+    const singleVg = new Float64Array(NP);
+    const singleC = new Float64Array(NP);
+    const singlePsi = new Float64Array(NP);
+
+    // Also compute unswapped reference Vg to mathematically verify 0.000 mV gauge invariance!
+    let maxGaugeDiffMv = 0;
+
+    for (let i = 0; i < NP; i++) {
+      const psi = psiMin + (i / (NP - 1)) * (psiMax - psiMin);
+      singlePsi[i] = psi;
+      const Qs = calcQs(psi, NdTrue);
+      const Qit = calcQit(psi, phiBTrue, state.ditScale);
+      // Slow border trap N_bt responding to slow DC sweep adds extra stretch charge
+      const Qbt = -Q * (state.nbtMix * 1e12) * psi;
+      const Vg = psi - (Qs + Qit + Qbt + qfEffC) / CoxTrue;
+      singleVg[i] = Vg;
+
+      // Verify gauge invariance against original configuration
+      if (state.swapped) {
+        const saved = state.swapped;
+        state.swapped = false;
+        const QitOrig = calcQit(psi, phiBTrue, state.ditScale);
+        state.swapped = saved;
+        const VgOrig = psi - (Qs + QitOrig + Qbt + qfBaseC) / CoxTrue;
+        maxGaugeDiffMv = Math.max(maxGaugeDiffMv, Math.abs(Vg - VgOrig) * 1000);
+      }
+
+      // Real HF capacitance (including quantum dark-space + optional unfrozen fast edge traps)
+      let Cs = calcCsHF(psi, NdTrue);
+      if (state.fastLeak > 0 && state.ditScale > 0) {
+        const Efs = EG / 2 + phiBTrue + psi;
+        const dEc = Math.max(0.01, EG - Efs); // E_c - E_Fs
+        // Fast near-band-edge response factor: 1 / (1 + (w*tau)^2)
+        // Cutoff around E_c - E_Fs ~ 0.24 eV scaled by slider
+        const wTau = Math.exp((dEc - (0.14 + 0.18 * state.fastLeak)) / VT);
+        const rAC = state.fastLeak / (1 + wTau * wTau);
+        const ditHere = ditComponents(Math.max(0, Math.min(EG, Efs)), state.ditScale).tot;
+        Cs += rAC * Q * ditHere;
+      }
+      const Cqm = EPS_SI / Z_QM;
+      const CsEff = (Cs * Cqm) / (Cs + Cqm);
+      singleC[i] = (CoxTrue * CsEff) / (CoxTrue + CsEff);
+    }
+
+    // Build uniform Vg sweep window covering both ideal & measured curves
+    const vgIdealMin = calcVgIdeal(-2 * phiBModel - 0.08, NdModel, CoxModel);
+    const vgIdealMax = calcVgIdeal(0.24, NdModel, CoxModel);
+    const vgMeasMin = singleVg[0];
+    const vgMeasMax = singleVg[NP - 1];
+    const vgLo = Math.min(vgIdealMin, vgMeasMin) - 0.35;
+    const vgHi = Math.max(vgIdealMax, vgMeasMax) + 0.35;
+
+    const NV = state.noisePct > 0 ? 340 : 420;
+    const vgGrid = new Float64Array(NV);
+    const cMeasClean = new Float64Array(NV);
+    const cMeasNoisy = new Float64Array(NV);
+
+    // Lateral Q_f Gaussian patch averaging (17 quadrature points)
+    const sigV = state.latQfMv / 1000;
+    const patchOffsets = [];
+    const patchWeights = [];
+    if (sigV > 1e-4) {
+      const K = 17;
+      let wSum = 0;
+      for (let k = 0; k < K; k++) {
+        const z = -3.0 + (6.0 * k) / (K - 1);
+        const w = Math.exp(-0.5 * z * z);
+        patchOffsets.push(z * sigV);
+        patchWeights.push(w);
+        wSum += w;
+      }
+      for (let k = 0; k < K; k++) patchWeights[k] /= wSum;
+    }
+
+    const noiseArr = gaussianNoiseArray(NV, state.noiseSeed);
+    for (let i = 0; i < NV; i++) {
+      const vg = vgLo + (i / (NV - 1)) * (vgHi - vgLo);
+      vgGrid[i] = vg;
+      let cm = 0;
+      if (sigV > 1e-4) {
+        for (let k = 0; k < patchOffsets.length; k++) {
+          cm += patchWeights[k] * interp(singleVg, singleC, vg - patchOffsets[k]);
+        }
+      } else {
+        cm = interp(singleVg, singleC, vg);
+      }
+      cMeasClean[i] = cm;
+      cMeasNoisy[i] = cm + (state.noisePct / 100) * CoxTrue * noiseArr[i];
+    }
+
+    // 5 individual patch curves for visual overlay when lateral Q_f > 0
+    const patchCurves = [];
+    if (sigV > 1e-4) {
+      for (const mult of [-2, -1, 0, 1, 2]) {
+        const dV = mult * sigV;
+        const pts = [];
+        for (let i = 0; i < NV; i += 3) {
+          pts.push({ vg: vgGrid[i], c: interp(singleVg, singleC, vgGrid[i] - dV) });
+        }
+        patchCurves.push(pts);
+      }
+    }
+
+    // Ideal curve on psi grid for clean plotting
+    const idealCurve = [];
+    const psiInvMin = -2 * phiBModel - 0.12;
+    const psiInvMax = 0.34;
+    for (let i = 0; i <= 220; i++) {
+      const psi = psiInvMin + (i / 220) * (psiInvMax - psiInvMin);
+      idealCurve.push({
+        psi,
+        vg: calcVgIdeal(psi, NdModel, CoxModel),
+        c: calcCIdeal(psi, NdModel, CoxModel, modelHasQm)
+      });
+    }
+
+    // ===================== TERMAN EXTRACTION ENGINE =====================
+    // Invert C_ideal(psi) = C_meas(Vg_i) across usable depletion -> near-accumulation range
+    const psiValidMin = -2 * phiBModel + 0.08;
+    const psiValidMax = 0.08;
+    const rawTerman = [];
+    for (let i = 0; i < NV; i++) {
+      const psiExt = invertCIdeal(cMeasNoisy[i], NdModel, CoxModel, modelHasQm, psiInvMin, psiInvMax);
+      if (psiExt !== null && psiExt >= psiValidMin && psiExt <= psiValidMax) {
+        const vgId = calcVgIdeal(psiExt, NdModel, CoxModel);
+        rawTerman.push({
+          vg: vgGrid[i],
+          c: cMeasNoisy[i],
+          psi: psiExt,
+          dv: vgGrid[i] - vgId,
+          E: EG / 2 + phiBModel + psiExt
+        });
+      }
+    }
+
+    // Numerical differentiation d(Delta V_g) / d(psi_s) using central differences
+    // (Use step=2 when noise=0 for razor precision; step=1 when noise>0 to authentically show noise blow-up!)
+    const extracted = [];
+    const step = state.noisePct > 0 ? 1 : 1;
+    for (let i = step; i < rawTerman.length - step; i++) {
+      const pPrev = rawTerman[i - step];
+      const pCurr = rawTerman[i];
+      const pNext = rawTerman[i + step];
+      const dPsi = pNext.psi - pPrev.psi;
+      const dDv = pNext.dv - pPrev.dv;
+      if (Math.abs(dPsi) < 1.2e-4) continue;
+      const slope = dDv / dPsi;
+      const ditExt = (CoxModel / Q) * slope; // cm^-2 eV^-1
+      // Keep points inside physical bandgap plotting window
+      if (pCurr.E >= 0.16 && pCurr.E <= 1.02) {
+        const ditTrueHere = ditComponents(pCurr.E, state.ditScale).tot;
+        extracted.push({
+          psi: pCurr.psi,
+          E: pCurr.E,
+          vg: pCurr.vg,
+          c: pCurr.c,
+          dv: pCurr.dv,
+          slope,
+          dit: ditExt,
+          ditTrue: ditTrueHere
+        });
+      }
+    }
+
+    // Active cursor alignment geometry (at state.psiCursor)
+    const psiC = Math.max(psiValidMin + 0.02, Math.min(psiValidMax - 0.01, state.psiCursor));
+    const cAtCursor = calcCIdeal(psiC, NdModel, CoxModel, modelHasQm);
+    const vgIdCursor = calcVgIdeal(psiC, NdModel, CoxModel);
+    // Find measured Vg where cMeasClean == cAtCursor
+    let vgMeasCursor = interp(singleC, singleVg, cAtCursor);
+    if (sigV > 1e-4) {
+      // Invert clean averaged curve
+      let lo = 0, hi = NV - 1;
+      while (hi - lo > 1) {
+        const m = (lo + hi) >> 1;
+        if (cMeasClean[m] < cAtCursor) lo = m; else hi = m;
+      }
+      const t = (cAtCursor - cMeasClean[lo]) / Math.max(1e-18, cMeasClean[hi] - cMeasClean[lo]);
+      vgMeasCursor = vgGrid[lo] + t * (vgGrid[hi] - vgGrid[lo]);
+    }
+    const dvCursor = vgMeasCursor - vgIdCursor;
+    // Find nearest extracted point for live readout
+    let nearExt = null, bestD = 1e9;
+    for (const pt of extracted) {
+      const d = Math.abs(pt.psi - psiC);
+      if (d < bestD) { bestD = d; nearExt = pt; }
+    }
+
+    // Compute global error metrics
+    let minDitExt = Infinity, maxDitExt = -Infinity, maxAbsErr = 0, sumTrue = 0;
+    for (const pt of extracted) {
+      if (pt.dit < minDitExt) minDitExt = pt.dit;
+      if (pt.dit > maxDitExt) maxDitExt = pt.dit;
+      maxAbsErr = Math.max(maxAbsErr, Math.abs(pt.dit - pt.ditTrue));
+      sumTrue += pt.ditTrue;
+    }
+    const avgTrue = extracted.length ? sumTrue / extracted.length : 0;
+
+    lastSim = {
+      NdTrue, phiBTrue, CoxTrue, NdModel, phiBModel, CoxModel,
+      totals, qfEffC, maxGaugeDiffMv,
+      vgGrid, cMeasClean, cMeasNoisy, patchCurves, idealCurve,
+      rawTerman, extracted,
+      cursor: {
+        psi: psiC,
+        E: EG / 2 + phiBModel + psiC,
+        c: cAtCursor,
+        vgIdeal: vgIdCursor,
+        vgMeas: vgMeasCursor,
+        dv: dvCursor,
+        slope: nearExt ? nearExt.slope : 0,
+        ditExt: nearExt ? nearExt.dit : 0,
+        ditTrue: ditComponents(Math.max(0, Math.min(EG, EG / 2 + phiBModel + psiC)), state.ditScale).tot
+      },
+      stats: { minDitExt, maxDitExt, maxAbsErr, avgTrue }
+    };
+    return lastSim;
+  }
+
+  // ===================== BILINGUAL I18N DICTIONARY & SYNC =====================
+  const I18N = {
+    zh: {
+      pageTitle: "Lab 3｜Terman's Method 原理與六大地雷爆破互動實驗室",
+      navAria: "MOSCAP 互動實驗室導覽",
+      navBrand: "MOSCAP 互動物理實驗室套件",
+      navHub: "總入口 Hub",
+      navLab1: "Lab 1｜High-Low & Berglund",
+      navLab2: "Lab 2｜Conductance 電導法",
+      navLab3: "Lab 3｜Terman's Method",
+      navLab4: "Lab 4｜C-V Frequency Dispersion",
+      navLab5: "Lab 5｜雙頻校正",
+      heroBadge: "Lab 3｜Terman's Method (1962)",
+      heroH1: "高頻 C-V Stretch-Out 法原理與六大地雷實境爆破",
+      heroSub: "n-type Si MOSCAP（ψ<sub>s</sub> &gt; 0 向下彎曲累積 ｜ C<sub>it</sub> = q D<sub>it</sub>）",
+      presetLbl: "情境：",
+      pIdeal: "① 教科書理想",
+      pDoping: "② Doping +10%（炸負 D<sub>it</sub>）",
+      pDopingNeg: "②b Doping −10%（造假峰）",
+      pLateralQf: "③ Lateral Q<sub>f</sub> 偽裝",
+      pCoxQm: "④ C<sub>ox</sub>／Quantum 誤差",
+      pFastSlow: "⑤ 快態＋慢 N<sub>bt</sub>",
+      pNoise: "⑥ 微分雜訊刺蝟",
+      magicBtnOff: "🎩 魔術師調包：驗證 Gauge Invariance",
+      magicBtnOn: "🎩 還原原始 Donor/Acceptor 配置",
+      magicBtnTitle: "將全數 Donor-like 調包成 Acceptor-like 並把 Q_f 同步 +qN",
+      hdDevice: "真實元件與幾何對齊游標",
+      btnResetIdeal: "重設理想",
+      lblPsi: "探測表面位勢 ψ<sub>s</sub>*（可點圖拖移）",
+      lblNd: "真實基板 Doping N<sub>D,true</sub>",
+      lblEot: "真實等效氧化層厚度 EOT",
+      lblDit: "真實介面陷阱強度 D<sub>it,true</sub>",
+      lblQf: "固定電荷密度 Q<sub>f</sub> / q",
+      hdPitfalls: "六大地雷爆破旋鈕（Ideal C-V 偏差）",
+      zeroIdeal: "歸零＝理想",
+      lblNdErr: "地雷①｜假設 Doping 誤差 ΔN<sub>D</sub>",
+      lblLatQf: "地雷②｜Lateral Q<sub>f</sub> 起伏 σ<sub>VFB</sub>",
+      lblCoxErr: "地雷③｜假設 C<sub>ox</sub> 估算誤差",
+      lblIgnoreQm: "忽略 Quantum Confinement（z<sub>qm</sub>=0.6 nm）",
+      lblFast: "地雷④a｜凍不住 Fast Band-Edge Traps",
+      lblNbt: "地雷④b｜慢速 Border Traps (N<sub>bt</sub>) Stretch",
+      lblNoise: "地雷⑤｜C<sub>HF</sub> 量測雜訊（RMS）",
+      btnReseed: "重抽",
+      fastOff: "關閉",
+      fastFollow: pct => `${pct}% 漏跟`,
+      hdGauge: "地雷⑥｜Gauge Invariance 實時驗證",
+      gaugeOrig: "原始配置",
+      gaugeSwapped: "已調包（極性全反）",
+      gaugeDesc: "點擊頂部「🎩 魔術師調包」將全部 Donor-like 換成 Acceptor-like 並令 Q<sub>f</sub> 同步 +qN<sub>swap</sub>：",
+      gsDonor: "Donor-like 總數 N<sub>D,t</sub>",
+      gsAccep: "Acceptor-like 總數 N<sub>A,t</sub>",
+      gsQf: "有效固定電荷 Q<sub>f,eff</sub>/q",
+      gsDiff: "C<sub>HF</sub>(V<sub>g</sub>) 最大位移",
+      gaugeEq: "+q(1 − f) − (−q f) = +q（精確常數 → 曲線零像素變化！）",
+      kpiELbl: "游標能階 E<sub>Fs</sub> − E<sub>v</sub>",
+      kpiTrueLbl: "游標處真實 D<sub>it,true</sub>",
+      kpiEstLbl: "Terman 反推 D<sub>it</sub>",
+      kpiErrLbl: "全局失真狀態",
+      c1Title: "圖 1｜Ideal C-V C<sub>ideal</sub>(V<sub>g</sub>) vs 實測 Stretch-Out C<sub>HF</sub>(V<sub>g</sub>)",
+      c1LegIdeal: "Ideal C<sub>ideal</sub>",
+      c1LegMeas: "實測 C<sub>HF</sub>",
+      c1LegPatch: "Lateral Q<sub>f</sub> 微區",
+      c1LegDv: "Stretch-Out ΔV<sub>g</sub>",
+      c1Note: "原理：在同一電容值水平對齊（紅箭頭），查表得 ψ<sub>s</sub> 與水平 stretch-out ΔV<sub>g</sub> = V<sub>g,meas</sub> − V<sub>g,ideal</sub>",
+      c1AxisX: "閘極電壓 Vg (V)（反轉 → 空乏 → 累積）",
+      c1AxisY: "歸一化電容 C / Cox",
+      c2Title: "圖 2｜水平偏移 ΔV<sub>g</sub>(ψ<sub>s</sub>) 與局部切線斜率",
+      c2LegTan: "游標切線 d(ΔV<sub>g</sub>)/dψ<sub>s</sub>",
+      c2Note: "斜率越陡 → D<sub>it</sub> = (C<sub>ox</sub>/q)·d(ΔV<sub>g</sub>)/dψ<sub>s</sub> 越大；斜率為負 → 炸出非物理負 D<sub>it</sub>！",
+      c2AxisX: "表面位勢 ψs (V)（空乏 ψs < 0 → 累積 ψs > 0）",
+      c2AxisY: "水平偏移 ΔVg (V)",
+      slopeLbl: s => `斜率 = ${s} V/V`,
+      c3Title: "圖 3｜Terman 反推 D<sub>it,Terman</sub>(E) vs 真實 D<sub>it,true</sub>(E)（含負值禁區警示）",
+      c3LegTrue: "真實 D<sub>it,true</sub>(E)",
+      c3LegExt: "Terman 反推 D<sub>it,Terman</sub>(E)",
+      c3LegNeg: "負值非物理禁區 (D<sub>it</sub> &lt; 0)",
+      c3NoteL: "能量座標：E<sub>t</sub> − E<sub>v</sub>（Si 禁帶 0 → 1.12 eV，中能隙 E<sub>i</sub> = 0.56 eV，體區 E<sub>F</sub> 隨 N<sub>D</sub> 標示）",
+      c3NoteR: "現代元件評級：<strong>E<sub>t</sub> Tier B → C</strong> ｜ <strong>x Tier C</strong> ｜ <strong>斜率極性 Tier C</strong>",
+      c3NegWarn: "非物理負值禁區（Dit < 0 → Ideal C-V 模型失準或微分雜訊爆破！）",
+      c3Midgap: "中能隙 Ei (0.56 eV)",
+      c3AxisX: "禁帶能階位置 Et − Ev (eV)（靠價帶 ← 中能隙 0.56 eV → 靠導帶 Ec = 1.12 eV）",
+      c3AxisY: "Dit (×10¹² cm⁻²eV⁻¹)",
+      refTitle: "Terman's Method 六大致命地雷速查表（點擊任一列立即載入上方實驗室！）",
+      thName: "地雷名稱",
+      thImpact: "鑑別衝擊",
+      thMech: "背後物理／數學失效機制",
+      thPrint: "在上方圖表看到的典型指紋",
+      r1Name: "<strong>① Doping Profile 誤差 (±10%)</strong>",
+      r1Tag: "Tier C 崩潰",
+      r1Mech: "Ideal C-V 高度依賴近表面 doping profile N(x)；熱氧化偏析或磊晶梯度只要差 5–10%，理想斜率與實測錯配即直接製造假峰或非物理負值。",
+      r1Print: "真實 D<sub>it</sub> = 0 時，圖 3 仍出現大片<strong>負值禁區下墜</strong>（ΔN<sub>D</sub> &gt; 0）或假山峰（ΔN<sub>D</sub> &lt; 0）。",
+      r2Name: "<strong>② Lateral Q<sub>f</sub> Non-Uniformity 偽裝</strong>",
+      r2Tag: "100% 不可分",
+      r2Mech: "大面積電容上不同微區因局域固定電荷錯位，面積平均 C̄(V<sub>g</sub>) = ∫C(V<sub>g</sub>−ΔV)P(ΔV)dΔV 造成平滑拉寬，數學上與 D<sub>it</sub> stretch-out 完全同形。",
+      r2Print: "真實 D<sub>it</sub> = 0，圖 1 淡灰微區平均成平坦 stretch-out 曲線，圖 3 炸出<strong>酷似真實的高 D<sub>it</sub> 假峰</strong>！",
+      r3Name: "<strong>③ 真 C<sub>ox</sub>、Quantum Confinement 與 Poly-Depletion</strong>",
+      r3Tag: "累積側失真",
+      r3Mech: "超薄閘氧若未計入三角形量子井暗層（quantum confinement z<sub>qm</sub> ≈ 0.5–1.5 nm）或 poly-depletion，或 C<sub>ox</sub> 估偏，高電容區水平對齊點即大幅漂移。",
+      r3Print: "靠近導帶邊（高 ψ<sub>s</sub>）圖 2 曲線急彎，圖 3 近帶邊衝出巨大假尖峰或暴跌成負值。",
+      r4Name: "<strong>④ Fast Band-Edge Traps ＋ 慢 Border Traps (N<sub>bt</sub>)</strong>",
+      r4Tag: "雙向大雜燴",
+      r4Mech: "近帶邊 fast band-edge traps 之 τ<sub>it</sub> 極短、連 1 MHz 都凍不住而混入 C<sub>HF</sub>（低估）；同時慢速 border traps (N<sub>bt</sub>) 跟著慢 DC 充放電一起造成額外 stretch-out（高估）。",
+      r4Print: "圖 3 空乏中段<strong>系統性高估</strong>（混計 N<sub>bt</sub>），靠近導帶邊卻反常下墜低估。",
+      r5Name: "<strong>⑤ Numerical Differentiation Noise 放大</strong>",
+      r5Tag: "下限 ≳10¹¹",
+      r5Mech: "Terman 必須對 ΔV<sub>g</sub>(ψ<sub>s</sub>) 做數值微分，儀器僅 0.2%–0.5% 的電容微小雜訊經 numerical differentiation noise 放大數十倍。",
+      r5Print: "圖 1 曲線肉眼幾乎光滑，圖 3 反推曲線卻<strong>瞬間炸成正負震盪刺蝟</strong>！",
+      r6Name: "<strong>⑥ 絕對 ΔV<sub>g</sub> Gauge Invariance</strong>",
+      r6Tag: "極性全盲",
+      r6Mech: "因 +q(1−f) − (−qf) = +q 為常數，只要 Q<sub>f</sub> 未知，把 N 個 Donor-like 換成 Acceptor-like 並把 Q<sub>f</sub> 加 +qN，全曲線 100% 不變；即便 Q<sub>f</sub>=0 也須額外假設 charge neutrality level (CNL) 兩側無重疊。",
+      r6Print: "點擊「🎩 魔術師調包」後，左側帳面極性翻轉，但圖 1–3 所有曲線<strong>零像素不動</strong>！",
+      diag: {
+        swapErr: "零差異 (0 mV)",
+        swapTitle: "地雷⑥ 驗證成功：魔術師調包 Donor-like → Acceptor-like 後，C_HF 曲線零像素不動！",
+        swapBody: nD => `全數 ${nD}×10¹² cm⁻² Donor-like 陷阱被換成 Acceptor-like 並把 Qf 補上 +qN 後，+q(1−f)−(−qf)=+q 精確抵消——驗證 gauge invariance：Qf 未知時任何純靜電偏移皆分不出極性！`,
+        noiseErr: "微分雜訊爆炸",
+        noiseTitle: pct => `地雷⑤ 爆破：僅 ${pct}% 電容雜訊，經 numerical differentiation noise 即炸成正負刺蝟！`,
+        noiseBody: "圖 1 的實測 C-V 肉眼幾乎完全平滑，但因 Terman 須求 d(ΔVg)/dψs，微小雜訊被劇烈放大至數個 10¹¹ cm⁻²eV⁻¹（這也是 Terman 實用下限僅 ≳10¹¹ 的根本原因）。",
+        lat0Err: "假 Dit 偽裝！",
+        lat0Title: (mv, peak) => `地雷② 爆破：真實 Dit = 0，lateral Qf non-uniformity（σ = ${mv} mV）卻偽造出 ${peak} 假峰！`,
+        lat0Body: "圖 1 淡灰線是各微區各自理想陡峭的曲線，面積平均後變成平滑 stretch-out——在數學上與真實介面陷阱 100% 無法區分，Terman 全盤誤判成高 Dit！",
+        negErr: "非物理負值！",
+        negTitleNd: (pct, minV) => `地雷① 爆破：假設 doping profile 高估 +${pct}%（Cs,model > Cs,true），圖 3 炸出非物理負 Dit（低至 ${minV}）！`,
+        negTitleOther: "Ideal C-V 失準爆破：反推曲線掉入非物理負值禁區（Dit < 0）！",
+        negBody: "因 Dit,Terman = Dit,true + (Cs,true − Cs,model)/q，當假設 ND 偏高使 ideal C-V 電容過大時，斜率反轉直接吐出荒謬的負值 Dit！",
+        ndErr: "Doping 造假峰！",
+        ndTitle: (pct, peak) => `地雷① 爆破：假設 doping profile 低估 ${pct}%（Cs,model < Cs,true），真實 Dit = 0 卻憑空造出 ${peak} 假山峰！`,
+        ndBody: "假設 ND 偏低使 ideal C-V 之 Cs 過小，真實元件較大的電容水平 stretch-out 全被 Terman 誤計為虛假介面陷阱！",
+        coxErr: "累積區嚴重失真",
+        coxTitle: "地雷③ 爆破：Cox 估算誤差或忽略 quantum confinement（0.6 nm 暗層）導致近帶邊大暴走！",
+        coxBody: "超薄閘氧中 quantum confinement 與 poly-depletion 使真實累積電容低於經典公式；一旦 ideal C-V 未含量子修正或 Cox 估偏，高電容區水平對齊點徹底失準。",
+        fsErr: "雙向混疊失真",
+        fsTitle: "地雷④ 爆破：慢速 border traps (Nbt) 混入 DC stretch-out 拉高空乏區，fast band-edge traps 漏跟又壓低淺態！",
+        fsBody: "這正是高 Nbt 系統中 Terman 測值常系統性高於電導法的原因——慢 DC 把 Dit、Nbt、NT 全打包成大雜燴，高頻卻又凍不住最靠近導帶的 fast band-edge traps。",
+        latErr: "橫向起伏疊加",
+        latTitle: mv => `Lateral Qf non-uniformity（σ = ${mv} mV）疊加在真實 Dit 上，造成嚴重系統高估！`,
+        latBody: "圖 1 淡灰微區疊加使表觀 stretch-out 遠大於真實介面陷阱貢獻，單憑高頻 C-V 永遠無法拆開兩者。",
+        okExact: "精準吻合",
+        okDev: pct => `偏差 ${pct}%`,
+        okTitle: "教科書理想情境：所有參數精準無誤，Terman 水平 stretch-out 還原真實 Dit",
+        okBody: "拖動游標 ψs* 觀察圖 1 紅箭頭與圖 2 切線斜率如何對應到圖 3（微小平滑來自室溫 kBT 費米展寬）；點擊上方②–⑥地雷鍵立即爆破！"
+      }
+    },
+    en: {
+      pageTitle: "Lab 3 | Terman's Method & Six Fatal Pitfalls Interactive Lab",
+      navAria: "MOSCAP Interactive Labs Navigation",
+      navBrand: "MOSCAP Interactive Physics Labs",
+      navHub: "Hub",
+      navLab1: "Lab 1 | High-Low & Berglund",
+      navLab2: "Lab 2 | Conductance Method",
+      navLab3: "Lab 3 | Terman's Method",
+      navLab4: "Lab 4 | C-V Dispersion",
+      navLab5: "Lab 5 | Two-Freq Cal",
+      heroBadge: "Lab 3 | Terman's Method (1962)",
+      heroH1: "HF C-V Stretch-Out Principle & Six Fatal Pitfalls Sandbox",
+      heroSub: "n-type Si MOSCAP (ψ<sub>s</sub> &gt; 0 downward bending / accumulation | C<sub>it</sub> = q D<sub>it</sub>)",
+      presetLbl: "Preset:",
+      pIdeal: "1. Ideal Baseline",
+      pDoping: "2a. Doping +10% (−D<sub>it</sub>)",
+      pDopingNeg: "2b. Doping −10% (Fake Peak)",
+      pLateralQf: "3. Lateral Q<sub>f</sub>",
+      pCoxQm: "4. C<sub>ox</sub> / Quantum",
+      pFastSlow: "5. Fast + Slow N<sub>bt</sub>",
+      pNoise: "6. Diff. Noise",
+      magicBtnOff: "🎩 Magician Swap: Gauge Invariance",
+      magicBtnOn: "🎩 Restore Original Donor/Acceptor",
+      magicBtnTitle: "Swap all Donor-like traps into Acceptor-like and shift Q_f by +qN",
+      hdDevice: "True Device & Alignment Cursor",
+      btnResetIdeal: "Reset Ideal",
+      lblPsi: "Probe Surface Potential ψ<sub>s</sub>* (drag plot)",
+      lblNd: "True Substrate Doping N<sub>D,true</sub>",
+      lblEot: "True Equivalent Oxide Thickness (EOT)",
+      lblDit: "True Interface Trap D<sub>it,true</sub>",
+      lblQf: "Fixed Oxide Charge Q<sub>f</sub> / q",
+      hdPitfalls: "Six Pitfall Knobs (Ideal C-V Mismatch)",
+      zeroIdeal: "0 = Ideal",
+      lblNdErr: "Pitfall 1 | Assumed Doping Error ΔN<sub>D</sub>",
+      lblLatQf: "Pitfall 2 | Lateral Q<sub>f</sub> Spread σ<sub>VFB</sub>",
+      lblCoxErr: "Pitfall 3 | Assumed C<sub>ox</sub> Error",
+      lblIgnoreQm: "Ignore Quantum Confinement (z<sub>qm</sub>=0.6 nm)",
+      lblFast: "Pitfall 4a | Unfrozen Fast Band-Edge Traps",
+      lblNbt: "Pitfall 4b | Slow Border Traps (N<sub>bt</sub>) Stretch",
+      lblNoise: "Pitfall 5 | C<sub>HF</sub> Noise (RMS)",
+      btnReseed: "Reseed",
+      fastOff: "Off",
+      fastFollow: pct => `${pct}% follow`,
+      hdGauge: "Pitfall 6 | Live Gauge Invariance Proof",
+      gaugeOrig: "Original",
+      gaugeSwapped: "Swapped (Inverted)",
+      gaugeDesc: "Click \"🎩 Magician Swap\" above to replace all Donor-like traps with Acceptor-like and shift Q<sub>f</sub> by +qN<sub>swap</sub>:",
+      gsDonor: "Total Donor-like N<sub>D,t</sub>",
+      gsAccep: "Total Acceptor-like N<sub>A,t</sub>",
+      gsQf: "Effective Q<sub>f,eff</sub> / q",
+      gsDiff: "Max C<sub>HF</sub>(V<sub>g</sub>) Shift",
+      gaugeEq: "+q(1 − f) − (−q f) = +q (const → 0 px shift!)",
+      kpiELbl: "Cursor Level E<sub>Fs</sub> − E<sub>v</sub>",
+      kpiTrueLbl: "True D<sub>it,true</sub> at Cursor",
+      kpiEstLbl: "Extracted D<sub>it,Terman</sub>",
+      kpiErrLbl: "Global Distortion",
+      c1Title: "Fig. 1 | Ideal C<sub>ideal</sub>(V<sub>g</sub>) vs Measured Stretch-Out C<sub>HF</sub>(V<sub>g</sub>)",
+      c1LegIdeal: "Ideal C<sub>ideal</sub>",
+      c1LegMeas: "Measured C<sub>HF</sub>",
+      c1LegPatch: "Lateral Patches",
+      c1LegDv: "Stretch-Out ΔV<sub>g</sub>",
+      c1Note: "Principle: Align at constant C (red arrow) to map ψ<sub>s</sub> and horizontal stretch-out ΔV<sub>g</sub> = V<sub>g,meas</sub> − V<sub>g,ideal</sub>",
+      c1AxisX: "Gate Voltage Vg (V) (Inversion → Depletion → Accumulation)",
+      c1AxisY: "Normalized C / Cox",
+      c2Title: "Fig. 2 | Voltage Shift ΔV<sub>g</sub>(ψ<sub>s</sub>) & Local Tangent Slope",
+      c2LegTan: "Tangent d(ΔV<sub>g</sub>)/dψ<sub>s</sub>",
+      c2Note: "Steeper slope → higher D<sub>it</sub> = (C<sub>ox</sub>/q)·d(ΔV<sub>g</sub>)/dψ<sub>s</sub>; negative slope → unphysical negative D<sub>it</sub>!",
+      c2AxisX: "Surface Potential ψs (V) (Depletion < 0 → Accum. > 0)",
+      c2AxisY: "Voltage Shift ΔVg (V)",
+      slopeLbl: s => `Slope = ${s} V/V`,
+      c3Title: "Fig. 3 | Extracted D<sub>it,Terman</sub>(E) vs True D<sub>it,true</sub>(E) (Negative Zone Alert)",
+      c3LegTrue: "True D<sub>it,true</sub>(E)",
+      c3LegExt: "Extracted D<sub>it,Terman</sub>(E)",
+      c3LegNeg: "Unphysical Negative Zone (D<sub>it</sub> &lt; 0)",
+      c3NoteL: "Energy axis: E<sub>t</sub> − E<sub>v</sub> (Si bandgap 0 → 1.12 eV, midgap E<sub>i</sub> = 0.56 eV)",
+      c3NoteR: "Modern Rating: <strong>E<sub>t</sub> Tier B → C</strong> | <strong>x Tier C</strong> | <strong>Slope Polarity Tier C</strong>",
+      c3NegWarn: "Unphysical Negative Zone (Dit < 0 → Ideal C-V Mismatch or Diff. Noise Blow-Up!)",
+      c3Midgap: "Midgap Ei (0.56 eV)",
+      c3AxisX: "Bandgap Energy Et − Ev (eV) (Valence Edge ← Midgap 0.56 eV → Conduction Edge Ec = 1.12 eV)",
+      c3AxisY: "Dit (×10¹² cm⁻²eV⁻¹)",
+      refTitle: "Terman's Method Six Fatal Pitfalls Cheat Sheet (Click Any Row to Load Preset!)",
+      thName: "Pitfall",
+      thImpact: "Impact",
+      thMech: "Underlying Physical / Mathematical Failure Mechanism",
+      thPrint: "Diagnostic Fingerprint in Plots Above",
+      r1Name: "<strong>1. Doping Profile Error (±10%)</strong>",
+      r1Tag: "Tier C Collapse",
+      r1Mech: "Ideal C-V relies heavily on near-surface doping profile N(x). Even 5–10% error from oxidation segregation or epi gradients creates slope mismatch, producing fake peaks or negative D<sub>it</sub>.",
+      r1Print: "Even with true D<sub>it</sub> = 0, Fig. 3 drops into the <strong>negative forbidden zone</strong> (ΔN<sub>D</sub> &gt; 0) or spawns a fake peak (ΔN<sub>D</sub> &lt; 0).",
+      r2Name: "<strong>2. Lateral Q<sub>f</sub> Non-Uniformity</strong>",
+      r2Tag: "100% Inseparable",
+      r2Mech: "Local V<sub>FB</sub> shifts across capacitor patches average as C̄(V<sub>g</sub>) = ∫C(V<sub>g</sub>−ΔV)P(ΔV)dΔV, creating smooth broadening mathematically indistinguishable from true D<sub>it</sub> stretch-out.",
+      r2Print: "At true D<sub>it</sub> = 0, faint gray patch curves in Fig. 1 average into stretch-out, generating a <strong>realistic-looking fake high-D<sub>it</sub> peak</strong> in Fig. 3!",
+      r3Name: "<strong>3. True C<sub>ox</sub>, Quantum Confinement &amp; Poly-Depletion</strong>",
+      r3Tag: "Accum. Error",
+      r3Mech: "In ultrathin gate dielectrics, omitting triangular-well quantum confinement (z<sub>qm</sub> ≈ 0.5–1.5 nm), poly-depletion, or true C<sub>ox</sub> severely shifts constant-C alignment points in accumulation.",
+      r3Print: "Near the conduction band (high ψ<sub>s</sub>), Fig. 2 bends sharply while Fig. 3 spikes upward or plunges negative.",
+      r4Name: "<strong>4. Fast Band-Edge Traps + Slow Border Traps (N<sub>bt</sub>)</strong>",
+      r4Tag: "Dual Bias",
+      r4Mech: "Near-band-edge fast traps (tiny τ<sub>it</sub>) still follow 1 MHz AC (underestimating shallow D<sub>it</sub>), while slow border traps (N<sub>bt</sub>) respond to the DC sweep and add extra stretch-out (overestimation).",
+      r4Print: "Fig. 3 <strong>systematically overestimates</strong> mid-depletion D<sub>it</sub> (N<sub>bt</sub> contamination) yet drops abruptly near the band edge.",
+      r5Name: "<strong>5. Numerical Differentiation Noise</strong>",
+      r5Tag: "Floor ≳10¹¹",
+      r5Mech: "Terman requires numerical differentiation d(ΔV<sub>g</sub>)/dψ<sub>s</sub>; even 0.2%–0.5% RMS capacitance noise is amplified by orders of magnitude.",
+      r5Print: "Fig. 1 looks almost smooth to the eye, yet Fig. 3 <strong>explodes into +/- hedgehog spikes</strong>!",
+      r6Name: "<strong>6. Absolute ΔV<sub>g</sub> Gauge Invariance</strong>",
+      r6Tag: "Polarity Blind",
+      r6Mech: "Because +q(1−f) − (−qf) = +q is constant, replacing N Donor-like traps with Acceptor-like while shifting Q<sub>f</sub> by +qN leaves every C-V curve 100% unchanged; even if Q<sub>f</sub> = 0, local polarity still assumes zero overlap across the charge neutrality level (CNL).",
+      r6Print: "Click \"🎩 Magician Swap\" above: polarity flips completely on the left, while Figs. 1–3 show <strong>zero pixel movement</strong>!",
+      diag: {
+        swapErr: "0 mV Shift",
+        swapTitle: "Pitfall 6 Verified: After Magician Swap (Donor-like → Acceptor-like), C_HF Shifts by Zero Pixels!",
+        swapBody: nD => `All ${nD}×10¹² cm⁻² Donor-like traps were converted to Acceptor-like while shifting Qf by +qN. Since +q(1−f)−(−qf)=+q cancels identically, gauge invariance proves pure electrostatic shifts cannot resolve polarity when Qf is unknown!`,
+        noiseErr: "Noise Blow-Up",
+        noiseTitle: pct => `Pitfall 5 Triggered: Just ${pct}% RMS C_HF Noise Explodes via Numerical Differentiation!`,
+        noiseBody: "The measured C-V in Fig. 1 looks nearly smooth, yet taking d(ΔVg)/dψs amplifies tiny capacitance noise to several 10¹¹ cm⁻²eV⁻¹ — the root reason Terman's practical floor is ≳10¹¹.",
+        lat0Err: "Fake Dit!",
+        lat0Title: (mv, peak) => `Pitfall 2: True Dit = 0, Lateral Qf (σ=${mv} mV) Fakes ${peak} Peak!`,
+        lat0Body: "Gray curves in Fig. 1 are sharp local patches; area averaging produces smooth stretch-out mathematically 100% inseparable from true Dit!",
+        negErr: "Negative Dit!",
+        negTitleNd: (pct, minV) => `Pitfall 1 Triggered: +${pct}% Assumed Doping Overestimate (Cs,model > Cs,true) Yields Unphysical Negative Dit (${minV})!`,
+        negTitleOther: "Ideal C-V Mismatch: Extracted Dit Plunges into Unphysical Negative Zone (Dit < 0)!",
+        negBody: "Since Dit,Terman = Dit,true + (Cs,true − Cs,model)/q, overestimating ND inflates ideal Cs, reversing the ΔVg(ψs) slope into unphysical negative Dit!",
+        ndErr: "Fake Peak!",
+        ndTitle: (pct, peak) => `Pitfall 1 Triggered: ${pct}% Assumed Doping Underestimate (Cs,model < Cs,true) Spawns a Fake ${peak} Peak at True Dit = 0!`,
+        ndBody: "Underestimating ND shrinks ideal Cs, causing Terman to misattribute the broader measured depletion stretch-out to nonexistent interface traps!",
+        coxErr: "Accum. Error",
+        coxTitle: "Pitfall 3 Triggered: Cox Error or Omitted Quantum Confinement (0.6 nm Dark Space) Breaks Near-Edge Extraction!",
+        coxBody: "In thin oxides, quantum confinement and poly-depletion reduce accumulation capacitance below classical predictions; any Cox or ideal C-V mismatch distorts high-C alignment points.",
+        fsErr: "Dual Bias",
+        fsTitle: "Pitfall 4 Triggered: Slow Border Traps (Nbt) Inflate Depletion Stretch-Out While Fast Band-Edge Traps Underestimate Shallow Dit!",
+        fsBody: "This explains why Terman systematically exceeds conductance in high-Nbt stacks — slow DC sweeps lump Dit, Nbt, and NT together, while 1 MHz AC fails to freeze fast band-edge traps.",
+        latErr: "Lateral Sum",
+        latTitle: mv => `Lateral Qf Non-Uniformity (σ = ${mv} mV) Stacks onto True Dit, Causing Severe Overestimation!`,
+        latBody: "Patch averaging in Fig. 1 adds apparent stretch-out on top of real interface traps; single-frequency HF C-V can never separate the two.",
+        okExact: "Exact Match",
+        okDev: pct => `Err ${pct}%`,
+        okTitle: "Ideal Baseline: Exact Model Recovers True Dit via Stretch-Out",
+        okBody: "Drag ψs* to see Fig. 1's red arrow & Fig. 2's tangent slope map to Fig. 3 (slight smoothing from 300 K kBT); click presets 2–6 to trigger pitfalls!"
+      }
+    }
+  };
+
+  let currentLang = "zh";
+
+  function resolveInitialLang() {
+    try {
+      const urlLang = new URLSearchParams(window.location.search).get("lang");
+      if (urlLang === "zh" || urlLang === "en") {
+        try { localStorage.setItem("moscap_lang", urlLang); } catch (_) {}
+        return urlLang;
+      }
+    } catch (_) {}
+    try {
+      const saved = localStorage.getItem("moscap_lang");
+      if (saved === "zh" || saved === "en") return saved;
+    } catch (_) {}
+    return "zh";
+  }
+
+  function updateInternalLinks(lang) {
+    document.querySelectorAll('a[href*=".html"]').forEach(a => {
+      const raw = a.getAttribute("href");
+      if (!raw || /^(https?:|mailto:|#)/i.test(raw)) return;
+      const hashIdx = raw.indexOf("#");
+      const hash = hashIdx >= 0 ? raw.slice(hashIdx) : "";
+      const beforeHash = hashIdx >= 0 ? raw.slice(0, hashIdx) : raw;
+      const qIdx = beforeHash.indexOf("?");
+      const base = qIdx >= 0 ? beforeHash.slice(0, qIdx) : beforeHash;
+      const params = new URLSearchParams(qIdx >= 0 ? beforeHash.slice(qIdx + 1) : "");
+      params.set("lang", lang);
+      a.setAttribute("href", `${base}?${params.toString()}${hash}`);
+    });
+  }
+
+  function setLang(lang, shouldRedraw = true) {
+    currentLang = lang === "en" ? "en" : "zh";
+    try { localStorage.setItem("moscap_lang", currentLang); } catch (_) {}
+    const t = I18N[currentLang];
+
+    document.documentElement.lang = currentLang === "en" ? "en" : "zh-Hant";
+    document.title = t.pageTitle;
+    const navEl = document.getElementById("topNav");
+    if (navEl) navEl.setAttribute("aria-label", t.navAria);
+
+    const btnZh = document.getElementById("btnLangZh");
+    const btnEn = document.getElementById("btnLangEn");
+    if (btnZh) {
+      btnZh.classList.toggle("active", currentLang === "zh");
+      btnZh.setAttribute("aria-pressed", currentLang === "zh" ? "true" : "false");
+    }
+    if (btnEn) {
+      btnEn.classList.toggle("active", currentLang === "en");
+      btnEn.setAttribute("aria-pressed", currentLang === "en" ? "true" : "false");
+    }
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const key = el.getAttribute("data-i18n");
+      if (t[key] !== undefined) el.textContent = t[key];
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach(el => {
+      const key = el.getAttribute("data-i18n-html");
+      if (t[key] !== undefined) el.innerHTML = t[key];
+    });
+    const btnM = document.getElementById("btnMagicSwap");
+    if (btnM) btnM.setAttribute("title", t.magicBtnTitle);
+
+    updateInternalLinks(currentLang);
+
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set("lang", currentLang);
+      window.history.replaceState(null, "", u.toString());
+    } catch (_) {}
+
+    if (shouldRedraw && lastSim) {
+      drawChartCV(lastSim);
+      drawChartDV(lastSim);
+      drawChartDit(lastSim);
+      updateUI(lastSim);
+    }
+  }
+
+  function canvasFont(sizePx, weight = "700") {
+    const family = currentLang === "en"
+      ? '"Segoe UI", system-ui, sans-serif'
+      : '"Microsoft JhengHei", "Segoe UI", sans-serif';
+    return `${weight} ${sizePx}px ${family}`;
+  }
+
+  // ===================== HIGH-DPI CANVAS DRAWING HELPERS =====================
+  function setupCanvas(canvas) {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(260, Math.round(rect.width));
+    const h = Math.max(180, Math.round(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawArrowH(ctx, x1, x2, y, color) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(x1, y);
+    ctx.lineTo(x2, y);
+    ctx.stroke();
+    const dir = x2 >= x1 ? 1 : -1;
+    if (Math.abs(x2 - x1) > 10) {
+      ctx.beginPath();
+      ctx.moveTo(x2, y);
+      ctx.lineTo(x2 - dir * 7, y - 4);
+      ctx.lineTo(x2 - dir * 7, y + 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(x1, y);
+      ctx.lineTo(x1 + dir * 7, y - 4);
+      ctx.lineTo(x1 + dir * 7, y + 4);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Store chart coordinate mappers for click/drag cursor interaction
+  const chartMaps = { cv: null, dv: null };
+
+  // ===================== CHART 1: C_ideal vs C_HF =====================
+  function drawChartCV(sim) {
+    const canvas = document.getElementById("cvCanvas");
+    const { ctx, w, h } = setupCanvas(canvas);
+    const pad = { l: 56, r: 18, t: 16, b: 38 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const vgMin = Math.min(sim.idealCurve[0].vg, sim.vgGrid[0]);
+    const vgMax = Math.max(sim.idealCurve[sim.idealCurve.length - 1].vg, sim.vgGrid[sim.vgGrid.length - 1]);
+    // Trim extreme margins so the transition fills the plot cleanly
+    const xMin = Math.max(vgMin, sim.cursor.vgIdeal - 2.6, -4.5);
+    const xMax = Math.min(vgMax, sim.cursor.vgMeas + 2.4, 4.5);
+    const spanX = Math.max(1.8, xMax - xMin);
+    const cRef = Math.max(sim.CoxTrue, sim.CoxModel);
+    const yMin = 0, yMax = 1.08;
+
+    const toX = v => pad.l + ((v - xMin) / spanX) * pw;
+    const toY = cNorm => pad.t + (1 - (cNorm - yMin) / (yMax - yMin)) * ph;
+    chartMaps.cv = { pad, pw, ph, xMin, spanX, yMin, yMax, cRef };
+
+    // Grid
+    ctx.strokeStyle = "#E2E8F0"; ctx.lineWidth = 1;
+    ctx.font = '11px "Cascadia Code", Consolas, monospace';
+    ctx.fillStyle = "#64748B";
+    for (let g = 0; g <= 5; g++) {
+      const val = g * 0.2;
+      const y = toY(val);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = "right";
+      ctx.fillText(val.toFixed(1), pad.l - 7, y + 3.5);
+    }
+    const tickStep = spanX > 5 ? 1.0 : 0.5;
+    const firstTick = Math.ceil(xMin / tickStep) * tickStep;
+    for (let v = firstTick; v <= xMax; v += tickStep) {
+      const x = toX(v);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillText(v.toFixed(1), x, h - pad.b + 15);
+    }
+
+    // Cox reference line
+    ctx.save();
+    ctx.strokeStyle = "#94A3B8"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2;
+    const yCox = toY(sim.CoxTrue / cRef);
+    ctx.beginPath(); ctx.moveTo(pad.l, yCox); ctx.lineTo(w - pad.r, yCox); ctx.stroke();
+    ctx.restore();
+
+    // Axes
+    ctx.strokeStyle = "#0F172A"; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b);
+    ctx.stroke();
+
+    // Axis Labels
+    const t = I18N[currentLang];
+    ctx.fillStyle = "#334155"; ctx.font = canvasFont(11.5);
+    ctx.textAlign = "center";
+    ctx.fillText(t.c1AxisX, pad.l + pw / 2, h - 6);
+    ctx.save();
+    ctx.translate(15, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(t.c1AxisY, 0, 0);
+    ctx.restore();
+
+    // Clip to plot area
+    ctx.save();
+    ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+
+    // Faint lateral Q_f patch curves (if active)
+    if (sim.patchCurves.length > 0) {
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 3]);
+      for (const pts of sim.patchCurves) {
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          const x = toX(p.vg), y = toY(p.c / cRef);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+
+    // Ideal curve (dashed cool blue)
+    ctx.strokeStyle = "#1D4ED8"; ctx.lineWidth = 2.4; ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    sim.idealCurve.forEach((p, idx) => {
+      const x = toX(p.vg), y = toY(p.c / cRef);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Measured C_HF curve (solid warm amber)
+    ctx.strokeStyle = "#D97706"; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (let i = 0; i < sim.vgGrid.length; i++) {
+      const x = toX(sim.vgGrid[i]), y = toY(sim.cMeasNoisy[i] / cRef);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Interactive horizontal alignment arrow at cursor capacitance
+    const yCur = toY(sim.cursor.c / cRef);
+    const xId = toX(sim.cursor.vgIdeal);
+    const xMs = toX(sim.cursor.vgMeas);
+    ctx.strokeStyle = "rgba(220, 38, 38, 0.35)"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yCur); ctx.lineTo(w - pad.r, yCur); ctx.stroke();
+    ctx.setLineDash([]);
+
+    drawArrowH(ctx, xId, xMs, yCur, "#DC2626");
+    // Dots at both endpoints
+    ctx.fillStyle = "#1D4ED8";
+    ctx.beginPath(); ctx.arc(xId, yCur, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#D97706";
+    ctx.beginPath(); ctx.arc(xMs, yCur, 4.5, 0, Math.PI * 2); ctx.fill();
+
+    // ΔVg label pill above arrow
+    const midX = Math.max(pad.l + 55, Math.min(w - pad.r - 55, 0.5 * (xId + xMs)));
+    const lblY = Math.max(pad.t + 22, yCur - 12);
+    const txt = `ΔVg = ${sim.cursor.dv >= 0 ? "+" : ""}${sim.cursor.dv.toFixed(3)} V`;
+    ctx.font = '700 11px "Cascadia Code", Consolas, monospace';
+    const tw = ctx.measureText(txt).width + 12;
+    ctx.fillStyle = "rgba(254, 242, 242, 0.94)";
+    ctx.strokeStyle = "#FCA5A5"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(midX - tw / 2, lblY - 12, tw, 18, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#DC2626"; ctx.textAlign = "center";
+    ctx.fillText(txt, midX, lblY + 0.5);
+
+    ctx.restore();
+  }
+
+  // ===================== CHART 2: Delta V_g(psi_s) & Tangent Slope =====================
+  function drawChartDV(sim) {
+    const canvas = document.getElementById("dvCanvas");
+    const { ctx, w, h } = setupCanvas(canvas);
+    const pad = { l: 56, r: 16, t: 16, b: 38 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const pts = sim.extracted;
+    const xMin = -0.65, xMax = 0.10;
+    let dvMin = -0.5, dvMax = 0.5;
+    if (pts.length > 0) {
+      let lo = Infinity, hi = -Infinity;
+      for (const p of pts) {
+        if (isFinite(p.dv)) { lo = Math.min(lo, p.dv); hi = Math.max(hi, p.dv); }
+      }
+      const margin = Math.max(0.22, (hi - lo) * 0.22);
+      dvMin = lo - margin;
+      dvMax = hi + margin;
+    }
+
+    const toX = psi => pad.l + ((psi - xMin) / (xMax - xMin)) * pw;
+    const toY = dv => pad.t + (1 - (dv - dvMin) / (dvMax - dvMin)) * ph;
+    chartMaps.dv = { pad, pw, ph, xMin, xMax };
+
+    // Grid
+    ctx.strokeStyle = "#E2E8F0"; ctx.lineWidth = 1;
+    ctx.font = '11px "Cascadia Code", Consolas, monospace';
+    ctx.fillStyle = "#64748B";
+    for (let g = 0; g <= 4; g++) {
+      const val = dvMin + (g / 4) * (dvMax - dvMin);
+      const y = toY(val);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = "right";
+      ctx.fillText(val.toFixed(2), pad.l - 7, y + 3.5);
+    }
+    for (let psi = -0.6; psi <= 0.11; psi += 0.15) {
+      const x = toX(psi);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillText(psi.toFixed(2), x, h - pad.b + 15);
+    }
+
+    // Zero line ΔVg = 0 (CNL reference if Qf=0)
+    if (dvMin < 0 && dvMax > 0) {
+      const y0 = toY(0);
+      ctx.save();
+      ctx.strokeStyle = "#94A3B8"; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(w - pad.r, y0); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Axes
+    ctx.strokeStyle = "#0F172A"; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b);
+    ctx.stroke();
+
+    const t = I18N[currentLang];
+    ctx.fillStyle = "#334155"; ctx.font = canvasFont(11.2);
+    ctx.textAlign = "center";
+    ctx.fillText(t.c2AxisX, pad.l + pw / 2, h - 6);
+    ctx.save();
+    ctx.translate(15, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(t.c2AxisY, 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+
+    // Curve ΔVg(ψs)
+    if (pts.length > 1) {
+      ctx.strokeStyle = "#D97706"; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        const x = toX(p.psi), y = toY(p.dv);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    // Cursor point & local tangent line
+    const xC = toX(sim.cursor.psi);
+    const yC = toY(sim.cursor.dv);
+    const slope = sim.cursor.slope;
+    const dPsiTan = 0.11;
+    const tanColor = slope < 0 ? "#DC2626" : "#059669";
+    ctx.strokeStyle = tanColor; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(toX(sim.cursor.psi - dPsiTan), toY(sim.cursor.dv - slope * dPsiTan));
+    ctx.lineTo(toX(sim.cursor.psi + dPsiTan), toY(sim.cursor.dv + slope * dPsiTan));
+    ctx.stroke();
+
+    ctx.fillStyle = tanColor;
+    ctx.beginPath(); ctx.arc(xC, yC, 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.restore();
+  }
+
+  // ===================== CHART 3: Extracted Dit vs True Dit (with Negative Zone!) =====================
+  function drawChartDit(sim) {
+    const canvas = document.getElementById("ditCanvas");
+    const { ctx, w, h } = setupCanvas(canvas);
+    const pad = { l: 64, r: 22, t: 18, b: 38 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const xMin = 0.15, xMax = 1.05; // E_t - E_v [eV]
+    // Auto-scale Y neatly in units of 10^12 cm^-2 eV^-1, always showing negative zone clearly
+    let yLo = -0.8, yHi = Math.max(2.5, state.ditScale * 2.1 + 0.6);
+    for (const p of sim.extracted) {
+      const v = p.dit / 1e12;
+      if (isFinite(v)) {
+        if (v < yLo) yLo = Math.max(-4.5, v * 1.15);
+        if (v > yHi) yHi = Math.min(7.5, v * 1.12);
+      }
+    }
+    const toX = E => pad.l + ((E - xMin) / (xMax - xMin)) * pw;
+    const toY = v12 => pad.t + (1 - (v12 - yLo) / (yHi - yLo)) * ph;
+
+    // Shaded Negative Dit Forbidden Zone (Dit < 0)
+    const t = I18N[currentLang];
+    const yZero = toY(0);
+    if (yZero < h - pad.b) {
+      ctx.fillStyle = "rgba(254, 202, 202, 0.36)";
+      ctx.fillRect(pad.l, yZero, pw, (h - pad.b) - yZero);
+      ctx.fillStyle = "#DC2626";
+      ctx.font = canvasFont(11);
+      ctx.textAlign = "right";
+      ctx.fillText(t.c3NegWarn, w - pad.r - 8, h - pad.b - 7);
+    }
+
+    // Grid
+    ctx.strokeStyle = "#E2E8F0"; ctx.lineWidth = 1;
+    ctx.font = '11px "Cascadia Code", Consolas, monospace';
+    ctx.fillStyle = "#64748B";
+    const stepY = (yHi - yLo) > 6 ? 2.0 : ((yHi - yLo) > 3.2 ? 1.0 : 0.5);
+    const firstY = Math.ceil(yLo / stepY) * stepY;
+    for (let v = firstY; v <= yHi; v += stepY) {
+      const y = toY(v);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.textAlign = "right";
+      ctx.fillText(v.toFixed(1), pad.l - 8, y + 3.5);
+    }
+    for (let E = 0.2; E <= 1.01; E += 0.1) {
+      const x = toX(E);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillText(E.toFixed(1), x, h - pad.b + 15);
+    }
+
+    // Midgap Ei = 0.56 eV vertical marker
+    const xEi = toX(0.56);
+    ctx.save();
+    ctx.strokeStyle = "#94A3B8"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(xEi, pad.t); ctx.lineTo(xEi, h - pad.b); ctx.stroke();
+    ctx.fillStyle = "#64748B"; ctx.font = canvasFont(10.5);
+    ctx.textAlign = "center";
+    ctx.fillText(t.c3Midgap, xEi, pad.t + 12);
+    ctx.restore();
+
+    // Bold zero axis
+    ctx.strokeStyle = "#991B1B"; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(pad.l, yZero); ctx.lineTo(w - pad.r, yZero); ctx.stroke();
+
+    // Axes
+    ctx.strokeStyle = "#0F172A"; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b);
+    ctx.stroke();
+
+    ctx.fillStyle = "#334155"; ctx.font = canvasFont(11.5);
+    ctx.textAlign = "center";
+    ctx.fillText(t.c3AxisX, pad.l + pw / 2, h - 6);
+    ctx.save();
+    ctx.translate(16, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(t.c3AxisY, 0, 0);
+    ctx.restore();
+
+    // Clip curves
+    ctx.save();
+    ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+
+    // True Dit(E) curve (dashed cool blue)
+    ctx.strokeStyle = "#1D4ED8"; ctx.lineWidth = 2.6; ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    for (let i = 0; i <= 160; i++) {
+      const E = xMin + (i / 160) * (xMax - xMin);
+      const d12 = ditComponents(E, state.ditScale).tot / 1e12;
+      const x = toX(E), y = toY(d12);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Extracted Terman Dit(E) curve (solid alert red)
+    if (sim.extracted.length > 1) {
+      ctx.strokeStyle = "#DC2626"; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      sim.extracted.forEach((p, idx) => {
+        const clamped = Math.max(yLo - 0.5, Math.min(yHi + 0.5, p.dit / 1e12));
+        const x = toX(p.E), y = toY(clamped);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    // Active cursor vertical marker
+    const xCur = toX(sim.cursor.E);
+    ctx.strokeStyle = "rgba(5, 150, 105, 0.55)"; ctx.lineWidth = 1.4; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(xCur, pad.t); ctx.lineTo(xCur, h - pad.b); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Cursor dots
+    ctx.fillStyle = "#1D4ED8";
+    ctx.beginPath(); ctx.arc(xCur, toY(sim.cursor.ditTrue / 1e12), 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#DC2626";
+    const yExtDot = toY(Math.max(yLo, Math.min(yHi, sim.cursor.ditExt / 1e12)));
+    ctx.beginPath(); ctx.arc(xCur, yExtDot, 4.5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.restore();
+  }
+
+  // ===================== DIAGNOSTICS & UI SYNC =====================
+  function fmtSci(val) {
+    if (!isFinite(val)) return "--";
+    if (Math.abs(val) < 1e9) return "0.00";
+    const v12 = val / 1e12;
+    return `${v12 >= 0 ? "" : "−"}${Math.abs(v12).toFixed(2)}×10¹²`;
+  }
+
+  function updateUI(sim) {
+    const t = I18N[currentLang];
+    const d = t.diag;
+
+    // Slider readouts
+    document.getElementById("valPsi").textContent = `${sim.cursor.psi >= 0 ? "+" : ""}${sim.cursor.psi.toFixed(3)} V`;
+    const ndExp = Math.floor(state.logNd);
+    const ndMant = Math.pow(10, state.logNd - ndExp);
+    document.getElementById("valNd").textContent = `${ndMant.toFixed(1)}×10${ndExp === 15 ? "¹⁵" : ndExp === 16 ? "¹⁶" : "¹⁷"} cm⁻³`;
+    document.getElementById("valEot").textContent = `${state.eotNm.toFixed(1)} nm`;
+    document.getElementById("valDit").textContent = `${state.ditScale.toFixed(1)}×10¹² cm⁻²eV⁻¹`;
+    document.getElementById("valQf").textContent = `${state.qfVal >= 0 ? "+" : ""}${state.qfVal.toFixed(1)}×10¹² cm⁻²`;
+
+    document.getElementById("valNdErr").textContent = `${state.ndErrPct >= 0 ? "+" : ""}${state.ndErrPct}%`;
+    document.getElementById("valLatQf").textContent = `${state.latQfMv} mV`;
+    document.getElementById("valCoxErr").textContent = `${state.coxErrPct >= 0 ? "+" : ""}${state.coxErrPct.toFixed(1)}%`;
+    document.getElementById("valFast").textContent = state.fastLeak === 0 ? t.fastOff : t.fastFollow(Math.round(state.fastLeak * 100));
+    document.getElementById("valNbt").textContent = `${state.nbtMix.toFixed(1)}×10¹²`;
+    document.getElementById("valNoise").textContent = `${state.noisePct.toFixed(2)}%`;
+
+    document.getElementById("legPatch").style.display = state.latQfMv > 0 ? "inline-flex" : "none";
+
+    // Gauge invariance live box
+    const nD = state.swapped ? 0 : sim.totals.nD_orig;
+    const nA = state.swapped ? sim.totals.nTot : sim.totals.nA_orig;
+    document.getElementById("gDonor").textContent = `${(nD / 1e12).toFixed(2)}×10¹²`;
+    document.getElementById("gAccep").textContent = `${(nA / 1e12).toFixed(2)}×10¹²`;
+    const qfEff12 = sim.qfEffC / (Q * 1e12);
+    document.getElementById("gQf").textContent = `${qfEff12 >= 0 ? "+" : ""}${qfEff12.toFixed(2)}×10¹²`;
+    document.getElementById("gDiff").textContent = `${sim.maxGaugeDiffMv.toFixed(3)} mV`;
+    document.getElementById("gaugeBadge").textContent = state.swapped ? t.gaugeSwapped : t.gaugeOrig;
+    const btnM = document.getElementById("btnMagicSwap");
+    btnM.classList.toggle("swapped", state.swapped);
+    btnM.textContent = state.swapped ? t.magicBtnOn : t.magicBtnOff;
+
+    // Chart mini readouts
+    document.getElementById("cvReadout").textContent = `ΔVg = ${sim.cursor.dv >= 0 ? "+" : ""}${sim.cursor.dv.toFixed(3)} V`;
+    const dvEl = document.getElementById("dvReadout");
+    dvEl.textContent = t.slopeLbl(sim.cursor.slope.toFixed(2));
+    dvEl.style.color = sim.cursor.slope < 0 ? "var(--red)" : "var(--green)";
+
+    // KPIs
+    document.getElementById("kpiE").textContent = `${sim.cursor.E.toFixed(2)} eV`;
+    document.getElementById("kpiTrue").textContent = fmtSci(sim.cursor.ditTrue);
+    const estEl = document.getElementById("kpiEst");
+    estEl.textContent = fmtSci(sim.cursor.ditExt);
+    estEl.className = "kpi-v " + (sim.cursor.ditExt < -5e10 ? "red" : "amber");
+
+    // Dynamic Diagnosis
+    const errEl = document.getElementById("kpiErr");
+    const box = document.getElementById("diagBox");
+    const title = document.getElementById("diagTitle");
+    const body = document.getElementById("diagBody");
+
+    const hasNeg = sim.stats.minDitExt < -8e10;
+    const hasNoise = state.noisePct >= 0.08;
+    const hasLat = state.latQfMv > 0;
+    const hasNdErr = Math.abs(state.ndErrPct) >= 2;
+    const hasCoxErr = Math.abs(state.coxErrPct) >= 1 || state.ignoreQm;
+    const hasFastSlow = state.fastLeak > 0 || state.nbtMix > 0;
+
+    if (state.swapped && !hasNdErr && !hasLat && !hasCoxErr && !hasFastSlow && !hasNoise) {
+      errEl.textContent = d.swapErr;
+      errEl.className = "kpi-v blue";
+      box.className = "diag-msg state-warn";
+      title.textContent = d.swapTitle;
+      body.textContent = d.swapBody((sim.totals.nD_orig / 1e12).toFixed(2));
+    } else if (hasNoise) {
+      errEl.textContent = d.noiseErr;
+      errEl.className = "kpi-v red";
+      box.className = "diag-msg state-danger";
+      title.textContent = d.noiseTitle(state.noisePct.toFixed(2));
+      body.textContent = d.noiseBody;
+    } else if (hasLat && state.ditScale === 0) {
+      errEl.textContent = d.lat0Err;
+      errEl.className = "kpi-v red";
+      box.className = "diag-msg state-danger";
+      title.textContent = d.lat0Title(state.latQfMv, fmtSci(sim.stats.maxDitExt));
+      body.textContent = d.lat0Body;
+    } else if (hasNeg) {
+      errEl.textContent = d.negErr;
+      errEl.className = "kpi-v red";
+      box.className = "diag-msg state-danger";
+      title.textContent = hasNdErr
+        ? d.negTitleNd(state.ndErrPct, fmtSci(sim.stats.minDitExt))
+        : d.negTitleOther;
+      body.textContent = d.negBody;
+    } else if (hasNdErr) {
+      errEl.textContent = d.ndErr;
+      errEl.className = "kpi-v red";
+      box.className = "diag-msg state-danger";
+      title.textContent = d.ndTitle(state.ndErrPct, fmtSci(sim.stats.maxDitExt));
+      body.textContent = d.ndBody;
+    } else if (hasCoxErr) {
+      errEl.textContent = d.coxErr;
+      errEl.className = "kpi-v red";
+      box.className = "diag-msg state-danger";
+      title.textContent = d.coxTitle;
+      body.textContent = d.coxBody;
+    } else if (hasFastSlow) {
+      errEl.textContent = d.fsErr;
+      errEl.className = "kpi-v amber";
+      box.className = "diag-msg state-warn";
+      title.textContent = d.fsTitle;
+      body.textContent = d.fsBody;
+    } else if (hasLat) {
+      errEl.textContent = d.latErr;
+      errEl.className = "kpi-v amber";
+      box.className = "diag-msg state-warn";
+      title.textContent = d.latTitle(state.latQfMv);
+      body.textContent = d.latBody;
+    } else {
+      const relErr = sim.stats.avgTrue > 1e10 ? (sim.stats.maxAbsErr / Math.max(sim.stats.avgTrue, 1e11)) * 100 : 0;
+      errEl.textContent = relErr < 15 ? d.okExact : d.okDev(relErr.toFixed(0));
+      errEl.className = "kpi-v green";
+      box.className = "diag-msg";
+      title.textContent = d.okTitle;
+      body.textContent = d.okBody;
+    }
+  }
+
+  function syncInputsFromState() {
+    document.getElementById("slPsi").value = state.psiCursor;
+    document.getElementById("slNd").value = state.logNd;
+    document.getElementById("slEot").value = state.eotNm;
+    document.getElementById("slDit").value = state.ditScale;
+    document.getElementById("slQf").value = state.qfVal;
+    document.getElementById("slNdErr").value = state.ndErrPct;
+    document.getElementById("slLatQf").value = state.latQfMv;
+    document.getElementById("slCoxErr").value = state.coxErrPct;
+    document.getElementById("chkIgnoreQm").checked = state.ignoreQm;
+    document.getElementById("slFast").value = state.fastLeak;
+    document.getElementById("slNbt").value = state.nbtMix;
+    document.getElementById("slNoise").value = state.noisePct;
+
+    document.querySelectorAll("#presetBar .preset-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.preset === state.preset);
+    });
+    document.querySelectorAll("#riskTable tbody tr").forEach(tr => {
+      tr.classList.toggle("row-active", tr.dataset.preset === state.preset);
+    });
+  }
+
+  function renderAll() {
+    const sim = runSimulation();
+    drawChartCV(sim);
+    drawChartDV(sim);
+    drawChartDit(sim);
+    updateUI(sim);
+  }
+
+  // ===================== PRESET DEFINITIONS =====================
+  function applyPreset(name) {
+    state.preset = name;
+    state.swapped = false;
+    // Textbook classic MOSCAP defaults (vivid Cmin/Cox ~0.24 & dramatic horizontal stretch!)
+    state.logNd = 16.5;   // ~3.16e16 cm^-3
+    state.eotNm = 12.0;   // 12 nm SiO2
+    state.ditScale = 1.5;
+    state.qfVal = 0.5;
+    state.ndErrPct = 0;
+    state.latQfMv = 0;
+    state.coxErrPct = 0;
+    state.ignoreQm = false;
+    state.fastLeak = 0;
+    state.nbtMix = 0;
+    state.noisePct = 0;
+    state.psiCursor = -0.22;
+
+    if (name === "doping") {
+      // Analyst overestimates N_D (+10%) => C_s,model > C_s,true => NEGATIVE Dit!
+      state.ditScale = 0.0;
+      state.ndErrPct = 10;
+      state.psiCursor = -0.18;
+    } else if (name === "dopingNeg") {
+      // Analyst underestimates N_D (-10%) => C_s,model < C_s,true => FAKE POSITIVE Dit peak!
+      state.ditScale = 0.0;
+      state.ndErrPct = -10;
+      state.psiCursor = -0.18;
+    } else if (name === "lateralQf") {
+      state.ditScale = 0.0;
+      state.latQfMv = 200;
+      state.psiCursor = -0.08;
+    } else if (name === "coxQm") {
+      state.eotNm = 2.0;
+      state.logNd = 16.2;
+      state.ditScale = 0.8;
+      state.coxErrPct = 4.0;
+      state.ignoreQm = true;
+      state.psiCursor = -0.06;
+    } else if (name === "fastSlow") {
+      state.ditScale = 1.5;
+      state.fastLeak = 0.90;
+      state.nbtMix = 1.4;
+      state.psiCursor = -0.10;
+    } else if (name === "noise") {
+      state.eotNm = 5.0;
+      state.logNd = 16.2;
+      state.ditScale = 0.3;
+      state.noisePct = 0.35;
+      state.psiCursor = -0.24;
+    } else if (name === "gauge") {
+      state.ditScale = 1.6;
+      state.qfVal = 0.5;
+      state.swapped = true;
+      state.psiCursor = -0.22;
+    }
+    syncInputsFromState();
+    renderAll();
+  }
+
+  // ===================== EVENT BINDINGS =====================
+  function bindRange(id, key, isInt = false) {
+    document.getElementById(id).addEventListener("input", e => {
+      state[key] = isInt ? parseInt(e.target.value, 10) : parseFloat(e.target.value);
+      if (key !== "psiCursor") state.preset = "custom";
+      syncInputsFromState();
+      renderAll();
+    });
+  }
+
+  bindRange("slPsi", "psiCursor");
+  bindRange("slNd", "logNd");
+  bindRange("slEot", "eotNm");
+  bindRange("slDit", "ditScale");
+  bindRange("slQf", "qfVal");
+  bindRange("slNdErr", "ndErrPct", true);
+  bindRange("slLatQf", "latQfMv", true);
+  bindRange("slCoxErr", "coxErrPct");
+  bindRange("slFast", "fastLeak");
+  bindRange("slNbt", "nbtMix");
+  bindRange("slNoise", "noisePct");
+
+  document.getElementById("chkIgnoreQm").addEventListener("change", e => {
+    state.ignoreQm = e.target.checked;
+    state.preset = "custom";
+    syncInputsFromState();
+    renderAll();
+  });
+
+  document.getElementById("btnResetIdeal").addEventListener("click", () => applyPreset("ideal"));
+  document.getElementById("btnReseed").addEventListener("click", () => {
+    state.noiseSeed = (state.noiseSeed * 1664525 + 1013904223) >>> 0;
+    if (state.noisePct === 0) state.noisePct = 0.30;
+    syncInputsFromState();
+    renderAll();
+  });
+  document.getElementById("btnMagicSwap").addEventListener("click", () => {
+    if (state.ditScale === 0) state.ditScale = 1.5;
+    state.swapped = !state.swapped;
+    syncInputsFromState();
+    renderAll();
+  });
+
+  document.querySelectorAll("#presetBar .preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+  });
+  document.querySelectorAll("#riskTable tbody tr").forEach(tr => {
+    tr.addEventListener("click", () => {
+      applyPreset(tr.dataset.preset);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  // Direct click/drag on Chart 1 & Chart 2 to move psi cursor smoothly
+  function bindCanvasDrag(canvasId, handler) {
+    const el = document.getElementById(canvasId);
+    let down = false;
+    const onMove = e => {
+      if (!down) return;
+      const rect = el.getBoundingClientRect();
+      handler(e.clientX - rect.left, e.clientY - rect.top);
+    };
+    el.addEventListener("mousedown", e => { down = true; onMove(e); });
+    window.addEventListener("mouseup", () => { down = false; });
+    el.addEventListener("mousemove", onMove);
+  }
+
+  bindCanvasDrag("dvCanvas", x => {
+    const m = chartMaps.dv;
+    if (!m) return;
+    const frac = Math.max(0, Math.min(1, (x - m.pad.l) / m.pw));
+    state.psiCursor = Math.max(-0.62, Math.min(0.06, m.xMin + frac * (m.xMax - m.xMin)));
+    syncInputsFromState();
+    renderAll();
+  });
+
+  bindCanvasDrag("cvCanvas", (x, y) => {
+    const m = chartMaps.cv;
+    if (!m || !lastSim) return;
+    const fracY = Math.max(0.02, Math.min(0.98, 1 - (y - m.pad.t) / m.ph));
+    const cVal = (m.yMin + fracY * (m.yMax - m.yMin)) * m.cRef;
+    const psi = invertCIdeal(cVal, lastSim.NdModel, lastSim.CoxModel, !state.ignoreQm, -0.85, 0.32);
+    if (psi !== null) {
+      state.psiCursor = Math.max(-0.62, Math.min(0.06, psi));
+      syncInputsFromState();
+      renderAll();
+    }
+  });
+
+  document.getElementById("btnLangZh").addEventListener("click", () => setLang("zh", true));
+  document.getElementById("btnLangEn").addEventListener("click", () => setLang("en", true));
+
+  window.addEventListener("resize", renderAll);
+
+  // URL param support (?lang=en&preset=lateralQf etc.) for instant deep-linking & QA capture
+  setLang(resolveInitialLang(), false);
+  const qp = new URLSearchParams(window.location.search).get("preset");
+  applyPreset(qp || "ideal");
+})();
+</script>
+</body>
+</html>

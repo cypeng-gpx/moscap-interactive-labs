@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 4｜C-V Frequency Dispersion 病因圖譜與法醫診斷實驗室</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --text: #0F172A;
+    --muted: #475569;
+    --light-muted: #64748B;
+    --blue: #1D4ED8;
+    --blue-soft: #EFF6FF;
+    --blue-border: #BFDBFE;
+    --amber: #D97706;
+    --amber-soft: #FFFBEB;
+    --amber-border: #FDE68A;
+    --red: #DC2626;
+    --red-soft: #FEF2F2;
+    --red-border: #FECACA;
+    --green: #059669;
+    --green-soft: #ECFDF5;
+    --green-border: #A7F3D0;
+    --purple: #7C3AED;
+    --purple-soft: #F5F3FF;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Shared 5-Page Top Navigation Bar */
+  .top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .top-nav-inner {
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--text);
+    letter-spacing: 0.2px;
+  }
+  .nav-brand-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--blue);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .nav-links a:hover {
+    color: var(--blue);
+    background: var(--blue-soft);
+    border-color: var(--blue-border);
+  }
+  .nav-links a.active {
+    color: #FFFFFF;
+    background: var(--blue);
+    border-color: var(--blue);
+    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.22);
+  }
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    background: #F1F5F9;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .lang-switch button {
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 6px;
+    transition: all 0.14s ease;
+  }
+  .lang-switch button.active {
+    background: var(--blue);
+    color: #FFFFFF;
+    box-shadow: 0 1px 3px rgba(29, 78, 216, 0.25);
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: 12px 18px 36px;
+  }
+
+  /* Header Hero */
+  .hero {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 18px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .hero-left { flex: 1 1 640px; }
+  .hero-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .hero-sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 7px;
+  }
+  .convention-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .conv-pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #F1F5F9;
+    color: #334155;
+    border: 1px solid var(--border);
+  }
+  .conv-pill.blue { background: var(--blue-soft); color: var(--blue); border-color: var(--blue-border); }
+  .conv-pill.amber { background: var(--amber-soft); color: #B45309; border-color: var(--amber-border); }
+  .conv-pill.green { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+
+  /* Preset Bar */
+  .preset-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .preset-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    margin-right: 2px;
+    white-space: nowrap;
+  }
+  .preset-btn {
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: #FFFFFF;
+    color: var(--text);
+    transition: all 0.14s ease;
+  }
+  .preset-btn:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08); }
+  .preset-btn.active { background: var(--blue); color: #FFF; border-color: var(--blue); }
+  .preset-btn.tag-red:not(.active) { border-color: var(--red-border); background: var(--red-soft); color: #B91C1C; }
+  .preset-btn.tag-amber:not(.active) { border-color: var(--amber-border); background: var(--amber-soft); color: #B45309; }
+  .preset-btn.tag-blue:not(.active) { border-color: var(--blue-border); background: var(--blue-soft); color: var(--blue); }
+  .preset-btn.tag-green:not(.active) { border-color: var(--green-border); background: var(--green-soft); color: #047857; }
+
+  /* Primary Grid: Left Mixer + Right Charts & Forensic Bench */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 370px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 1120px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .card-header {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-body { padding: 14px 16px; }
+
+  /* Culprit Mixer Panel */
+  .region-group {
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .region-group:last-child { margin-bottom: 0; }
+  .region-head {
+    padding: 7px 11px;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    letter-spacing: 0.3px;
+  }
+  .region-head.acc { background: var(--amber-soft); color: #92400E; border-bottom: 1px solid var(--amber-border); }
+  .region-head.dep { background: var(--blue-soft); color: #1E40AF; border-bottom: 1px solid var(--blue-border); }
+  .region-head.inv { background: var(--purple-soft); color: #5B21B6; border-bottom: 1px solid #DDD6FE; }
+
+  .culprit-item {
+    padding: 9px 11px;
+    border-bottom: 1px solid #F1F5F9;
+    transition: background 0.15s ease;
+  }
+  .culprit-item:last-child { border-bottom: none; }
+  .culprit-item.enabled { background: #FAFCFF; }
+  .culprit-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .culprit-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .culprit-label input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--blue);
+    cursor: pointer;
+  }
+  .culprit-val {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    background: #F1F5F9;
+    padding: 1px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .culprit-item.enabled .culprit-val { color: var(--blue); background: var(--blue-soft); }
+  .culprit-item.enabled.is-parasitic .culprit-val { color: var(--red); background: var(--red-soft); }
+  .culprit-item.enabled.is-amber .culprit-val { color: #B45309; background: var(--amber-soft); }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 5px;
+    accent-color: var(--blue);
+    cursor: pointer;
+  }
+  .culprit-item.is-parasitic input[type="range"] { accent-color: var(--red); }
+  .culprit-item.is-amber input[type="range"] { accent-color: var(--amber); }
+
+  .culprit-hint {
+    font-size: 11.5px;
+    color: var(--light-muted);
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+  .sub-toggle-row {
+    display: flex;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .mini-pill-btn {
+    flex: 1;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: #FFFFFF;
+    color: var(--muted);
+    transition: all 0.14s ease;
+  }
+  .mini-pill-btn.active {
+    background: var(--amber);
+    color: #FFFFFF;
+    border-color: var(--amber);
+  }
+  .debate-note {
+    margin-top: 5px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: #FFFBEB;
+    border-left: 3px solid var(--amber);
+    font-size: 11.5px;
+    color: #92400E;
+    line-height: 1.4;
+  }
+
+  /* Right Column Stack */
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  /* Charts Dual Grid */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1.18fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 900px) {
+    .charts-grid { grid-template-columns: 1fr; }
+  }
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 12px 14px 10px;
+    display: flex;
+    flex-direction: column;
+  }
+  .chart-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+  .chart-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .chart-sub {
+    font-size: 11.5px;
+    color: var(--light-muted);
+  }
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 288px;
+  }
+  .canvas-wrap canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid #F1F5F9;
+    font-size: 11.5px;
+    color: var(--muted);
+    align-items: center;
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+  }
+  .leg-line {
+    width: 16px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .leg-line.dashed {
+    background: transparent !important;
+    border-top: 2px dashed #64748B;
+    height: 0;
+  }
+
+  /* Forensic Diagnostic Bench (4 Knobs) */
+  .forensic-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 11px;
+  }
+  @media (max-width: 1080px) {
+    .forensic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .forensic-grid { grid-template-columns: 1fr; }
+  }
+  .forensic-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+    background: #F8FAFC;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    transition: all 0.15s ease;
+  }
+  .forensic-box.active-test {
+    background: var(--green-soft);
+    border-color: var(--green-border);
+    box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.12);
+  }
+  .f-num {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .f-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text);
+    margin-top: 2px;
+  }
+  .f-desc {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.42;
+  }
+  .f-btn-row {
+    display: flex;
+    gap: 6px;
+  }
+  .f-btn {
+    flex: 1;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 8px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: #FFFFFF;
+    color: var(--text);
+    transition: all 0.14s ease;
+  }
+  .f-btn:hover { border-color: var(--green); color: var(--green); }
+  .f-btn.active {
+    background: var(--green);
+    color: #FFFFFF;
+    border-color: var(--green);
+  }
+  .f-btn.active-blue {
+    background: var(--blue);
+    color: #FFFFFF;
+    border-color: var(--blue);
+  }
+  .formula-chip {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 7px;
+    color: #1E293B;
+    line-height: 1.35;
+  }
+
+  /* Live Forensic Verdict & KPI Strip */
+  .verdict-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--blue);
+    border-radius: var(--radius);
+    padding: 13px 16px;
+    box-shadow: var(--shadow);
+  }
+  .verdict-card.warn { border-left-color: var(--red); background: #FFFAFA; }
+  .verdict-card.ok { border-left-color: var(--green); background: #F7FEFB; }
+  .verdict-card.amber { border-left-color: var(--amber); background: #FFFDF7; }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 780px) {
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  }
+  .kpi-box {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+  }
+  .kpi-label { font-size: 11px; color: var(--light-muted); font-weight: 700; }
+  .kpi-val {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+    margin-top: 2px;
+  }
+  .kpi-val.red { color: var(--red); }
+  .kpi-val.green { color: var(--green); }
+  .kpi-val.amber { color: #B45309; }
+  .kpi-val.blue { color: var(--blue); }
+
+  .verdict-text {
+    font-size: 13px;
+    color: #1E293B;
+    line-height: 1.55;
+  }
+  .verdict-text strong { color: var(--text); }
+
+  /* Bottom Interactive Reference Table */
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table.forensic-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.forensic-table th {
+    background: #F1F5F9;
+    color: #334155;
+    font-weight: 800;
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 2px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  table.forensic-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.48;
+  }
+  table.forensic-table tbody tr {
+    cursor: pointer;
+    transition: background 0.14s ease;
+  }
+  table.forensic-table tbody tr:hover {
+    background: #EFF6FF;
+  }
+  table.forensic-table tbody tr.row-active {
+    background: #DBEAFE;
+  }
+  .region-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .rb-acc { background: var(--amber-soft); color: #92400E; border: 1px solid var(--amber-border); }
+  .rb-dep { background: var(--blue-soft); color: #1E40AF; border: 1px solid var(--blue-border); }
+  .rb-inv { background: var(--purple-soft); color: #5B21B6; border: 1px solid #DDD6FE; }
+  .load-chip {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: var(--blue-soft);
+    color: var(--blue);
+    border: 1px solid var(--blue-border);
+    white-space: nowrap;
+  }
+  table.forensic-table tbody tr:hover .load-chip {
+    background: var(--blue);
+    color: #FFFFFF;
+  }
+
+  .toggle-inline {
+    display: inline-flex;
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    overflow: hidden;
+  }
+  .toggle-inline button {
+    cursor: pointer;
+    border: none;
+    background: #FFFFFF;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+  }
+  .toggle-inline button.active {
+    background: var(--blue);
+    color: #FFFFFF;
+  }
+
+  .footer-note {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--light-muted);
+  }
+</style>
+</head>
+<body>
+
+<!-- Shared 5-Page Top Navigation Bar -->
+<nav class="top-nav">
+  <div class="top-nav-inner">
+    <div class="nav-brand">
+      <span class="nav-brand-badge">MOSCAP LABS</span>
+      <span data-i18n="navBrand">二端點 MOSCAP 陷阱表徵互動物理實驗室</span>
+    </div>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="MOSCAP_Interactive_Labs_Hub.html" data-base-href="MOSCAP_Interactive_Labs_Hub.html" data-i18n="navHub">總入口 Hub</a>
+        <a href="01_lab_high_low_berglund.html" data-base-href="01_lab_high_low_berglund.html" data-i18n="navLab1">Lab 1｜High-Low &amp; Berglund</a>
+        <a href="02_lab_conductance_method.html" data-base-href="02_lab_conductance_method.html" data-i18n="navLab2">Lab 2｜Conductance 電導法</a>
+        <a href="03_lab_terman_method.html" data-base-href="03_lab_terman_method.html" data-i18n="navLab3">Lab 3｜Terman 拉伸法</a>
+        <a href="04_lab_cv_freq_dispersion.html" data-base-href="04_lab_cv_freq_dispersion.html" class="active" data-i18n="navLab4">Lab 4｜C-V Frequency Dispersion</a>
+        <a href="05_lab_two_freq_calibration.html" data-base-href="05_lab_two_freq_calibration.html" data-i18n="navLab5">Lab 5｜雙頻校正</a>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button type="button" id="btn-lang-zh" class="active">中文</button>
+        <button type="button" id="btn-lang-en">EN</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- Hero Banner -->
+  <section class="hero">
+    <div class="hero-left">
+      <h1 class="hero-title">
+        <span data-i18n="heroTitle">C-V Frequency Dispersion 病因圖譜與法醫診斷實驗室</span>
+      </h1>
+      <p class="hero-sub" data-i18n-html="heroSub">
+        同一張多頻 C-V <strong>frequency dispersion</strong> 圖背後，藏著 <strong>8 種截然不同的物理與寄生元兇</strong>——從 <strong>series resistance (R<sub>s</sub>)</strong>、<strong>border traps (N<sub>bt</sub>)</strong>、<strong>DIGS</strong>、<strong>gate leakage (G<sub>ox,leak</sub>)</strong>、<strong>parasitic inductance (L)</strong>，到 <strong>interface traps (D<sub>it</sub>)</strong>、<strong>bulk traps (N<sub>T</sub>)</strong> 與 <strong>minority-carrier inversion</strong>。自由混搭左側「病因混音台」，再用右側四大法醫旋鈕親手拆穿真兇！
+      </p>
+      <div class="convention-strip">
+        <span class="conv-pill blue" data-i18n-html="conv1">基準元件：n-type Si MOSCAP（EOT = 2.0 nm, C<sub>ox</sub> = 1.726 μF/cm², N<sub>D</sub> = 1×10¹⁷ cm⁻³）</span>
+        <span class="conv-pill" data-i18n-html="conv2">統一符號：ψ<sub>s</sub> &gt; 0 能帶向下彎（n-type accumulation，V<sub>g</sub> &gt; 0）；ψ<sub>s</sub> &lt; 0 向上彎（depletion／inversion）</span>
+        <span class="conv-pill amber" data-i18n-html="conv3">C<sub>it</sub> = q·D<sub>it</sub>（D<sub>it</sub> 單位 cm⁻²eV⁻¹）｜Yuan–Taur Strang-Split Riccati ODE 實時求解</span>
+        <span class="conv-pill green" data-i18n="conv4">5 頻同步：1 kHz・10 kHz・100 kHz・1 MHz・10 MHz</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- One-Click Presets Bar -->
+  <section class="preset-bar" aria-label="Preset cases">
+    <span class="preset-label" data-i18n="presetLabel">一鍵病例：</span>
+    <button class="preset-btn active" data-preset="traps3" data-i18n-html="pTraps3">三大陷阱預設 (D<sub>it</sub>+N<sub>T</sub>+N<sub>bt</sub>)</button>
+    <button class="preset-btn" data-preset="mixed" data-i18n-html="pMixed">混搭病例 (含 R<sub>s</sub>)</button>
+    <button class="preset-btn tag-green" data-preset="ideal" data-i18n="pIdeal">理想基準</button>
+    <button class="preset-btn tag-red" data-preset="rs" data-i18n-html="pRs">① Series R<sub>s</sub></button>
+    <button class="preset-btn tag-amber" data-preset="nbt" data-i18n-html="pNbt">② Border N<sub>bt</sub></button>
+    <button class="preset-btn tag-amber" data-preset="digs" data-i18n="pDigs">③ DIGS</button>
+    <button class="preset-btn tag-red" data-preset="leak" data-i18n="pLeak">④ Gate Leakage</button>
+    <button class="preset-btn tag-red" data-preset="ind" data-i18n="pInd">⑤ Inductance L</button>
+    <button class="preset-btn tag-blue" data-preset="dit" data-i18n-html="pDit">⑥ Interface D<sub>it</sub></button>
+    <button class="preset-btn tag-blue" data-preset="bulk" data-i18n-html="pBulk">⑦ Bulk N<sub>T</sub></button>
+    <button class="preset-btn" data-preset="inv" data-i18n="pInv">⑧ Inversion</button>
+  </section>
+
+  <!-- Main Workspace: Mixer (Left) + Charts & Forensic Bench (Right) -->
+  <div class="main-grid">
+
+    <!-- Left: 8-Culprit Mixer -->
+    <aside class="card">
+      <div class="card-header">
+        <div class="card-title" data-i18n="mixerTitle">🎛️ 八大 Frequency Dispersion 病因混音台</div>
+        <button id="btnResetTests" class="preset-btn" style="padding:4px 9px; font-size:11.5px;" data-i18n="btnReset">重置法醫旋鈕</button>
+      </div>
+      <div class="card-body">
+
+        <!-- Group 1: Accumulation Region (5 Culprits) -->
+        <div class="region-group">
+          <div class="region-head acc">
+            <span data-i18n-html="grpAccTitle">累積區 Accumulation 五大元兇（V<sub>g</sub> &gt; 0, ψ<sub>s</sub> &gt; 0）</span>
+            <span data-i18n="grpAccSub">寄生 vs 真缺陷</span>
+          </div>
+
+          <!-- 1. Rs -->
+          <div class="culprit-item is-parasitic" id="item-rs">
+            <div class="culprit-top">
+              <label class="culprit-label"><input type="checkbox" id="chk-rs"><span data-i18n-html="lblRs">1. 串聯電阻 series resistance (R<sub>s</sub>)</span></label>
+              <span class="culprit-val" id="val-rs">0 Ω</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="sld-rs" min="0" max="450" step="10" value="0">
+            </div>
+            <div class="culprit-hint" data-i18n-html="hintRs">高頻（1–10 MHz）C<sub>m</sub> 大幅下壓；隨 area scaling（4×A）劇烈惡化。</div>
+          </div>
+
+          <!-- 2. Nbt -->
+          <div class="culprit-item is-amber" id="item-nbt">
+            <div class="culprit-top">
+              <label class="culprit-label"><input type="checkbox" id="chk-nbt"><span data-i18n-html="lblNbt">2. 邊界陷阱 border traps (N<sub>bt</sub>)</span></label>
+              <span class="culprit-val" id="val-nbt">0 cm⁻³eV⁻¹</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="sld-nbt" min="0" max="100" step="2" value="76">
+            </div>
+            <div class="sub-toggle-row">
+              <button type="button" class="mini-pill-btn active" id="btn-nbt-elastic" data-i18n="btnElastic">WKB elastic tunneling（T 鈍感）</button>
+              <button type="button" class="mini-pill-btn" id="btn-nbt-nmp" data-i18n="btnNmp">inelastic NMP（具 T 相依）</button>
+            </div>
+            <div class="culprit-hint" data-i18n-html="hintNbt">Yuan–Taur 分散模型：隨 ln f 平滑變化；歸一化與面積無關，Yang–Hu 修不掉。</div>
+          </div>
+
+          <!-- 3. DIGS -->
+          <div class="culprit-item is-amber" id="item-digs">
+            <div class="culprit-top">
+              <label class="culprit-label"><input type="checkbox" id="chk-digs"><span data-i18n="lblDigs">3. 半導體無序態 DIGS（Galatage 2014）</span></label>
+              <span class="culprit-val" id="val-digs">0</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="sld-digs" min="0" max="100" step="2" value="0">
+            </div>
+            <div class="debate-note" id="digs-note" data-i18n-html="digsNote">
+              <strong>競爭假說對照：</strong>Galatage et al. (2014 JAP) 主張 III-V 累積區 frequency dispersion 亦可源自半導體側無序態（DIGS），單溫 C-V 極易與 Yuan–Taur 氧化層 border traps (N<sub>bt</sub>) 混淆，須聯動變溫與 t<sub>ox</sub> 拆解。
+            </div>
+          </div>
+
+          <!-- 4. G_ox,leak -->
+          <div class="culprit-item is-parasitic" id="item-leak">
+            <div class="culprit-top">
+              <label class="culprit-label"><input type="checkbox" id="chk-leak"><span data-i18n-html="lblLeak">4. 氧化層漏電 gate leakage (G<sub>ox,leak</sub>)</span></label>
+              <span class="culprit-val" id="val-leak">~0.001 S/cm²</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="sld-leak" min="-3" max="2" step="0.05" value="-3">
+            </div>
+            <div class="culprit-hint" data-i18n-html="hintLeak">強累積高電場下 C<sub>m</sub> 異常反折（rollover）；右圖 G<sub>m</sub>/ω 低頻出現 1/ω 發散尾巴。</div>
+          </div>
+
+          <!-- 5. Inductance L -->
+          <div class="culprit-item is-parasitic" id="item-ind">
+            <div class="culprit-top">
+              <label class="culprit-label"><input type="checkbox" id="chk-ind"><span data-i18n="lblInd">5. 寄生電感 parasitic inductance (L)</span></label>
+              <span class="culprit-val" id="val-ind">0 nH</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="sld-ind" min="0" max="420" step="10" value="0">
+            </div>
+            <div class="culprit-hint" data-i18n-html="hintInd">1–10 MHz 因 ω²LC 異常上翹破表甚至逼近 self-resonance；4×A 下嚴重惡化。</div>
+          </div>
+        </div>
+
+        <!-- Group 2: Depletion Region (2 Culprits) -->
+        <div class="region-group">
+          <div class="region-head dep">
+            <span data-i18n-html="grpDepTitle">空乏區 Depletion 兩大元兇（-1.0 V &lt; V<sub>g</sub> &lt; 0 V）</span>
+            <span data-i18n-html="grpDepSub">看 G<sub>m</sub>/ω 峰頻移動性</span>
+          </div>
+
+          <!-- 6. Dit -->
+          <div class="culprit-item" id="item-dit">
+            <div class="culprit-top">
+              <label class="culprit-label"><input type="checkbox" id="chk-dit"><span data-i18n-html="lblDit">6. 介面陷阱 interface traps (D<sub>it</sub>)</span></label>
+              <span class="culprit-val" id="val-dit">0 cm⁻²eV⁻¹</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="sld-dit" min="0" max="100" step="2" value="66">
+            </div>
+            <div class="culprit-hint" data-i18n-html="hintDit">ωτ<sub>it</sub> ≈ 1 處長出經典空乏 hump 與 stretch-out；G<sub>m</sub>/ω 峰位隨 V<sub>g</sub> 指數飛奔。</div>
+          </div>
+
+          <!-- 7. Bulk NT -->
+          <div class="culprit-item" id="item-bulk">
+            <div class="culprit-top">
+              <label class="culprit-label"><input type="checkbox" id="chk-bulk"><span data-i18n-html="lblBulk">7. 體陷阱 bulk traps (N<sub>T</sub>)</span></label>
+              <span class="culprit-val" id="val-bulk">0 cm⁻³</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="sld-bulk" min="0" max="100" step="2" value="80">
+            </div>
+            <div class="culprit-hint" data-i18n-html="hintBulk">僅在空乏能階交叉點發射；G<sub>m</sub>/ω 峰頻幾乎不隨 V<sub>g</sub> 移動（與 D<sub>it</sub> 核心分野）。</div>
+          </div>
+        </div>
+
+        <!-- Group 3: Inversion Region (1 Culprit) -->
+        <div class="region-group">
+          <div class="region-head inv">
+            <span data-i18n-html="grpInvTitle">反轉區 Inversion 元兇（V<sub>g</sub> &lt; -0.8 V, ψ<sub>s</sub> &lt; -2φ<sub>B</sub>）</span>
+            <span data-i18n="grpInvSub">少數載子回應</span>
+          </div>
+
+          <!-- 8. Minority / Perimeter Inversion -->
+          <div class="culprit-item" id="item-inv">
+            <div class="culprit-top">
+              <label class="culprit-label"><input type="checkbox" id="chk-inv"><span data-i18n="lblInv">8. 少數載子 minority-carrier inversion</span></label>
+              <span class="culprit-val" id="val-inv">關閉</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="sld-inv" min="0" max="100" step="2" value="0">
+            </div>
+            <div class="culprit-hint" data-i18n-html="hintInv">低頻（1–10 kHz）回升至 C<sub>ox</sub>、高頻平躺；開啟 guard ring 可攔截橫向外圍源。</div>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- Right Column: Dual Charts + Live Verdict + Forensic Bench -->
+    <div class="right-col">
+
+      <!-- Dual Interactive Canvas Charts -->
+      <div class="charts-grid" id="charts-anchor">
+        <!-- Left Chart: Multi-Frequency C_m(V_g) / A -->
+        <div class="chart-card">
+          <div class="chart-top">
+            <div>
+              <div class="chart-title" data-i18n-html="cvTitle">並聯等效電容 C<sub>m</sub>(V<sub>g</sub>, f) / A（單位面積歸一化）</div>
+              <div class="chart-sub" id="cv-subtitle" data-i18n-html="cvSub">5 條頻率曲線即時演算｜虛線標示理想真實 C<sub>ox</sub> = 1.726 μF/cm²</div>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="cvCanvas"></canvas>
+          </div>
+          <div class="legend-row">
+            <span class="leg-item"><span class="leg-line" style="background:#0F766E;"></span><span>1 kHz</span></span>
+            <span class="leg-item"><span class="leg-line" style="background:#0284C7;"></span><span>10 kHz</span></span>
+            <span class="leg-item"><span class="leg-line" style="background:#1D4ED8;"></span><span>100 kHz</span></span>
+            <span class="leg-item"><span class="leg-line" style="background:#D97706;"></span><span>1 MHz</span></span>
+            <span class="leg-item"><span class="leg-line" style="background:#DC2626;"></span><span>10 MHz</span></span>
+            <span class="leg-item"><span class="leg-line dashed"></span><span data-i18n-html="legCox">真 C<sub>ox</sub></span></span>
+            <span class="leg-item" id="leg-yh" style="display:none; color:#059669;"><span class="leg-line" style="background:#059669; height:4px;"></span><span data-i18n-html="legYh">Yang–Hu 校正 C<sub>corr</sub></span></span>
+            <span class="leg-item" id="leg-ghost" style="display:none; color:#64748B;"><span class="leg-line dashed" style="border-color:#94A3B8;"></span><span data-i18n="legGhost">1×A 原基準</span></span>
+          </div>
+        </div>
+
+        <!-- Right Chart: Synchronized G_m / (ω A) -->
+        <div class="chart-card">
+          <div class="chart-top">
+            <div>
+              <div class="chart-title" data-i18n-html="gwTitle">同步歸一化電導損耗 G<sub>m</sub>(V<sub>g</sub>, f) / (ω·A)</div>
+              <div class="chart-sub" data-i18n-html="gwSub">辨識 D<sub>it</sub> 飛奔峰・N<sub>T</sub> 靜止峰・gate leakage 1/ω 發散尾</div>
+            </div>
+            <div class="toggle-inline">
+              <button type="button" id="btn-gw-log" class="active" data-i18n="btnLog">對數軸 Log</button>
+              <button type="button" id="btn-gw-lin" data-i18n="btnLin">線性軸 Lin</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="gwCanvas"></canvas>
+          </div>
+          <div class="legend-row">
+            <span class="leg-item" style="color:#475569;"><span data-i18n="gwLegHead">判讀：</span></span>
+            <span class="leg-item" style="color:#1D4ED8;"><span data-i18n-html="gwLegDit">峰位隨 f 橫移 → 介面 D<sub>it</sub></span></span>
+            <span class="leg-item" style="color:#7C3AED;"><span data-i18n-html="gwLegNt">同 V<sub>g</sub> 疊峰 → 體缺陷 N<sub>T</sub></span></span>
+            <span class="leg-item" style="color:#DC2626;"><span data-i18n="gwLegLeak">1 kHz 沖天 → leakage 1/ω</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Forensic Diagnostic Bench (4 Practical Tests) -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title" data-i18n="forensicTitle">🔬 互動法醫診斷台：如何用四大實戰旋鈕揪出真兇？</div>
+          <span style="font-size:12px; color:var(--muted); font-weight:600;" data-i18n="forensicSub">切換以下任一測試，即時觀察上方雙圖變化與診斷判讀</span>
+        </div>
+        <div class="card-body">
+          <div class="forensic-grid">
+
+            <!-- Test 1: Area Scaling -->
+            <div class="forensic-box" id="fbox-area">
+              <div>
+                <div class="f-num" data-i18n="t1Num">測試①｜Area Scaling</div>
+                <div class="f-title" data-i18n="t1Title">改變元件面積（1×A ↔ 4×A）</div>
+                <p class="f-desc" data-i18n-html="t1Desc">歸一化 C<sub>m</sub>/A 後，寄生 <strong>R<sub>s</sub> 與電感 L</strong> 隨面積劇烈惡化，而真正 <strong>N<sub>bt</sub>、D<sub>it</sub> 與均勻面漏電 G<sub>leak</sub></strong> 紋絲不動！</p>
+              </div>
+              <div class="f-btn-row">
+                <button type="button" class="f-btn active-blue" id="btn-area-1x">1×A (100 μm)</button>
+                <button type="button" class="f-btn" id="btn-area-4x">4×A (200 μm)</button>
+              </div>
+            </div>
+
+            <!-- Test 2: Yang-Hu 1999 Two-Frequency Correction -->
+            <div class="forensic-box" id="fbox-yh">
+              <div>
+                <div class="f-num" data-i18n="t2Num">測試②｜Two-Frequency Correction</div>
+                <div class="f-title" data-i18n="t2Title">Yang–Hu (1999) 雙頻校正</div>
+                <div class="formula-chip" data-i18n-html="t2Formula">C<sub>corr</sub> = [f₁²C₁(1+D₁²) − f₂²C₂(1+D₂²)] / (f₁² − f₂²)<br>D<sub>i</sub> = G<sub>i</sub>/(ω<sub>i</sub>C<sub>i</sub>)（取 100 kHz &amp; 1 MHz）</div>
+                <p class="f-desc" style="margin-top:4px;" data-i18n-html="t2Desc">瞬間壓平 <strong>R<sub>s</sub> 與 gate leakage</strong> 假色散還原 C<sub>ox</sub>，但<strong>修不掉</strong>真 N<sub>bt</sub> 穿隧色散！</p>
+              </div>
+              <div class="f-btn-row">
+                <button type="button" class="f-btn" id="btn-yh-toggle">套用雙頻校正：關閉</button>
+              </div>
+            </div>
+
+            <!-- Test 3: Temperature Sweep -->
+            <div class="forensic-box" id="fbox-temp">
+              <div>
+                <div class="f-num" data-i18n="t3Num">測試③｜Variable-T 正交檢驗</div>
+                <div class="f-title"><span data-i18n="t3TitlePrefix">量測溫度：</span><span id="val-temp" style="color:var(--blue);">300 K</span></div>
+                <p class="f-desc" data-i18n-html="t3Desc">D<sub>it</sub> hump、<strong>inelastic NMP</strong>、minority inversion 與熱助漏電劇烈位移；純 R<sub>s</sub> 與 WKB elastic N<sub>bt</sub> 幾乎不動！</p>
+              </div>
+              <div>
+                <input type="range" id="sld-temp" min="200" max="450" step="10" value="300" style="margin-bottom:5px;">
+                <div class="f-btn-row">
+                  <button type="button" class="f-btn" data-temp="200">200 K</button>
+                  <button type="button" class="f-btn active-blue" data-temp="300">300 K</button>
+                  <button type="button" class="f-btn" data-temp="450">450 K</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Test 4: Guard Ring + Gm/w Sync -->
+            <div class="forensic-box" id="fbox-guard">
+              <div>
+                <div class="f-num" data-i18n="t4Num">測試④｜Guard Ring 與損耗譜</div>
+                <div class="f-title" data-i18n="t4Title">外圍保護環（Guard Ring）</div>
+                <p class="f-desc" data-i18n-html="t4Desc">開啟 guard ring 截斷橫向外圍反轉載子源；同步比對右圖 G<sub>m</sub>/ω 峰位辨識 D<sub>it</sub> vs N<sub>T</sub> vs leakage 1/ω 尾巴！</p>
+              </div>
+              <div class="f-btn-row">
+                <button type="button" class="f-btn" id="btn-guard-toggle">保護環：未開啟（OFF）</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- Live KPI & Forensic Verdict Card -->
+      <section class="verdict-card" id="verdict-card">
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-label" data-i18n-html="kpi1Lbl">累積區 frequency dispersion（V<sub>g</sub> = +1.8 V）</div>
+            <div class="kpi-val" id="kpi-disp">0.0% / dec</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label" data-i18n-html="kpi2Lbl">最大損耗因數 D<sub>max</sub> = G/(ωC)</div>
+            <div class="kpi-val" id="kpi-dmax">0.00</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label" data-i18n-html="kpi3Lbl">Yang–Hu 校正後對真 C<sub>ox</sub> 殘差</div>
+            <div class="kpi-val" id="kpi-yh">未啟用</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label" data-i18n="kpi4Lbl">4×A 歸一化累積偏移（1 MHz）</div>
+            <div class="kpi-val" id="kpi-area">基準 1×A</div>
+          </div>
+        </div>
+        <div class="verdict-text" id="verdict-text"></div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Bottom Interactive Reference Table -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title" data-i18n="tblTitle">📋 C-V Frequency Dispersion 病因 × 圖形指紋 × 法醫拆解總表</div>
+      <span style="font-size:12.5px; color:var(--blue); font-weight:700;" data-i18n="tblSub">💡 點擊表格任一列，立即一鍵載入對應單因情境至上方模擬器！</span>
+    </div>
+    <div class="table-wrap">
+      <table class="forensic-table" id="forensicTable">
+        <thead>
+          <tr>
+            <th data-i18n="th1">發生區域</th>
+            <th data-i18n="th2">色散元兇</th>
+            <th data-i18n="th3">C-V 曲線圖形指紋</th>
+            <th data-i18n-html="th4">同步 G<sub>m</sub>/ω 損耗指紋</th>
+            <th data-i18n="th5">法醫拆解與驗證手法（Area / Two-Freq / Variable-T / Guard Ring）</th>
+            <th data-i18n="th6">互動載入</th>
+          </tr>
+        </thead>
+        <tbody id="forensicTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="footer-note" data-i18n="footerNote">
+    物理基準對齊《MOSCAP 陷阱（Trap）檢測手法深度解析》（Deal 1980・Fleetwood 1992・Nicollian–Goetzberger 1967・Yang–Hu 1999・Yuan–Taur 2011/2012・Grasser 2012・Galatage 2014）｜100% 離線本地數值模擬
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ==================== Physical Constants ====================
+  const Q = 1.602176634e-19;      // C
+  const EPS0 = 8.8541878128e-14;  // F/cm
+  const EPS_OX = 3.9 * EPS0;      // F/cm
+  const EPS_SI = 11.7 * EPS0;     // F/cm
+  const KB_EV = 8.617333262e-5;   // eV/K
+
+  // Device Baseline (n-type Si MOSCAP, EOT = 2.0 nm)
+  const EOT_CM = 2.0e-7;          // 2.0 nm
+  const COX = EPS_OX / EOT_CM;    // ~1.72656e-6 F/cm^2 = 1.7266 uF/cm^2
+  const ND = 1.0e17;              // cm^-3
+  const AREA_BASE = 1.0e-4;       // 100 um x 100 um = 1e-4 cm^2
+  const VFB0 = 0.0;               // V
+
+  // 5 Measurement Frequencies
+  const FREQS = [
+    { f: 1e3,  label: '1 kHz',   color: '#0F766E' },
+    { f: 1e4,  label: '10 kHz',  color: '#0284C7' },
+    { f: 1e5,  label: '100 kHz', color: '#1D4ED8' },
+    { f: 1e6,  label: '1 MHz',   color: '#D97706' },
+    { f: 1e7,  label: '10 MHz',  color: '#DC2626' }
+  ];
+
+  // ==================== Application State ====================
+  const state = {
+    // 8 Culprits (on/off + slider value) — Default: Dit + NT + Nbt three physical traps
+    rsOn: false,   rsVal: 0,       // Ohm (lumped contact/probe Rs)
+    nbtOn: true,   nbtVal: 76,     // 0..100 -> maps to N_bt (cm^-3 eV^-1)
+    nbtMode: 'elastic',            // 'elastic' | 'nmp'
+    digsOn: false, digsVal: 0,     // 0..100
+    leakOn: false, leakVal: -3,    // log10(G_peak [S/cm^2]): -3 (0.001) to +2 (100)
+    indOn: false,  indVal: 0,      // nH
+    ditOn: true,   ditVal: 66,     // 0..100
+    bulkOn: true,  bulkVal: 80,    // 0..100
+    invOn: false,  invVal: 0,      // 0..100
+
+    // 4 Forensic Knobs
+    areaMult: 1,       // 1 or 4
+    yangHuOn: false,   // Yang-Hu 1999 two-frequency correction
+    tempK: 300,        // 200..450 K
+    guardOn: false,    // Guard ring ON/OFF
+    gwScale: 'log',    // 'log' | 'lin'
+    activePreset: 'traps3'
+  };
+
+  const PRESETS = {
+    traps3: {
+      rsOn: false, rsVal: 0, nbtOn: true, nbtVal: 76, nbtMode: 'elastic',
+      digsOn: false, digsVal: 0, leakOn: false, leakVal: -3, indOn: false, indVal: 0,
+      ditOn: true, ditVal: 66, bulkOn: true, bulkVal: 80, invOn: false, invVal: 0
+    },
+    mixed: {
+      rsOn: true, rsVal: 210, nbtOn: true, nbtVal: 60, nbtMode: 'elastic',
+      digsOn: false, digsVal: 45, leakOn: false, leakVal: 1.8, indOn: false, indVal: 220,
+      ditOn: true, ditVal: 60, bulkOn: false, bulkVal: 60, invOn: true, invVal: 65
+    },
+    ideal: {
+      rsOn: false, rsVal: 0, nbtOn: false, nbtVal: 0, nbtMode: 'elastic',
+      digsOn: false, digsVal: 0, leakOn: false, leakVal: -3, indOn: false, indVal: 0,
+      ditOn: false, ditVal: 0, bulkOn: false, bulkVal: 0, invOn: false, invVal: 0
+    },
+    rs: {
+      rsOn: true, rsVal: 280, nbtOn: false, nbtVal: 0, nbtMode: 'elastic',
+      digsOn: false, digsVal: 0, leakOn: false, leakVal: -3, indOn: false, indVal: 0,
+      ditOn: false, ditVal: 0, bulkOn: false, bulkVal: 0, invOn: false, invVal: 0
+    },
+    nbt: {
+      rsOn: false, rsVal: 0, nbtOn: true, nbtVal: 76, nbtMode: 'elastic',
+      digsOn: false, digsVal: 0, leakOn: false, leakVal: -3, indOn: false, indVal: 0,
+      ditOn: false, ditVal: 0, bulkOn: false, bulkVal: 0, invOn: false, invVal: 0
+    },
+    digs: {
+      rsOn: false, rsVal: 0, nbtOn: false, nbtVal: 0, nbtMode: 'elastic',
+      digsOn: true, digsVal: 78, leakOn: false, leakVal: -3, indOn: false, indVal: 0,
+      ditOn: false, ditVal: 0, bulkOn: false, bulkVal: 0, invOn: false, invVal: 0
+    },
+    leak: {
+      rsOn: false, rsVal: 0, nbtOn: false, nbtVal: 0, nbtMode: 'elastic',
+      digsOn: false, digsVal: 0, leakOn: true, leakVal: 1.95, indOn: false, indVal: 0,
+      ditOn: false, ditVal: 0, bulkOn: false, bulkVal: 0, invOn: false, invVal: 0
+    },
+    ind: {
+      rsOn: false, rsVal: 0, nbtOn: false, nbtVal: 0, nbtMode: 'elastic',
+      digsOn: false, digsVal: 0, leakOn: false, leakVal: -3, indOn: true, indVal: 260,
+      ditOn: false, ditVal: 0, bulkOn: false, bulkVal: 0, invOn: false, invVal: 0
+    },
+    dit: {
+      rsOn: false, rsVal: 0, nbtOn: false, nbtVal: 0, nbtMode: 'elastic',
+      digsOn: false, digsVal: 0, leakOn: false, leakVal: -3, indOn: false, indVal: 0,
+      ditOn: true, ditVal: 78, bulkOn: false, bulkVal: 0, invOn: false, invVal: 0
+    },
+    bulk: {
+      rsOn: false, rsVal: 0, nbtOn: false, nbtVal: 0, nbtMode: 'elastic',
+      digsOn: false, digsVal: 0, leakOn: false, leakVal: -3, indOn: false, indVal: 0,
+      ditOn: false, ditVal: 0, bulkOn: true, bulkVal: 80, invOn: false, invVal: 0
+    },
+    inv: {
+      rsOn: false, rsVal: 0, nbtOn: false, nbtVal: 0, nbtMode: 'elastic',
+      digsOn: false, digsVal: 0, leakOn: false, leakVal: -3, indOn: false, indVal: 0,
+      ditOn: false, ditVal: 0, bulkOn: false, bulkVal: 0, invOn: true, invVal: 80
+    }
+  };
+
+  // ==================== Complex Arithmetic Helpers ====================
+  function cAdd(ar, ai, br, bi) { return [ar + br, ai + bi]; }
+  function cMul(ar, ai, br, bi) { return [ar * br - ai * bi, ar * bi + ai * br]; }
+  function cDiv(ar, ai, br, bi) {
+    const d = br * br + bi * bi + 1e-60;
+    return [(ar * br + ai * bi) / d, (ai * br - ar * bi) / d];
+  }
+
+  // ==================== Exact Physics Engine ====================
+  function siParams(T) {
+    const Vt = KB_EV * T;
+    const Eg = 1.169 - (4.73e-4 * T * T) / (T + 636.0);
+    const Nc = 2.86e19 * Math.pow(T / 300.0, 1.5);
+    const Nv = 3.10e19 * Math.pow(T / 300.0, 1.5);
+    const ni = Math.sqrt(Nc * Nv) * Math.exp(-Eg / (2.0 * Vt));
+    const uF = Math.log(ND / ni);
+    const phiB = Vt * uF; // E_F - E_i > 0
+    const EcMinusEF = Vt * Math.log(Nc / ND);
+    const vth = 1.1e7 * Math.sqrt(T / 300.0); // cm/s
+    return { T, Vt, Eg, Nc, Nv, ni, uF, phiB, EcMinusEF, vth };
+  }
+
+  // Real Dit(psi_s) in cm^-2 eV^-1: U-shape + upper-midgap Gaussian bump
+  function evalDit(psiS, p, ditScale) {
+    if (ditScale <= 0) return 0;
+    const dEc = p.EcMinusEF - psiS; // Ec(surf) - E_Fs in eV
+    const peakDit = ditScale * 6.5e12; // up to 6.5e12 cm^-2 eV^-1
+    const bump = Math.exp(-Math.pow((dEc - 0.34) / 0.11, 2));
+    const bg = 0.08 * (1 + 2.2 * Math.exp(-Math.max(0, dEc) / 0.16));
+    return peakDit * (bump + bg);
+  }
+
+  // Semiconductor electrostatics at given psi_s (n-type, psi_s > 0 downward bending = accumulation)
+  function evalSemiconductor(psiS, p, ditScale) {
+    const us = psiS / p.Vt;
+    const prefQ = Math.sqrt(2.0 * EPS_SI * Q * ND * p.Vt);
+    const prefC = Math.sqrt((EPS_SI * Q * ND) / (2.0 * p.Vt));
+    const expM2uF = Math.exp(-2.0 * p.uF);
+
+    let fMaj, fTot, dFMaj, dFTot;
+    if (Math.abs(us) < 1e-4) {
+      fMaj = Math.abs(us) / Math.SQRT2 * (1.0 + us / 6.0);
+      fTot = fMaj;
+      const cFB = Math.sqrt(EPS_SI * Q * ND / p.Vt);
+      return {
+        Qs: -Math.sign(psiS || 1) * prefQ * fTot,
+        CsHF: cFB,
+        CsLF: cFB,
+        Cinv: 0,
+        ns: ND * Math.exp(us)
+      };
+    }
+
+    const expUs = Math.exp(Math.min(us, 35));
+    const expMUs = Math.exp(Math.min(-us, 80));
+    const termMaj = Math.max(1e-30, expUs - us - 1.0);
+    const termMin = Math.max(0.0, expM2uF * (expMUs + us - 1.0));
+    fMaj = Math.sqrt(termMaj);
+    fTot = Math.sqrt(termMaj + termMin);
+
+    const Qs = -Math.sign(psiS) * prefQ * fTot;
+    const CsLF = prefC * Math.abs((expUs - 1.0) - expM2uF * (expMUs - 1.0)) / fTot;
+
+    // High-frequency semiconductor capacitance clamps depletion width at strong inversion (2*phiB)
+    const usClamp = Math.max(us, -2.0 * p.uF);
+    const expUsC = Math.exp(Math.min(usClamp, 35));
+    const fMajC = Math.sqrt(Math.max(1e-30, expUsC - usClamp - 1.0));
+    const CsMaj = prefC * Math.abs(expUsC - 1.0) / fMajC;
+    const CsHF = Math.min(CsMaj, CsLF);
+    const Cinv = Math.max(0.0, CsLF - CsHF);
+
+    // Surface electron concentration (cap at degenerate ceiling ~8e19 cm^-3 for realistic accumulation)
+    const ns = Math.min(8e19, ND * Math.exp(Math.min(us, 25)));
+
+    return { Qs, CsHF, CsLF, Cinv, ns };
+  }
+
+  // Solve full multi-frequency curves for a given configuration & area multiplier
+  function simulateAll(cfg, areaMultOverride) {
+    const p = siParams(cfg.tempK);
+    const areaMult = (areaMultOverride !== undefined) ? areaMultOverride : cfg.areaMult;
+    const A = AREA_BASE * areaMult;
+
+    // Physical parameter scaling from sliders (0..100)
+    const RsLump = cfg.rsOn ? cfg.rsVal : 0.0;                      // Ohm (fixed contact/probe Rs -> scales badly with area!)
+    const NbtPeak = cfg.nbtOn ? (cfg.nbtVal / 100.0) * 1.4e20 : 0.0;// cm^-3 eV^-1 (Yuan-Taur 2011/2012 High-k border traps)
+    const digsScale = cfg.digsOn ? (cfg.digsVal / 100.0) : 0.0;
+    const G_peak = cfg.leakOn ? Math.pow(10, cfg.leakVal) : 0.0;    // S/cm^2 (0.001 to 100 S/cm^2)
+    const L_H = cfg.indOn ? cfg.indVal * 1e-9 : 0.0;                // Henry
+    const ditScale = cfg.ditOn ? (cfg.ditVal / 100.0) : 0.0;
+    const bulkScale = cfg.bulkOn ? (cfg.bulkVal / 100.0) : 0.0;
+    const invScale = cfg.invOn ? (cfg.invVal / 100.0) : 0.0;
+
+    // Uniform vertical epi resistance under oxide (scales as 1/A -> area-invariant rollover at high leakage, negligible at ultra-low leakage)
+    const rVertArea = cfg.leakOn ? (8.5e-3 * Math.min(1.0, G_peak / 1.0)) : 0.0; // Ohm*cm^2
+
+    // Build non-uniform psi_s grid from strong inversion to strong accumulation
+    const psiMin = -2.0 * p.phiB - 0.14;
+    const psiMax = 0.28;
+    const rawPts = [];
+    const N_RAW = 180;
+
+    // Pre-integrate Q_it(psi_s) for realistic DC stretch-out
+    const psiGrid = [];
+    for (let i = 0; i <= N_RAW; i++) {
+      const t = i / N_RAW;
+      // Concentrate points near depletion and strong inversion/accumulation transitions
+      const s = 0.5 - 0.5 * Math.cos(Math.PI * t);
+      psiGrid.push(psiMin + (psiMax - psiMin) * s);
+    }
+
+    const QitGrid = new Float64Array(psiGrid.length);
+    for (let i = 1; i < psiGrid.length; i++) {
+      const pMid = 0.5 * (psiGrid[i - 1] + psiGrid[i]);
+      const dPsi = psiGrid[i] - psiGrid[i - 1];
+      const ditMid = evalDit(pMid, p, ditScale);
+      // dQ_it = -q * D_it * dpsi_s
+      QitGrid[i] = QitGrid[i - 1] - Q * ditMid * dPsi;
+    }
+    // Shift Qit zero reference near midgap so flatband sits cleanly near 0 V
+    let midIdx = 0;
+    for (let i = 0; i < psiGrid.length; i++) {
+      if (psiGrid[i] >= -p.phiB) { midIdx = i; break; }
+    }
+    const QitRef = QitGrid[midIdx];
+    for (let i = 0; i < psiGrid.length; i++) QitGrid[i] -= QitRef;
+
+    // Evaluate DC V_g and 5-frequency admittances at every psi_s
+    const p300 = siParams(300.0);
+    // Physical High-k stack (k_ox = 9.0, t_phys = 4.615 nm -> exact EOT = 2.0 nm, Cox = 1.726 uF/cm^2)
+    const EPS_HK = 9.0 * EPS0;
+    const T_PHYS_CM = EPS_HK / COX; // 4.615 nm
+    const twoKappa = 5.4e7;         // 5.4 nm^-1 = 5.4e7 cm^-1 (HfO2/High-k range 5-7 nm^-1)
+    const N_SLICE = 24;
+    const dx = T_PHYS_CM / N_SLICE;
+
+    for (let i = 0; i < psiGrid.length; i++) {
+      const psiS = psiGrid[i];
+      const sc = evalSemiconductor(psiS, p, ditScale);
+      const Vg = VFB0 + psiS - (sc.Qs + QitGrid[i]) / COX;
+
+      // Oxide leakage conductance per cm^2: equals G_peak exactly at Vox = 1.8 V, T = 300 K
+      const Vox = Math.max(0, Vg - psiS);
+      const tempLeakFactor = Math.exp(0.11 * (1.0 / (KB_EV * 300.0) - 1.0 / (KB_EV * p.T)));
+      const gOxLeak = (G_peak > 0)
+        ? (G_peak * Math.exp(2.05 * (Math.max(-0.5, Vox - 0.35) - 1.45)) * tempLeakFactor)
+        : 0.0;
+
+      // Interface trap parameters at psi_s
+      const DitVal = evalDit(psiS, p, ditScale);
+      const sigmaIt = 1.2e-16; // cm^2
+      const tauIt = 1.0 / Math.max(1e-12, sigmaIt * p.vth * sc.ns);
+
+      // Bulk trap parameters (discrete level at Ec - 0.36 eV; tau_T independent of Vg!)
+      const EtBulk = 0.36; // eV below Ec
+      const sigmaBulk = 2.0e-15; // cm^2
+      const enBulk = sigmaBulk * p.vth * p.Nc * Math.exp(-EtBulk / p.Vt);
+      const tauBulk = 1.0 / (2.0 * Math.max(1e-12, enBulk));
+      // Bulk crossing turns on when band bending pulls E_T across E_F in depletion
+      const psiCross = -(EtBulk - p.EcMinusEF); // around -0.22 V
+      const bulkWindow = (bulkScale > 0 && psiS < psiCross + 0.06)
+        ? Math.exp(-Math.pow((psiS - (psiCross - 0.14)) / 0.14, 2))
+        : 0.0;
+      const CbulkEff = bulkScale * 0.58e-6 * bulkWindow; // F/cm^2
+
+      // Minority carrier inversion time constant
+      // Bulk thermal generation rate scales with ni(T); perimeter lateral inversion is fast unless Guard Ring is ON
+      let tauMin = 1e12;
+      if (invScale > 0 && sc.Cinv > 0) {
+        const rateBulk = invScale * 1.4e3 * (p.ni / p300.ni); // s^-1
+        const ratePerim = cfg.guardOn ? 0.0 : (invScale * 2.4e4 * Math.pow(p.T / 300.0, 1.5)); // lateral perimeter source
+        tauMin = 1.0 / Math.max(1e-12, rateBulk + ratePerim);
+      }
+
+      // DIGS parameters (Galatage 2014 semiconductor-side disordered continuum near Ec)
+      const digsActive = (digsScale > 0) ? (1.0 / (1.0 + Math.exp(-(psiS + 0.06) / 0.06))) : 0.0;
+
+      // Border trap tau_0(psi_s, T): tuned so 1 kHz - 10 MHz cleanly sweeps x = 0.3..2.1 nm
+      const sigmaBt = 8.0e-20;
+      const tau0Base = 1.0 / Math.max(1e-12, sigmaBt * p.vth * sc.ns);
+      const nmpFactor = (cfg.nbtMode === 'nmp')
+        ? Math.exp(0.28 * (1.0 / p.Vt - 1.0 / p300.Vt))
+        : 1.0;
+
+      const CmArr = new Float64Array(FREQS.length);
+      const GwArr = new Float64Array(FREQS.length);
+      const DArr = new Float64Array(FREQS.length);
+
+      for (let fi = 0; fi < FREQS.length; fi++) {
+        const w = 2.0 * Math.PI * FREQS[fi].f;
+
+        // 1) Semiconductor surface admittance y0 = g0 + j*b0 (per cm^2)
+        let g0 = 0.0;
+        let b0 = w * sc.CsHF;
+
+        // Minority carrier inversion admittance
+        if (sc.Cinv > 0 && tauMin < 1e10) {
+          const wt = w * tauMin;
+          const denom = 1.0 + wt * wt;
+          g0 += (w * wt * sc.Cinv) / denom;
+          b0 += (w * sc.Cinv) / denom;
+        }
+
+        // Interface traps (exact Nicollian-Goetzberger continuum)
+        if (DitVal > 0) {
+          const wt = w * tauIt;
+          if (wt < 1e-4) {
+            b0 += w * Q * DitVal;
+          } else {
+            const gIt = (Q * DitVal / (2.0 * tauIt)) * Math.log(1.0 + wt * wt);
+            const cIt = (Q * DitVal / wt) * Math.atan(wt);
+            g0 += gIt;
+            b0 += w * cIt;
+          }
+        }
+
+        // Semiconductor bulk traps (discrete Debye, Vg-independent tau_T)
+        if (CbulkEff > 0) {
+          const wt = w * tauBulk;
+          const denom = 1.0 + wt * wt;
+          g0 += (w * wt * CbulkEff) / denom;
+          b0 += (w * CbulkEff) / denom;
+        }
+
+        // Semiconductor-side DIGS (Galatage 2014 competing accumulation dispersion model)
+        if (digsActive > 1e-3) {
+          // Broad disordered tail-state distribution on semiconductor side, slightly thermally activated
+          const digsTempFac = Math.exp(0.14 * (1.0 / p.Vt - 1.0 / p300.Vt));
+          const cDigsMax = digsScale * 1.45e-6 * digsActive;
+          const K_DIGS = 8;
+          let gD = 0, bD = 0;
+          for (let k = 0; k < K_DIGS; k++) {
+            const tauK = 2e-9 * Math.pow(10, k * 0.72) * digsTempFac;
+            const wt = w * tauK;
+            const d = 1.0 + wt * wt;
+            const wK = cDigsMax / K_DIGS;
+            gD += (w * wt * wK) / d;
+            bD += (w * wK) / d;
+          }
+          // Series with a thin disordered interfacial skin to produce classic accumulation dispersion
+          g0 += gD;
+          b0 += bD;
+        }
+
+        // 2) Oxide layer + Distributed Border Traps via Yuan-Taur Riccati ODE
+        // dY/dx = -Y^2 / (j*w*eps_hk) + j*w*q*N_bt / (1 + j*w*tau(x))
+        let yr = g0;
+        let yi = b0;
+
+        if (NbtPeak > 0) {
+          const halfSliceZ = (0.5 * dx) / (w * EPS_HK);
+          const accWeight = 1.0 / (1.0 + Math.exp(-(psiS + 0.08) / 0.07));
+          const NbtEff = NbtPeak * (0.20 + 0.80 * accWeight);
+
+          // Unconditionally A-stable Strang-Split series-parallel T-slice solver for Yuan-Taur Riccati ODE
+          for (let s = 0; s < N_SLICE; s++) {
+            const xMid = (s + 0.5) * dx;
+            const tauX = tau0Base * Math.exp(twoKappa * xMid) * nmpFactor;
+            const wt = w * tauX;
+            const denomT = 1.0 + wt * wt;
+            const srcR = (w * wt * Q * NbtEff) / denomT;
+            const srcI = (w * Q * NbtEff) / denomT;
+
+            // Step 1: Series first half-slice oxide capacitive reactance (-j * halfSliceZ)
+            let [zr, zi] = cDiv(1.0, 0.0, yr, yi);
+            zi -= halfSliceZ;
+            [yr, yi] = cDiv(1.0, 0.0, zr, zi);
+
+            // Step 2: Parallel midpoint border-trap admittance
+            yr += dx * srcR;
+            yi += dx * srcI;
+
+            // Step 3: Series second half-slice oxide capacitive reactance (-j * halfSliceZ)
+            [zr, zi] = cDiv(1.0, 0.0, yr, yi);
+            zi -= halfSliceZ;
+            [yr, yi] = cDiv(1.0, 0.0, zr, zi);
+          }
+        } else {
+          // Exact analytical oxide series impedance Z_ox = 1 / (j*w*COX)
+          const [zSr, zSi] = cDiv(1.0, 0.0, yr, yi);
+          const [zOxr, zOxi] = cDiv(1.0, 0.0, 0.0, w * COX);
+          const [yIntR, yIntI] = cDiv(1.0, 0.0, zSr + zOxr, zSi + zOxi);
+          yr = yIntR;
+          yi = yIntI;
+        }
+
+        // Parallel gate-to-substrate tunneling leakage conductance (Yang-Hu 1999 3-element topology)
+        if (gOxLeak > 0) {
+          yr += gOxLeak;
+        }
+
+        // For DIGS (semiconductor-side disorder reducing effective high-f accumulation capacitance when series skin present)
+        if (digsActive > 1e-3) {
+          // In Galatage 2014 DIGS picture, semiconductor-side tail states + finite DOS cap yield logarithmic C_m drop
+          const digsTempFac = Math.exp(0.14 * (1.0 / p.Vt - 1.0 / p300.Vt));
+          const logfEff = Math.log10(FREQS[fi].f * digsTempFac);
+          const cSemiEff = COX * (1.0 / Math.max(0.06, 0.24 * digsScale * digsActive * Math.max(0, (logfEff - 1.6) / 5.4)));
+          const [zCurR, zCurI] = cDiv(1.0, 0.0, yr, yi);
+          const [yNewR, yNewI] = cDiv(1.0, 0.0, zCurR, zCurI - 1.0 / (w * cSemiEff));
+          yr = yNewR;
+          yi = yNewI;
+        }
+
+        // 3) Scale to Total Device Area A and Add Series Parasitics (R_s, vertical r_vert/A, and Inductance L)
+        const YtotR = yr * A;
+        const YtotI = yi * A;
+        const [ZintR, ZintI] = cDiv(1.0, 0.0, YtotR, YtotI);
+
+        const Rtot = RsLump + (rVertArea / A);
+        const ZmeasR = ZintR + Rtot;
+        const ZmeasI = ZintI + w * L_H;
+
+        const [YmR, YmI] = cDiv(1.0, 0.0, ZmeasR, ZmeasI);
+
+        // Normalize back to unit area (F/cm^2)
+        const Cm = (YmI / w) / A;
+        const Gw = (YmR / w) / A;
+        const D = Math.abs(YmR / (YmI + 1e-30));
+
+        CmArr[fi] = Cm;
+        GwArr[fi] = Gw;
+        DArr[fi] = D;
+      }
+
+      rawPts.push({ Vg, psiS, CmArr, GwArr, DArr });
+    }
+
+    // Sort by Vg ascending and interpolate onto uniform Vg grid [-1.8, +2.0]
+    rawPts.sort((a, b) => a.Vg - b.Vg);
+    const vgGrid = [];
+    const VMIN = -1.8, VMAX = 2.0, N_OUT = 152;
+    const cmCurves = FREQS.map(() => new Float64Array(N_OUT + 1));
+    const gwCurves = FREQS.map(() => new Float64Array(N_OUT + 1));
+    const dCurves = FREQS.map(() => new Float64Array(N_OUT + 1));
+    const yhCurve = new Float64Array(N_OUT + 1);
+
+    // Yang-Hu (1999) uses f1 = 100 kHz (idx 2) and f2 = 1 MHz (idx 3)
+    const f1 = FREQS[2].f, f2 = FREQS[3].f;
+    const f1sq = f1 * f1, f2sq = f2 * f2;
+
+    let ptr = 0;
+    for (let k = 0; k <= N_OUT; k++) {
+      const vg = VMIN + (VMAX - VMIN) * (k / N_OUT);
+      vgGrid.push(vg);
+
+      while (ptr < rawPts.length - 2 && rawPts[ptr + 1].Vg < vg) ptr++;
+      const a = rawPts[ptr];
+      const b = rawPts[Math.min(rawPts.length - 1, ptr + 1)];
+      let alpha = (b.Vg > a.Vg) ? (vg - a.Vg) / (b.Vg - a.Vg) : 0;
+      alpha = Math.max(0, Math.min(1, alpha));
+
+      for (let fi = 0; fi < FREQS.length; fi++) {
+        cmCurves[fi][k] = a.CmArr[fi] + alpha * (b.CmArr[fi] - a.CmArr[fi]);
+        gwCurves[fi][k] = a.GwArr[fi] + alpha * (b.GwArr[fi] - a.GwArr[fi]);
+        dCurves[fi][k] = a.DArr[fi] + alpha * (b.DArr[fi] - a.DArr[fi]);
+      }
+
+      // Yang-Hu 1999 Two-Frequency Correction:
+      // C_corr = [f1^2 * C1 * (1 + D1^2) - f2^2 * C2 * (1 + D2^2)] / (f1^2 - f2^2)
+      const C1 = cmCurves[2][k], D1 = dCurves[2][k];
+      const C2 = cmCurves[3][k], D2 = dCurves[3][k];
+      yhCurve[k] = (f1sq * C1 * (1.0 + D1 * D1) - f2sq * C2 * (1.0 + D2 * D2)) / (f1sq - f2sq);
+    }
+
+    return { vgGrid, cmCurves, gwCurves, dCurves, yhCurve, p };
+  }
+
+  // ==================== High-DPI Canvas Renderers ====================
+  function setupCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const w = Math.max(300, Math.round(rect.width));
+    const h = Math.max(260, Math.round(rect.height));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  // ==================== Bilingual I18N Dictionary (zh / en) ====================
+  const I18N = {
+    zh: {
+      pageTitle: 'Lab 4｜C-V Frequency Dispersion 病因圖譜與法醫診斷實驗室',
+      navBrand: '二端點 MOSCAP 陷阱表徵互動物理實驗室',
+      navHub: '總入口 Hub',
+      navLab1: 'Lab 1｜High-Low & Berglund',
+      navLab2: 'Lab 2｜Conductance 電導法',
+      navLab3: 'Lab 3｜Terman 拉伸法',
+      navLab4: 'Lab 4｜C-V Frequency Dispersion',
+      navLab5: 'Lab 5｜雙頻校正',
+      heroTitle: 'C-V Frequency Dispersion 病因圖譜與法醫診斷實驗室',
+      heroSub: '同一張多頻 C-V <strong>frequency dispersion</strong> 圖背後，藏著 <strong>8 種截然不同的物理與寄生元兇</strong>——從 <strong>series resistance (R<sub>s</sub>)</strong>、<strong>border traps (N<sub>bt</sub>)</strong>、<strong>DIGS</strong>、<strong>gate leakage (G<sub>ox,leak</sub>)</strong>、<strong>parasitic inductance (L)</strong>，到 <strong>interface traps (D<sub>it</sub>)</strong>、<strong>bulk traps (N<sub>T</sub>)</strong> 與 <strong>minority-carrier inversion</strong>。自由混搭左側「病因混音台」，再用右側四大法醫旋鈕親手拆穿真兇！',
+      conv1: '基準元件：n-type Si MOSCAP（EOT = 2.0 nm, C<sub>ox</sub> = 1.726 μF/cm², N<sub>D</sub> = 1×10¹⁷ cm⁻³）',
+      conv2: '統一符號：ψ<sub>s</sub> &gt; 0 能帶向下彎（n-type accumulation，V<sub>g</sub> &gt; 0）；ψ<sub>s</sub> &lt; 0 向上彎（depletion／inversion）',
+      conv3: 'C<sub>it</sub> = q·D<sub>it</sub>（D<sub>it</sub> 單位 cm⁻²eV⁻¹）｜Yuan–Taur Strang-Split Riccati ODE 實時求解',
+      conv4: '5 頻同步：1 kHz・10 kHz・100 kHz・1 MHz・10 MHz',
+      presetLabel: '一鍵病例：',
+      pTraps3: '三大陷阱預設 (D<sub>it</sub>+N<sub>T</sub>+N<sub>bt</sub>)',
+      pMixed: '混搭病例 (含 R<sub>s</sub>)',
+      pIdeal: '理想基準',
+      pRs: '① Series R<sub>s</sub>',
+      pNbt: '② Border N<sub>bt</sub>',
+      pDigs: '③ DIGS',
+      pLeak: '④ Gate Leakage',
+      pInd: '⑤ Inductance L',
+      pDit: '⑥ Interface D<sub>it</sub>',
+      pBulk: '⑦ Bulk N<sub>T</sub>',
+      pInv: '⑧ Inversion',
+      mixerTitle: '🎛️ 八大 Frequency Dispersion 病因混音台',
+      btnReset: '重置法醫旋鈕',
+      grpAccTitle: '累積區 Accumulation 五大元兇（V<sub>g</sub> &gt; 0, ψ<sub>s</sub> &gt; 0）',
+      grpAccSub: '寄生 vs 真缺陷',
+      lblRs: '1. 串聯電阻 series resistance (R<sub>s</sub>)',
+      hintRs: '高頻（1–10 MHz）C<sub>m</sub> 大幅下壓；隨 area scaling（4×A）劇烈惡化。',
+      lblNbt: '2. 邊界陷阱 border traps (N<sub>bt</sub>)',
+      btnElastic: 'WKB elastic tunneling（T 鈍感）',
+      btnNmp: 'inelastic NMP（具 T 相依）',
+      hintNbt: 'Yuan–Taur 分散模型：隨 ln f 平滑變化；歸一化與面積無關，Yang–Hu 修不掉。',
+      lblDigs: '3. 半導體無序態 DIGS（Galatage 2014）',
+      digsNote: '<strong>競爭假說對照：</strong>Galatage et al. (2014 JAP) 主張 III-V 累積區 frequency dispersion 亦可源自半導體側無序態（DIGS），單溫 C-V 極易與 Yuan–Taur 氧化層 border traps (N<sub>bt</sub>) 混淆，須聯動變溫與 t<sub>ox</sub> 拆解。',
+      lblLeak: '4. 氧化層漏電 gate leakage (G<sub>ox,leak</sub>)',
+      hintLeak: '強累積高電場下 C<sub>m</sub> 異常反折（rollover）；右圖 G<sub>m</sub>/ω 低頻出現 1/ω 發散尾巴。',
+      lblInd: '5. 寄生電感 parasitic inductance (L)',
+      hintInd: '1–10 MHz 因 ω²LC 異常上翹破表甚至逼近 self-resonance；4×A 下嚴重惡化。',
+      grpDepTitle: '空乏區 Depletion 兩大元兇（-1.0 V &lt; V<sub>g</sub> &lt; 0 V）',
+      grpDepSub: '看 G<sub>m</sub>/ω 峰頻移動性',
+      lblDit: '6. 介面陷阱 interface traps (D<sub>it</sub>)',
+      hintDit: 'ωτ<sub>it</sub> ≈ 1 處長出經典空乏 hump 與 stretch-out；G<sub>m</sub>/ω 峰位隨 V<sub>g</sub> 指數飛奔。',
+      lblBulk: '7. 體陷阱 bulk traps (N<sub>T</sub>)',
+      hintBulk: '僅在空乏能階交叉點發射；G<sub>m</sub>/ω 峰頻幾乎不隨 V<sub>g</sub> 移動（與 D<sub>it</sub> 核心分野）。',
+      grpInvTitle: '反轉區 Inversion 元兇（V<sub>g</sub> &lt; -0.8 V, ψ<sub>s</sub> &lt; -2φ<sub>B</sub>）',
+      grpInvSub: '少數載子回應',
+      lblInv: '8. 少數載子 minority-carrier inversion',
+      hintInv: '低頻（1–10 kHz）回升至 C<sub>ox</sub>、高頻平躺；開啟 guard ring 可攔截橫向外圍源。',
+      cvTitle: '並聯等效電容 C<sub>m</sub>(V<sub>g</sub>, f) / A（單位面積歸一化）',
+      cvSub: '5 條頻率曲線即時演算｜虛線標示理想真實 C<sub>ox</sub> = 1.726 μF/cm²',
+      legCox: '真 C<sub>ox</sub>',
+      legYh: 'Yang–Hu 校正 C<sub>corr</sub>',
+      legGhost: '1×A 原基準',
+      gwTitle: '同步歸一化電導損耗 G<sub>m</sub>(V<sub>g</sub>, f) / (ω·A)',
+      gwSub: '辨識 D<sub>it</sub> 飛奔峰・N<sub>T</sub> 靜止峰・gate leakage 1/ω 發散尾',
+      btnLog: '對數軸 Log',
+      btnLin: '線性軸 Lin',
+      gwLegHead: '判讀：',
+      gwLegDit: '峰位隨 f 橫移 → 介面 D<sub>it</sub>',
+      gwLegNt: '同 V<sub>g</sub> 疊峰 → 體缺陷 N<sub>T</sub>',
+      gwLegLeak: '1 kHz 沖天 → leakage 1/ω',
+      forensicTitle: '🔬 互動法醫診斷台：如何用四大實戰旋鈕揪出真兇？',
+      forensicSub: '切換以下任一測試，即時觀察上方雙圖變化與診斷判讀',
+      t1Num: '測試①｜Area Scaling',
+      t1Title: '改變元件面積（1×A ↔ 4×A）',
+      t1Desc: '歸一化 C<sub>m</sub>/A 後，寄生 <strong>R<sub>s</sub> 與電感 L</strong> 隨面積劇烈惡化，而真正 <strong>N<sub>bt</sub>、D<sub>it</sub> 與均勻面漏電 G<sub>leak</sub></strong> 紋絲不動！',
+      t2Num: '測試②｜Two-Frequency Correction',
+      t2Title: 'Yang–Hu (1999) 雙頻校正',
+      t2Formula: 'C<sub>corr</sub> = [f₁²C₁(1+D₁²) − f₂²C₂(1+D₂²)] / (f₁² − f₂²)<br>D<sub>i</sub> = G<sub>i</sub>/(ω<sub>i</sub>C<sub>i</sub>)（取 100 kHz &amp; 1 MHz）',
+      t2Desc: '瞬間壓平 <strong>R<sub>s</sub> 與 gate leakage</strong> 假色散還原 C<sub>ox</sub>，但<strong>修不掉</strong>真 N<sub>bt</sub> 穿隧色散！',
+      t3Num: '測試③｜Variable-T 正交檢驗',
+      t3TitlePrefix: '量測溫度：',
+      t3Desc: 'D<sub>it</sub> hump、<strong>inelastic NMP</strong>、minority inversion 與熱助漏電劇烈位移；純 R<sub>s</sub> 與 WKB elastic N<sub>bt</sub> 幾乎不動！',
+      t4Num: '測試④｜Guard Ring 與損耗譜',
+      t4Title: '外圍保護環（Guard Ring）',
+      t4Desc: '開啟 guard ring 截斷橫向外圍反轉載子源；同步比對右圖 G<sub>m</sub>/ω 峰位辨識 D<sub>it</sub> vs N<sub>T</sub> vs leakage 1/ω 尾巴！',
+      kpi1Lbl: '累積區 frequency dispersion（V<sub>g</sub> = +1.8 V）',
+      kpi2Lbl: '最大損耗因數 D<sub>max</sub> = G/(ωC)',
+      kpi3Lbl: 'Yang–Hu 校正後對真 C<sub>ox</sub> 殘差',
+      kpi4Lbl: '4×A 歸一化累積偏移（1 MHz）',
+      tblTitle: '📋 C-V Frequency Dispersion 病因 × 圖形指紋 × 法醫拆解總表',
+      tblSub: '💡 點擊表格任一列，立即一鍵載入對應單因情境至上方模擬器！',
+      th1: '發生區域',
+      th2: '色散元兇',
+      th3: 'C-V 曲線圖形指紋',
+      th4: '同步 G<sub>m</sub>/ω 損耗指紋',
+      th5: '法醫拆解與驗證手法（Area / Two-Freq / Variable-T / Guard Ring）',
+      th6: '互動載入',
+      footerNote: '物理基準對齊《MOSCAP 陷阱（Trap）檢測手法深度解析》（Deal 1980・Fleetwood 1992・Nicollian–Goetzberger 1967・Yang–Hu 1999・Yuan–Taur 2011/2012・Grasser 2012・Galatage 2014）｜100% 離線本地數值模擬',
+      // Dynamic UI strings
+      off: '關閉',
+      levelPrefix: '強度 ',
+      yhBtnOn: '套用雙頻校正：已開啟（ON）',
+      yhBtnOff: '套用雙頻校正：關閉',
+      guardBtnOn: 'Guard Ring：已開啟（ON）',
+      guardBtnOff: 'Guard Ring：未開啟（OFF）',
+      kpiDmaxHigh: '>99 (極高漏電)',
+      kpiYhOff: '未啟用（按測試②）',
+      kpiAreaBase: '基準 1×A（按測試①）',
+      // Canvas labels
+      cvRegInv: '反轉區 (ψs < −2φB)',
+      cvRegDep: '空乏區 (ψs < 0)',
+      cvRegAcc: '累積區 (ψs > 0, 能帶向下彎)',
+      cvTrueCox: '真 Cox = ',
+      cvSelfRes: '⚠ 10 MHz 逼近寄生電感自諧振！',
+      cvAxisX: '閘極偏壓 Vg (V)',
+      cvAxisY: '歸一化電容 Cm / A (μF/cm²)',
+      gwRegInv: '反轉 G-R',
+      gwRegDep: '空乏損耗峰',
+      gwRegAcc: '累積損耗／漏電尾',
+      gwAxisX: '閘極偏壓 Vg (V)',
+      gwAxisY: 'Gm / (ω·A) (μF/cm²)',
+      loadChip: '載入模擬 ▶',
+      tableRows: [
+        { preset: 'rs', cls: 'rb-acc', reg: '累積區', name: '<strong>1. Series Resistance (R<sub>s</sub>)</strong><br><span style="font-size:11.5px;color:#64748B;">寄生接觸／基板串聯電阻</span>', cv: '高頻（1–10 MHz）C<sub>m</sub> 呈 ω²R<sub>s</sub>²C² 急遽下壓；低頻仍貼近 C<sub>ox</sub>。', gw: '高頻區（1–10 MHz）G<sub>m</sub>/ω 顯著墊高，呈 ωR<sub>s</sub>C² 上升趨勢。', diag: '<strong>Area scaling (4×A) 劇烈惡化</strong>；<strong>Yang–Hu two-frequency correction 瞬間壓平還原 C<sub>ox</sub></strong>；變溫幾乎不動；強累積外插 Re(Z) 對 1/ω→0 獨立取得 R<sub>s</sub>。' },
+        { preset: 'nbt', cls: 'rb-acc', reg: '累積區', name: '<strong>2. Border Traps (N<sub>bt</sub>)</strong><br><span style="font-size:11.5px;color:#64748B;">Yuan–Taur 2011/2012</span>', cv: '累積區 C<sub>m</sub> 隨 ln f 平滑遞減（1–10 kHz 質心縮短略高於 C<sub>ox</sub>，高頻收斂於 C<sub>ox</sub> 下）。', gw: '強累積區出現寬頻平坦電導損耗（純 D<sub>it</sub> 在累積區無此損耗）。', diag: '<strong>4×A 歸一化紋絲不動</strong>；<strong>Yang–Hu 無法消除</strong>；<strong>WKB elastic tunneling</strong> 對 T 鈍感，但 <strong>inelastic NMP</strong> 具強 T 相依性（勿單憑溫依性誤判）。' },
+        { preset: 'digs', cls: 'rb-acc', reg: '累積區', name: '<strong>3. 半導體無序態 DIGS</strong><br><span style="font-size:11.5px;color:#64748B;">Galatage 2014 競爭假說</span>', cv: '與 border traps (N<sub>bt</sub>) 極相似的累積區平滑 frequency dispersion（常見於 III-V/High-κ）。', gw: '累積區寬頻損耗，對介面能帶尾態與溫度變化敏感。', diag: '<strong>4×A 不變、Yang–Hu 修不掉</strong>；單溫難與 N<sub>bt</sub> 區分，須聯動<strong>變溫、變 t<sub>ox</sub> 與不同閘極介電質對照</strong>（區分氧化層內 vs 半導體側起源）。' },
+        { preset: 'leak', cls: 'rb-acc', reg: '累積區', name: '<strong>4. Gate Leakage (G<sub>ox,leak</sub>)</strong><br><span style="font-size:11.5px;color:#64748B;">超薄 EOT 穿隧分流</span>', cv: '強累積高電場下 C<sub>m</sub> 異常反折跌落（rollover），損耗因數 D = G/(ωC) 破表。', gw: '<strong>低頻（1 kHz）出現沖天 1/ω 發散尾巴</strong>，完全淹沒陷阱峰。', diag: '均勻面漏電下 <strong>4×A 歸一化不變</strong>（縮面積無法降均勻漏電 D，僅降 R<sub>s</sub>）；<strong>Yang–Hu two-frequency correction 精準救回 C<sub>ox</sub></strong>；空乏區須扣複數阻抗 (G<sub>ox,leak</sub>+jωC<sub>ox</sub>)⁻¹ 或改 RF C-V。' },
+        { preset: 'ind', cls: 'rb-acc', reg: '累積區', name: '<strong>5. Parasitic Inductance (L)</strong><br><span style="font-size:11.5px;color:#64748B;">纜線／探針高頻效應</span>', cv: '超高頻（1–10 MHz）C<sub>m</sub> 因 1/(1−ω²LC) <strong>異常上翹超越 C<sub>ox</sub></strong> 甚至逼近 self-resonance。', gw: '逼近自諧振點 f<sub>res</sub> = 1/(2π√LC) 時電導劇烈失真。', diag: '<strong>4×A 使 C 變大 4 倍、ω²LC 暴增至共振崩潰</strong>；變溫無關；須做 Open/Short/Load 微波校準與縮短探針迴路。' },
+        { preset: 'dit', cls: 'rb-dep', reg: '空乏區', name: '<strong>6. Interface Traps (D<sub>it</sub>)</strong><br><span style="font-size:11.5px;color:#64748B;">Nicollian–Goetzberger</span>', cv: '空乏區出現經典頻率相依 <strong>hump</strong> 與曲線沿 V<sub>g</sub> 水平 <strong>stretch-out</strong>。', gw: '鐘形 G<sub>m</sub>/ω 損耗峰，且<strong>峰位隨 V<sub>g</sub> 劇烈指數飛奔</strong>（除非 Fermi-level pinning）。', diag: '<strong>4×A 歸一化不變</strong>；<strong>變溫（200↔450 K）使 hump 與損耗峰大幅水平平移</strong>；搭配電導法擬合 σ<sub>s</sub>（留意 C<sub>it</sub> &lt; C<sub>ox</sub> 與變溫須固定 E<sub>c</sub>−E<sub>Fs</sub>）。' },
+        { preset: 'bulk', cls: 'rb-dep', reg: '空乏區', name: '<strong>7. Bulk Traps (N<sub>T</sub>)</strong><br><span style="font-size:11.5px;color:#64748B;">空乏深能階交叉點</span>', cv: '空乏區特定電壓段（跨越 E<sub>T</sub> = E<sub>F</sub> 處）出現階梯狀 frequency dispersion。', gw: '呈現較窄損耗峰，但<strong>各頻率峰位幾乎停滯於同區（f<sub>p</sub> 不隨 V<sub>g</sub> 動）</strong>。', diag: '<strong>4×A 不變</strong>；<strong>變溫使峰頻指數躍遷</strong>；用 G<sub>p</sub>/ω 檢視 f<sub>p</sub>(V<sub>g</sub>) 停滯性（先排 pinning）並配 <strong>DDLTS 改變 V<sub>p</sub>/V<sub>r</sub></strong> 深度切片確認。' },
+        { preset: 'inv', cls: 'rb-inv', reg: '反轉區', name: '<strong>8. Minority-Carrier Inversion</strong><br><span style="font-size:11.5px;color:#64748B;">熱產生或外圍反轉層</span>', cv: '反轉區低頻（1–10 kHz）爬回 C<sub>ox</sub>，高頻（100 kHz–10 MHz）維持平坦 C<sub>min</sub>。', gw: '弱反轉至強反轉邊緣出現窄 G-R 損耗峰，活化能近 E<sub>g</sub>/2 或 E<sub>g</sub>。', diag: '<strong>開啟外圍 guard ring</strong> 立刻攔截橫向外圍反轉假回升；<strong>升溫（450 K）</strong>因 n<sub>i</sub>(T) 暴增讓更高頻率也開始爬升。' }
+      ]
+    },
+    en: {
+      pageTitle: 'Lab 4 | C-V Frequency Dispersion Etiology & Forensic Lab',
+      navBrand: '2-Terminal MOSCAP Trap Characterization Labs',
+      navHub: 'Hub',
+      navLab1: 'Lab 1 | High-Low & Berglund',
+      navLab2: 'Lab 2 | Conductance',
+      navLab3: 'Lab 3 | Terman',
+      navLab4: 'Lab 4 | C-V Dispersion',
+      navLab5: 'Lab 5 | Two-Freq Cal',
+      heroTitle: 'C-V Frequency Dispersion Etiology & Forensic Lab',
+      heroSub: 'A single multi-frequency C-V <strong>frequency dispersion</strong> plot can conceal <strong>8 distinct physical and parasitic culprits</strong>—from <strong>series resistance (R<sub>s</sub>)</strong>, <strong>border traps (N<sub>bt</sub>)</strong>, <strong>DIGS</strong>, <strong>gate leakage (G<sub>ox,leak</sub>)</strong>, and <strong>parasitic inductance (L)</strong> to <strong>interface traps (D<sub>it</sub>)</strong>, <strong>bulk traps (N<sub>T</sub>)</strong>, and <strong>minority-carrier inversion</strong>. Mix culprits on the left, then unmask the true origin with the 4 forensic diagnostic knobs!',
+      conv1: 'Baseline: n-type Si MOSCAP (EOT = 2.0 nm, C<sub>ox</sub> = 1.726 μF/cm², N<sub>D</sub> = 1×10¹⁷ cm⁻³)',
+      conv2: 'Sign Convention: ψ<sub>s</sub> &gt; 0 downward bending (n-type accumulation, V<sub>g</sub> &gt; 0); ψ<sub>s</sub> &lt; 0 upward (depletion / inversion)',
+      conv3: 'C<sub>it</sub> = q·D<sub>it</sub> (D<sub>it</sub> in cm⁻²eV⁻¹) | Real-Time Yuan–Taur Strang-Split Riccati ODE',
+      conv4: '5 Frequencies: 1 kHz · 10 kHz · 100 kHz · 1 MHz · 10 MHz',
+      presetLabel: 'Presets:',
+      pTraps3: '3 Traps Default (D<sub>it</sub>+N<sub>T</sub>+N<sub>bt</sub>)',
+      pMixed: 'Mixed (+R<sub>s</sub>)',
+      pIdeal: 'Ideal Ref',
+      pRs: '① Series R<sub>s</sub>',
+      pNbt: '② Border N<sub>bt</sub>',
+      pDigs: '③ DIGS',
+      pLeak: '④ Gate Leakage',
+      pInd: '⑤ Inductance L',
+      pDit: '⑥ Interface D<sub>it</sub>',
+      pBulk: '⑦ Bulk N<sub>T</sub>',
+      pInv: '⑧ Inversion',
+      mixerTitle: '🎛️ 8-Culprit Frequency Dispersion Mixer',
+      btnReset: 'Reset Knobs',
+      grpAccTitle: 'Accumulation Region (V<sub>g</sub> &gt; 0, ψ<sub>s</sub> &gt; 0)',
+      grpAccSub: 'Parasitic vs True Traps',
+      lblRs: '1. Series Resistance (R<sub>s</sub>)',
+      hintRs: 'Depresses high-f (1–10 MHz) C<sub>m</sub>; worsens severely under 4×A area scaling.',
+      lblNbt: '2. Border Traps (N<sub>bt</sub>, Yuan–Taur)',
+      btnElastic: 'WKB Elastic (T-insensitive)',
+      btnNmp: 'Inelastic NMP (T-activated)',
+      hintNbt: 'Smooth ln(f) dispersion; area-invariant after normalization and immune to Yang–Hu.',
+      lblDigs: '3. Semiconductor DIGS (Galatage 2014)',
+      digsNote: '<strong>Competing Model:</strong> Galatage et al. (2014 JAP) proposed semiconductor-side Disorder-Induced Gap States (DIGS) as an alternative to oxide N<sub>bt</sub> for III-V accumulation dispersion; requires variable-T and t<sub>ox</sub> scaling to separate.',
+      lblLeak: '4. Gate Leakage (G<sub>ox,leak</sub>)',
+      hintLeak: 'High-field accumulation rollover in C<sub>m</sub>; huge low-f 1/ω diverging tail in G<sub>m</sub>/ω.',
+      lblInd: '5. Parasitic Inductance (L)',
+      hintInd: 'Upturn above C<sub>ox</sub> at 1–10 MHz via 1/(1−ω²LC) toward self-resonance; worsens at 4×A.',
+      grpDepTitle: 'Depletion Region (-1.0 V &lt; V<sub>g</sub> &lt; 0 V)',
+      grpDepSub: 'Check G<sub>m</sub>/ω Peak Shift',
+      lblDit: '6. Interface Traps (D<sub>it</sub>)',
+      hintDit: 'Classic depletion hump & stretch-out near ωτ<sub>it</sub> ≈ 1; G<sub>m</sub>/ω peak races with V<sub>g</sub>.',
+      lblBulk: '7. Bulk Traps (N<sub>T</sub>)',
+      hintBulk: 'Emits at fixed E<sub>T</sub> = E<sub>F</sub> crossing; G<sub>m</sub>/ω peak frequency stays stationary vs V<sub>g</sub>.',
+      grpInvTitle: 'Inversion Region (V<sub>g</sub> &lt; -0.8 V, ψ<sub>s</sub> &lt; -2φ<sub>B</sub>)',
+      grpInvSub: 'Minority Response',
+      lblInv: '8. Minority-Carrier / Perimeter Inversion',
+      hintInv: 'Low-f (1–10 kHz) rises back to C<sub>ox</sub> while high-f stays flat; guard ring blocks lateral supply.',
+      cvTitle: 'Parallel Equivalent Capacitance C<sub>m</sub>(V<sub>g</sub>, f) / A (Area-Normalized)',
+      cvSub: 'Real-time 5-frequency admittance solver | Dashed line: True C<sub>ox</sub> = 1.726 μF/cm²',
+      legCox: 'True C<sub>ox</sub>',
+      legYh: 'Yang–Hu C<sub>corr</sub>',
+      legGhost: '1×A Baseline',
+      gwTitle: 'Synchronized Conductance Loss G<sub>m</sub>(V<sub>g</sub>, f) / (ω·A)',
+      gwSub: 'Separate moving D<sub>it</sub> peaks · stationary N<sub>T</sub> peaks · 1/ω leakage tail',
+      btnLog: 'Log Scale',
+      btnLin: 'Linear',
+      gwLegHead: 'Guide:',
+      gwLegDit: 'Peak shifts vs f → Interface D<sub>it</sub>',
+      gwLegNt: 'Stacked at fixed V<sub>g</sub> → Bulk N<sub>T</sub>',
+      gwLegLeak: '1 kHz shoots up → 1/ω Leakage',
+      forensicTitle: '🔬 Forensic Diagnostic Bench: 4 Orthogonal Separation Knobs',
+      forensicSub: 'Toggle any test below to observe real-time curve response and forensic verdict',
+      t1Num: 'Test ① | Area Scaling',
+      t1Title: 'Device Area (1×A ↔ 4×A)',
+      t1Desc: 'After C<sub>m</sub>/A normalization, parasitic <strong>R<sub>s</sub> &amp; L</strong> degrade sharply at 4×A, whereas intrinsic <strong>N<sub>bt</sub>, D<sub>it</sub> &amp; uniform G<sub>leak</sub></strong> remain strictly invariant!',
+      t2Num: 'Test ② | Two-Frequency Correction',
+      t2Title: 'Yang–Hu (1999) Extraction',
+      t2Formula: 'C<sub>corr</sub> = [f₁²C₁(1+D₁²) − f₂²C₂(1+D₂²)] / (f₁² − f₂²)<br>D<sub>i</sub> = G<sub>i</sub>/(ω<sub>i</sub>C<sub>i</sub>) (using 100 kHz &amp; 1 MHz)',
+      t2Desc: 'Flattens parasitic <strong>R<sub>s</sub> &amp; gate leakage</strong> back to C<sub>ox</sub>, but <strong>cannot remove</strong> true distributed N<sub>bt</sub> dispersion!',
+      t3Num: 'Test ③ | Variable-T Probe',
+      t3TitlePrefix: 'Temperature: ',
+      t3Desc: 'Thermally activated D<sub>it</sub>, <strong>inelastic NMP</strong>, minority G-R &amp; assisted leakage shift strongly; pure R<sub>s</sub> &amp; WKB elastic N<sub>bt</sub> stay nearly static!',
+      t4Num: 'Test ④ | Guard Ring & Loss Spectrum',
+      t4Title: 'Perimeter Guard Ring',
+      t4Desc: 'Blocks lateral perimeter inversion supply; pair with G<sub>m</sub>/ω peak motion to separate D<sub>it</sub> vs N<sub>T</sub> vs 1/ω leakage tail!',
+      kpi1Lbl: 'Accum. Dispersion (V<sub>g</sub> = +1.8 V)',
+      kpi2Lbl: 'Max Dissipation D<sub>max</sub> = G/(ωC)',
+      kpi3Lbl: 'Yang–Hu Residual vs True C<sub>ox</sub>',
+      kpi4Lbl: '4×A Normalized Shift (1 MHz)',
+      tblTitle: '📋 C-V Frequency Dispersion: Etiology × Fingerprints × Forensic Separation Matrix',
+      tblSub: '💡 Click any row to load that single-culprit teaching preset into the simulator above!',
+      th1: 'Region',
+      th2: 'Dispersion Culprit',
+      th3: 'C-V Visual Fingerprint',
+      th4: 'G<sub>m</sub>/ω Loss Fingerprint',
+      th5: 'Forensic Separation & Verification (Area / Two-Freq / Variable-T / Guard Ring)',
+      th6: 'Load Case',
+      footerNote: 'Aligned with MOSCAP Trap Characterization Guide (Deal 1980 · Fleetwood 1992 · Nicollian–Goetzberger 1967 · Yang–Hu 1999 · Yuan–Taur 2011/2012 · Grasser 2012 · Galatage 2014) | 100% Offline Local Simulation',
+      // Dynamic UI strings
+      off: 'OFF',
+      levelPrefix: 'Level ',
+      yhBtnOn: 'Yang–Hu Correction: ON',
+      yhBtnOff: 'Yang–Hu Correction: OFF',
+      guardBtnOn: 'Guard Ring: ON',
+      guardBtnOff: 'Guard Ring: OFF',
+      kpiDmaxHigh: '>99 (Severe Leakage)',
+      kpiYhOff: 'OFF (Click Test ②)',
+      kpiAreaBase: '1×A Ref (Click Test ①)',
+      // Canvas labels
+      cvRegInv: 'Inv. (ψs < −2φB)',
+      cvRegDep: 'Depletion (ψs < 0)',
+      cvRegAcc: 'Accumulation (ψs > 0, bands bend down)',
+      cvTrueCox: 'True Cox = ',
+      cvSelfRes: '⚠ 10 MHz near L self-resonance!',
+      cvAxisX: 'Gate Voltage Vg (V)',
+      cvAxisY: 'Normalized Capacitance Cm / A (μF/cm²)',
+      gwRegInv: 'Inv. G-R',
+      gwRegDep: 'Depletion Peaks',
+      gwRegAcc: 'Accum. Loss / Leakage',
+      gwAxisX: 'Gate Voltage Vg (V)',
+      gwAxisY: 'Gm / (ω·A) (μF/cm²)',
+      loadChip: 'Load Case ▶',
+      tableRows: [
+        { preset: 'rs', cls: 'rb-acc', reg: 'Accum.', name: '<strong>1. Series Resistance (R<sub>s</sub>)</strong><br><span style="font-size:11.5px;color:#64748B;">Contact / Substrate Parasitic</span>', cv: 'High-f (1–10 MHz) C<sub>m</sub> drops sharply as 1/[1+(ωR<sub>s</sub>C)²]; low-f stays near C<sub>ox</sub>.', gw: 'High-f (1–10 MHz) G<sub>m</sub>/ω rises steeply as ωR<sub>s</sub>C² across accumulation.', diag: '<strong>Degrades sharply at 4×A</strong>; <strong>Yang–Hu two-frequency correction restores flat C<sub>ox</sub></strong>; T-insensitive; extract unbiased R<sub>s</sub> via Re(Z) vs 1/ω → 0.' },
+        { preset: 'nbt', cls: 'rb-acc', reg: 'Accum.', name: '<strong>2. Border Traps (N<sub>bt</sub>)</strong><br><span style="font-size:11.5px;color:#64748B;">Yuan–Taur 2011/2012</span>', cv: 'Smooth ln(f) accumulation dispersion (low-f slightly above C<sub>ox</sub> via centroid shortening; high-f below C<sub>ox</sub>).', gw: 'Broadband flat conductance shelf in strong accumulation (pure D<sub>it</sub> is too fast here).', diag: '<strong>Invariant at 4×A</strong>; <strong>not eliminated by Yang–Hu</strong>; <strong>WKB elastic tunneling</strong> is T-insensitive, while <strong>inelastic NMP</strong> is strongly T-activated.' },
+        { preset: 'digs', cls: 'rb-acc', reg: 'Accum.', name: '<strong>3. Semiconductor DIGS</strong><br><span style="font-size:11.5px;color:#64748B;">Galatage 2014 Competing Model</span>', cv: 'Smooth accumulation dispersion closely mimicking oxide N<sub>bt</sub> (prominent in III-V / High-κ).', gw: 'Broadband accumulation loss sensitive to semiconductor band-tail disorder and temperature.', diag: '<strong>Area-invariant &amp; immune to Yang–Hu</strong>; hard to distinguish from N<sub>bt</sub> at one T — combine <strong>variable-T, t<sub>ox</sub> series, and alternate dielectrics</strong>.' },
+        { preset: 'leak', cls: 'rb-acc', reg: 'Accum.', name: '<strong>4. Gate Leakage (G<sub>ox,leak</sub>)</strong><br><span style="font-size:11.5px;color:#64748B;">Ultra-Thin EOT Tunneling Shunt</span>', cv: 'Strong-accumulation C<sub>m</sub> rollover (hook-down) at high oxide field; dissipation factor D = G/(ωC) blows up.', gw: '<strong>Massive low-f (1 kHz) 1/ω diverging tail</strong> swamping trap loss peaks.', diag: '<strong>Uniform areal leakage is 4×A-invariant</strong> (shrinking area does not lower uniform D, only R<sub>s</sub>); <strong>Yang–Hu recovers C<sub>ox</sub></strong>; in depletion use complex (G<sub>ox,leak</sub>+jωC<sub>ox</sub>)⁻¹ or RF C-V.' },
+        { preset: 'ind', cls: 'rb-acc', reg: 'Accum.', name: '<strong>5. Parasitic Inductance (L)</strong><br><span style="font-size:11.5px;color:#64748B;">Probe / Cable High-f Effect</span>', cv: 'Ultra-high-f (1–10 MHz) C<sub>m</sub> <strong>hooks upward above C<sub>ox</sub></strong> via 1/(1−ω²LC) toward self-resonance.', gw: 'Severe distortion near self-resonant frequency f<sub>res</sub> = 1/(2π√LC).', diag: '<strong>4×A quadruples C and pushes ω²LC into resonance collapse</strong>; T-independent; requires Open/Short/Load calibration and shorter probe loops.' },
+        { preset: 'dit', cls: 'rb-dep', reg: 'Depletion', name: '<strong>6. Interface Traps (D<sub>it</sub>)</strong><br><span style="font-size:11.5px;color:#64748B;">Nicollian–Goetzberger</span>', cv: 'Classic frequency-dependent depletion <strong>hump</strong> and horizontal <strong>stretch-out</strong> along V<sub>g</sub>.', gw: 'Bell-shaped G<sub>m</sub>/ω peaks that <strong>shift exponentially along V<sub>g</sub> with frequency</strong> (unless pinned).', diag: '<strong>Area-invariant</strong>; <strong>variable-T (200↔450 K) shifts humps &amp; peaks strongly</strong>; fit σ<sub>s</sub> in conductance method (keep C<sub>it</sub> &lt; C<sub>ox</sub> and hold E<sub>c</sub>−E<sub>Fs</sub> const across T).' },
+        { preset: 'bulk', cls: 'rb-dep', reg: 'Depletion', name: '<strong>7. Bulk Traps (N<sub>T</sub>)</strong><br><span style="font-size:11.5px;color:#64748B;">Depletion Deep-Level Crossing</span>', cv: 'Step-like dispersion localized where band bending crosses deep level E<sub>T</sub> = E<sub>F</sub>.', gw: 'Narrower Debye peaks <strong>stacked at nearly stationary V<sub>g</sub> (f<sub>p</sub> independent of V<sub>g</sub>)</strong>.', diag: '<strong>Area-invariant</strong>; <strong>variable-T shifts peak frequency exponentially</strong>; check stationary f<sub>p</sub>(V<sub>g</sub>) (after ruling out pinning) and confirm via <strong>DDLTS V<sub>p</sub>/V<sub>r</sub> depth profiling</strong>.' },
+        { preset: 'inv', cls: 'rb-inv', reg: 'Inversion', name: '<strong>8. Minority-Carrier Inversion</strong><br><span style="font-size:11.5px;color:#64748B;">Thermal G-R / Lateral Perimeter</span>', cv: 'Low-f (1–10 kHz) climbs back toward C<sub>ox</sub> in inversion; high-f (100 kHz–10 MHz) stays flat at C<sub>min</sub>.', gw: 'Narrow weak-to-strong inversion G-R peak with activation energy near E<sub>g</sub>/2 or E<sub>g</sub>.', diag: '<strong>Enable perimeter guard ring</strong> to suppress lateral inversion supply immediately; <strong>heating (450 K)</strong> boosts n<sub>i</sub>(T) so higher frequencies also rise.' }
+      ]
+    }
+  };
+
+  let currentLang = 'zh';
+
+  function renderTableRows() {
+    const tbody = document.getElementById('forensicTbody');
+    if (!tbody) return;
+    const trs = I18N[currentLang];
+    tbody.innerHTML = trs.tableRows.map(r => (
+      '<tr data-preset="' + r.preset + '">' +
+        '<td><span class="region-badge ' + r.cls + '">' + r.reg + '</span></td>' +
+        '<td>' + r.name + '</td>' +
+        '<td>' + r.cv + '</td>' +
+        '<td>' + r.gw + '</td>' +
+        '<td>' + r.diag + '</td>' +
+        '<td><span class="load-chip">' + trs.loadChip + '</span></td>' +
+      '</tr>'
+    )).join('');
+  }
+
+  function setLang(lang, skipRender) {
+    currentLang = (lang === 'en') ? 'en' : 'zh';
+    try { localStorage.setItem('moscap_lang', currentLang); } catch (_) {}
+    if (document.documentElement) {
+      document.documentElement.lang = (currentLang === 'en') ? 'en' : 'zh-Hant';
+    }
+    const dict = I18N[currentLang];
+    document.title = dict.pageTitle;
+
+    // Update top nav links with ?lang=...
+    document.querySelectorAll('.nav-links a[data-base-href]').forEach(a => {
+      const base = a.getAttribute('data-base-href');
+      a.setAttribute('href', base + '?lang=' + currentLang);
+    });
+
+    // Update segmented switch active state
+    const bZh = document.getElementById('btn-lang-zh');
+    const bEn = document.getElementById('btn-lang-en');
+    if (bZh) bZh.classList.toggle('active', currentLang === 'zh');
+    if (bEn) bEn.classList.toggle('active', currentLang === 'en');
+
+    // Update declarative text & HTML nodes
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (dict[key] !== undefined) el.textContent = dict[key];
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(el => {
+      const key = el.getAttribute('data-i18n-html');
+      if (dict[key] !== undefined) el.innerHTML = dict[key];
+    });
+
+    renderTableRows();
+    if (!skipRender) renderAll();
+  }
+
+  function drawCVChart(sim, sim1x) {
+    const canvas = document.getElementById('cvCanvas');
+    const { ctx, w, h } = setupCanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const dict = I18N[currentLang];
+    const pad = { l: 54, r: 16, t: 28, b: 38 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const VMIN = -1.8, VMAX = 2.0;
+    const CMIN = 0.0;
+    const CMAX = 2.45; // uF/cm^2 (room above Cox=1.726 for inductance upturn!)
+    const coxUF = COX * 1e6;
+
+    const xOf = (v) => pad.l + ((v - VMIN) / (VMAX - VMIN)) * pw;
+    const yOf = (cUF) => pad.t + (1.0 - (cUF - CMIN) / (CMAX - CMIN)) * ph;
+
+    // Region background tint strips: Inversion (-1.8 to -0.82), Depletion (-0.82 to 0), Accumulation (0 to +2.0)
+    const xInvEnd = xOf(-0.82);
+    const xDepEnd = xOf(0.0);
+    ctx.fillStyle = 'rgba(124, 58, 237, 0.045)';
+    ctx.fillRect(pad.l, pad.t, xInvEnd - pad.l, ph);
+    ctx.fillStyle = 'rgba(29, 78, 216, 0.04)';
+    ctx.fillRect(xInvEnd, pad.t, xDepEnd - xInvEnd, ph);
+    ctx.fillStyle = 'rgba(217, 119, 6, 0.045)';
+    ctx.fillRect(xDepEnd, pad.t, pad.l + pw - xDepEnd, ph);
+
+    // Region labels at top
+    ctx.font = '700 10.5px "Microsoft JhengHei", -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#6D28D9';
+    ctx.fillText(dict.cvRegInv, (pad.l + xInvEnd) / 2, pad.t - 9);
+    ctx.fillStyle = '#1D4ED8';
+    ctx.fillText(dict.cvRegDep, (xInvEnd + xDepEnd) / 2, pad.t - 9);
+    ctx.fillStyle = '#B45309';
+    ctx.fillText(dict.cvRegAcc, (xDepEnd + pad.l + pw) / 2, pad.t - 9);
+
+    // Gridlines
+    ctx.strokeStyle = '#E2E8F0';
+    ctx.lineWidth = 1;
+    const yTicks = [0, 0.5, 1.0, 1.5, 2.0, 2.4];
+    ctx.font = '11px Consolas, monospace';
+    ctx.fillStyle = '#64748B';
+    ctx.textAlign = 'right';
+    for (const yt of yTicks) {
+      const y = yOf(yt);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillText(yt.toFixed(1), pad.l - 7, y + 4);
+    }
+
+    const xTicks = [-1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0];
+    ctx.textAlign = 'center';
+    for (const xt of xTicks) {
+      const x = xOf(xt);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillText((xt > 0 ? '+' : '') + xt.toFixed(1), x, pad.t + ph + 16);
+    }
+
+    // Region vertical dividers
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = '#CBD5E1';
+    ctx.beginPath(); ctx.moveTo(xInvEnd, pad.t); ctx.lineTo(xInvEnd, pad.t + ph); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(xDepEnd, pad.t); ctx.lineTo(xDepEnd, pad.t + ph); ctx.stroke();
+    ctx.restore();
+
+    // True Cox reference dashed line
+    const yCox = yOf(coxUF);
+    ctx.save();
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(pad.l, yCox); ctx.lineTo(pad.l + pw, yCox); ctx.stroke();
+    ctx.restore();
+    ctx.font = '700 11px Consolas, "Microsoft JhengHei", sans-serif';
+    ctx.fillStyle = '#334155';
+    ctx.textAlign = 'left';
+    ctx.fillText(dict.cvTrueCox + coxUF.toFixed(2) + ' μF/cm²', pad.l + 6, yCox - 6);
+
+    // Clip plotting region
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(pad.l, pad.t, pw, ph);
+    ctx.clip();
+
+    // If Area = 4xA, draw ghost 1xA 1 MHz & 10 MHz reference curves for dramatic side-by-side proof!
+    if (state.areaMult === 4 && sim1x) {
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.5;
+      for (const fi of [0, 3, 4]) {
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.45)';
+        ctx.beginPath();
+        for (let k = 0; k < sim1x.vgGrid.length; k++) {
+          const x = xOf(sim1x.vgGrid[k]);
+          const y = yOf(Math.max(-0.2, Math.min(CMAX + 0.3, sim1x.cmCurves[fi][k] * 1e6)));
+          if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Plot 5 frequency C_m(V_g)/A curves
+    let selfResWarn = false;
+    for (let fi = 0; fi < FREQS.length; fi++) {
+      ctx.strokeStyle = FREQS[fi].color;
+      ctx.lineWidth = (fi === 0 || fi === 4) ? 2.4 : 2.0;
+      ctx.beginPath();
+      let started = false;
+      for (let k = 0; k < sim.vgGrid.length; k++) {
+        const cUF = sim.cmCurves[fi][k] * 1e6;
+        if (cUF > CMAX * 1.05 || cUF < -0.1) selfResWarn = true;
+        const clamped = Math.max(-0.08, Math.min(CMAX + 0.15, cUF));
+        const x = xOf(sim.vgGrid[k]);
+        const y = yOf(clamped);
+        if (!started) { ctx.moveTo(x, y); started = true; } else { ctx.lineTo(x, y); }
+      }
+      ctx.stroke();
+    }
+
+    // Plot Yang-Hu (1999) Two-Frequency Corrected Curve if enabled
+    if (state.yangHuOn) {
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      for (let k = 0; k < sim.vgGrid.length; k++) {
+        const cUF = Math.max(-0.05, Math.min(CMAX + 0.1, sim.yhCurve[k] * 1e6));
+        const x = xOf(sim.vgGrid[k]);
+        const y = yOf(cUF);
+        if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    // Self-resonance warning badge inside chart if L blows up
+    if (selfResWarn && state.indOn) {
+      const bw = 208;
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.92)';
+      ctx.fillRect(pad.l + pw - bw - 8, pad.t + 8, bw, 24);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 11.5px "Microsoft JhengHei", -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(dict.cvSelfRes, pad.l + pw - bw / 2 - 8, pad.t + 24);
+    }
+
+    ctx.restore();
+
+    // Axes frame & titles
+    ctx.strokeStyle = '#94A3B8';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+    ctx.fillStyle = '#0F172A';
+    ctx.font = '700 12px "Microsoft JhengHei", -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(dict.cvAxisX, pad.l + pw / 2, h - 6);
+
+    ctx.save();
+    ctx.translate(15, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(dict.cvAxisY, 0, 0);
+    ctx.restore();
+  }
+
+  function drawGWChart(sim) {
+    const canvas = document.getElementById('gwCanvas');
+    const { ctx, w, h } = setupCanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const dict = I18N[currentLang];
+    const pad = { l: 58, r: 14, t: 28, b: 38 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const VMIN = -1.8, VMAX = 2.0;
+    const xOf = (v) => pad.l + ((v - VMIN) / (VMAX - VMIN)) * pw;
+
+    const isLog = (state.gwScale === 'log');
+    // Units: uF/cm^2 (= uS·s/cm^2, same unit as capacitance for direct comparison!)
+    const LOG_MIN = -3.0, LOG_MAX = 2.0; // 10^-3 to 10^2 uF/cm^2
+
+    // Determine linear max dynamically if linear scale
+    let linMax = 0.2;
+    if (!isLog) {
+      for (let fi = 0; fi < FREQS.length; fi++) {
+        for (let k = 0; k < sim.vgGrid.length; k++) {
+          const val = sim.gwCurves[fi][k] * 1e6;
+          if (val > linMax && val < 50) linMax = val;
+        }
+      }
+      linMax = Math.min(25, Math.max(0.25, linMax * 1.15));
+    }
+
+    const yOf = (gwUF) => {
+      if (isLog) {
+        const lg = Math.log10(Math.max(1e-4, gwUF));
+        const clamped = Math.max(LOG_MIN, Math.min(LOG_MAX, lg));
+        return pad.t + (1.0 - (clamped - LOG_MIN) / (LOG_MAX - LOG_MIN)) * ph;
+      } else {
+        const clamped = Math.max(0, Math.min(linMax, gwUF));
+        return pad.t + (1.0 - clamped / linMax) * ph;
+      }
+    };
+
+    // Subtle region tint
+    const xInvEnd = xOf(-0.82);
+    const xDepEnd = xOf(0.0);
+    ctx.fillStyle = 'rgba(124, 58, 237, 0.04)';
+    ctx.fillRect(pad.l, pad.t, xInvEnd - pad.l, ph);
+    ctx.fillStyle = 'rgba(29, 78, 216, 0.035)';
+    ctx.fillRect(xInvEnd, pad.t, xDepEnd - xInvEnd, ph);
+    ctx.fillStyle = 'rgba(217, 119, 6, 0.04)';
+    ctx.fillRect(xDepEnd, pad.t, pad.l + pw - xDepEnd, ph);
+
+    // Top mini labels
+    ctx.font = '700 10.5px "Microsoft JhengHei", -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#6D28D9'; ctx.fillText(dict.gwRegInv, (pad.l + xInvEnd) / 2, pad.t - 9);
+    ctx.fillStyle = '#1D4ED8'; ctx.fillText(dict.gwRegDep, (xInvEnd + xDepEnd) / 2, pad.t - 9);
+    ctx.fillStyle = '#B45309'; ctx.fillText(dict.gwRegAcc, (xDepEnd + pad.l + pw) / 2, pad.t - 9);
+
+    // Gridlines
+    ctx.strokeStyle = '#E2E8F0';
+    ctx.lineWidth = 1;
+    ctx.font = '10.5px Consolas, monospace';
+    ctx.fillStyle = '#64748B';
+    ctx.textAlign = 'right';
+
+    if (isLog) {
+      for (let e = -3; e <= 2; e++) {
+        const y = pad.t + (1.0 - (e - LOG_MIN) / (LOG_MAX - LOG_MIN)) * ph;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        const sup = e === -3 ? '⁻³' : e === -2 ? '⁻²' : e === -1 ? '⁻¹' : e === 0 ? '⁰' : e === 1 ? '¹' : '²';
+        ctx.fillText('10' + sup, pad.l - 6, y + 4);
+      }
+    } else {
+      for (let i = 0; i <= 5; i++) {
+        const val = (linMax * i) / 5;
+        const y = yOf(val);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.fillText(val.toFixed(2), pad.l - 6, y + 4);
+      }
+    }
+
+    const xTicks = [-1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0];
+    ctx.textAlign = 'center';
+    for (const xt of xTicks) {
+      const x = xOf(xt);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillText((xt > 0 ? '+' : '') + xt.toFixed(1), x, pad.t + ph + 16);
+    }
+
+    // Plot curves inside clip
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(pad.l, pad.t, pw, ph);
+    ctx.clip();
+
+    for (let fi = 0; fi < FREQS.length; fi++) {
+      ctx.strokeStyle = FREQS[fi].color;
+      ctx.lineWidth = (fi === 0 || fi === 4) ? 2.3 : 1.9;
+      ctx.beginPath();
+      for (let k = 0; k < sim.vgGrid.length; k++) {
+        const gwUF = sim.gwCurves[fi][k] * 1e6;
+        const x = xOf(sim.vgGrid[k]);
+        const y = yOf(gwUF);
+        if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    // Mark depletion peak positions if Dit or Bulk NT is active (visual pedagogical pointer!)
+    if ((state.ditOn || state.bulkOn) && !state.leakOn) {
+      for (let fi of [0, 2, 3]) {
+        let bestK = -1, bestVal = 0;
+        for (let k = 0; k < sim.vgGrid.length; k++) {
+          const v = sim.vgGrid[k];
+          if (v > -0.95 && v < -0.02) {
+            const val = sim.gwCurves[fi][k] * 1e6;
+            if (val > bestVal) { bestVal = val; bestK = k; }
+          }
+        }
+        if (bestK >= 0 && bestVal > 0.008) {
+          const px = xOf(sim.vgGrid[bestK]);
+          const py = yOf(bestVal);
+          ctx.fillStyle = FREQS[fi].color;
+          ctx.beginPath();
+          ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      }
+    }
+
+    ctx.restore();
+
+    // Frame & labels
+    ctx.strokeStyle = '#94A3B8';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+    ctx.fillStyle = '#0F172A';
+    ctx.font = '700 12px "Microsoft JhengHei", -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(dict.gwAxisX, pad.l + pw / 2, h - 6);
+
+    ctx.save();
+    ctx.translate(15, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(dict.gwAxisY, 0, 0);
+    ctx.restore();
+  }
+
+  // ==================== Forensic Metrics & Dynamic Verdict ====================
+  function updateVerdict(sim, sim1x) {
+    const dict = I18N[currentLang];
+    const isEn = (currentLang === 'en');
+
+    // Pick strong accumulation evaluation point Vg = +1.8 V
+    let accIdx = sim.vgGrid.length - 1;
+    for (let k = 0; k < sim.vgGrid.length; k++) {
+      if (sim.vgGrid[k] >= 1.8) { accIdx = k; break; }
+    }
+
+    const c1k = sim.cmCurves[0][accIdx];
+    const c1M = sim.cmCurves[3][accIdx];
+    const dispPctPerDec = ((c1k - c1M) / COX) * 100.0 / 3.0; // 1 kHz to 1 MHz = 3 decades
+
+    let dMax = 0;
+    for (let fi = 0; fi < FREQS.length; fi++) {
+      for (let k = 0; k < sim.vgGrid.length; k++) {
+        if (sim.dCurves[fi][k] > dMax) dMax = sim.dCurves[fi][k];
+      }
+    }
+
+    const yhErrPct = ((sim.yhCurve[accIdx] - COX) / COX) * 100.0;
+
+    // 4xA shift at 1 MHz in accumulation vs 1xA baseline
+    const c1M_1x = sim1x ? sim1x.cmCurves[3][accIdx] : c1M;
+    const areaShiftPct = ((c1M - c1M_1x) / COX) * 100.0;
+
+    // Update KPI boxes
+    const kpiDisp = document.getElementById('kpi-disp');
+    kpiDisp.textContent = (dispPctPerDec >= 0 ? '+' : '') + dispPctPerDec.toFixed(1) + '% / dec';
+    kpiDisp.className = 'kpi-val ' + (Math.abs(dispPctPerDec) > 3 ? 'amber' : 'green');
+
+    const kpiDmax = document.getElementById('kpi-dmax');
+    kpiDmax.textContent = dMax > 99 ? dict.kpiDmaxHigh : dMax.toFixed(2);
+    kpiDmax.className = 'kpi-val ' + (dMax > 5 ? 'red' : dMax > 0.5 ? 'amber' : 'green');
+
+    const kpiYH = document.getElementById('kpi-yh');
+    if (state.yangHuOn) {
+      kpiYH.textContent = (yhErrPct >= 0 ? '+' : '') + yhErrPct.toFixed(1) + '%';
+      kpiYH.className = 'kpi-val ' + (Math.abs(yhErrPct) < 2.5 ? 'green' : 'amber');
+    } else {
+      kpiYH.textContent = dict.kpiYhOff;
+      kpiYH.className = 'kpi-val';
+    }
+
+    const kpiArea = document.getElementById('kpi-area');
+    if (state.areaMult === 4) {
+      kpiArea.textContent = (areaShiftPct >= 0 ? '+' : '') + areaShiftPct.toFixed(1) + '% (4×A)';
+      kpiArea.className = 'kpi-val ' + (Math.abs(areaShiftPct) > 2.0 ? 'red' : 'green');
+    } else {
+      kpiArea.textContent = dict.kpiAreaBase;
+      kpiArea.className = 'kpi-val blue';
+    }
+
+    // Build intelligent forensic diagnosis text (bilingual)
+    const activeNames = [];
+    if (isEn) {
+      if (state.rsOn && state.rsVal > 0) activeNames.push('Series Resistance (R<sub>s</sub>)');
+      if (state.nbtOn && state.nbtVal > 0) activeNames.push(state.nbtMode === 'nmp' ? 'Border Traps N<sub>bt</sub> (Inelastic NMP)' : 'Border Traps N<sub>bt</sub> (WKB Elastic)');
+      if (state.digsOn && state.digsVal > 0) activeNames.push('Semiconductor DIGS');
+      if (state.leakOn) activeNames.push('Gate Leakage (G<sub>ox,leak</sub>)');
+      if (state.indOn && state.indVal > 0) activeNames.push('Parasitic Inductance (L)');
+      if (state.ditOn && state.ditVal > 0) activeNames.push('Interface Traps (D<sub>it</sub>)');
+      if (state.bulkOn && state.bulkVal > 0) activeNames.push('Bulk Traps (N<sub>T</sub>)');
+      if (state.invOn && state.invVal > 0) activeNames.push('Minority-Carrier Inversion');
+    } else {
+      if (state.rsOn && state.rsVal > 0) activeNames.push('series resistance (R<sub>s</sub>)');
+      if (state.nbtOn && state.nbtVal > 0) activeNames.push(state.nbtMode === 'nmp' ? 'border traps N<sub>bt</sub>（inelastic NMP）' : 'border traps N<sub>bt</sub>（WKB elastic tunneling）');
+      if (state.digsOn && state.digsVal > 0) activeNames.push('半導體無序態 DIGS');
+      if (state.leakOn) activeNames.push('gate leakage (G<sub>ox,leak</sub>)');
+      if (state.indOn && state.indVal > 0) activeNames.push('parasitic inductance (L)');
+      if (state.ditOn && state.ditVal > 0) activeNames.push('interface traps (D<sub>it</sub>)');
+      if (state.bulkOn && state.bulkVal > 0) activeNames.push('bulk traps (N<sub>T</sub>)');
+      if (state.invOn && state.invVal > 0) activeNames.push('minority-carrier inversion');
+    }
+
+    const notes = [];
+    const card = document.getElementById('verdict-card');
+    card.className = 'verdict-card';
+
+    if (activeNames.length === 0) {
+      card.classList.add('ok');
+      notes.push(isEn
+        ? '<strong>✅ Ideal Dispersion-Free MOSCAP Baseline:</strong> All 5 frequencies collapse cleanly onto true C<sub>ox</sub> = 1.726 μF/cm² in accumulation, depletion follows 1D Poisson–Boltzmann, and G<sub>m</sub>/ω approaches zero. Enable any culprit on the left or click a preset to start!'
+        : '<strong>✅ 理想無色散 MOSCAP 基準：</strong>5 條頻率曲線在累積區完全重疊於真 C<sub>ox</sub> = 1.726 μF/cm²，空乏區嚴格服從 1D Poisson–Boltzmann 理論曲線，G<sub>m</sub>/ω 損耗趨近零。請從左側混音台或上方預設鍵開啟任一病因開始實驗！');
+    } else {
+      notes.push(isEn
+        ? '<strong>📌 Active Culprits:</strong> ' + activeNames.join(' + ') + '.'
+        : '<strong>📌 目前啟動病因：</strong>' + activeNames.join(' ＋ ') + '。');
+
+      // Test-specific forensic commentary
+      if (state.areaMult === 4) {
+        if ((state.rsOn && state.rsVal > 0) || (state.indOn && state.indVal > 0)) {
+          card.classList.add('warn');
+          notes.push(isEn
+            ? '<strong>🔍 Test ① Area Scaling Caught a Parasitic Culprit:</strong> Switching to 4×A shifts normalized C<sub>m</sub>/A sharply away from the dashed 1×A baseline (' + areaShiftPct.toFixed(1) + '%)! Quadrupling total C amplifies ωR<sub>s</sub>C and ω²LC, directly pinpointing <strong>lumped R<sub>s</sub> or inductance L</strong>.'
+            : '<strong>🔍 面積測試① 抓到寄生真兇：</strong>切換至 4×A 後，歸一化累積電容相對虛線 1×A 原基準大幅偏離（' + areaShiftPct.toFixed(1) + '%）！因總電容放大 4 倍使 ωR<sub>s</sub>C 與 ω²LC 暴增，直接鎖定 <strong>series resistance (R<sub>s</sub>) 或 parasitic inductance (L)</strong>。');
+        } else {
+          card.classList.add('ok');
+          notes.push(isEn
+            ? '<strong>🔍 Test ① Area Scaling Strictly Invariant:</strong> At 4×A, normalized C<sub>m</sub>/A overlaps the dashed 1×A baseline identically! This confirms an intrinsic areal mechanism (N<sub>bt</sub> / DIGS / D<sub>it</sub> / N<sub>T</sub> or uniform G<sub>leak</sub>) and <strong>rules out lumped R<sub>s</sub> &amp; L</strong>.'
+            : '<strong>🔍 面積測試① 歸一化紋絲不動：</strong>放大面積至 4×A 後 C<sub>m</sub>/A 與 1×A 虛線完全重合！這證實色散來自單位面積內在機制（N<sub>bt</sub>／DIGS／D<sub>it</sub>／N<sub>T</sub> 或均勻面漏電 G<sub>leak</sub>），<strong>成功排除集中寄生 R<sub>s</sub> 與電感 L</strong>。');
+        }
+      }
+
+      if (state.yangHuOn) {
+        const hasTrueAccDisp = (state.nbtOn && state.nbtVal > 0) || (state.digsOn && state.digsVal > 0);
+        if (!hasTrueAccDisp && !state.indOn) {
+          card.classList.add('ok');
+          notes.push(isEn
+            ? '<strong>✅ Yang–Hu (1999) Two-Frequency Correction Restored C<sub>ox</sub>:</strong> The green C<sub>corr</sub> curve flattens right onto true C<sub>ox</sub> (residual ' + yhErrPct.toFixed(1) + '%), proving the accumulation droop/rollover is purely a lumped <strong>R<sub>s</sub> &amp; leakage</strong> parasitic artifact!'
+            : '<strong>✅ Yang–Hu (1999) two-frequency correction 成功還原 C<sub>ox</sub>：</strong>綠線 C<sub>corr</sub> 在累積區幾乎完全壓平貼回真 C<sub>ox</sub>（殘差 ' + yhErrPct.toFixed(1) + '%），證實累積區下壓／rollover 純屬 <strong>R<sub>s</sub> 與 gate leakage</strong> 的集總電路寄生假象！');
+        } else if (hasTrueAccDisp) {
+          card.classList.add('amber');
+          notes.push(isEn
+            ? '<strong>⚠️ Yang–Hu Cannot Collapse Multi-Frequency Dispersion (100 kHz/1 MHz residual ' + yhErrPct.toFixed(1) + '%):</strong> Low-frequency (1–10 kHz) curves still diverge above green C<sub>corr</sub>, and different frequency pairs yield different C<sub>corr</sub>—proof of <strong>true distributed traps (N<sub>bt</sub> or DIGS)</strong> beyond a 3-element lumped model!'
+            : '<strong>⚠️ Yang–Hu 無法消除多頻分散（100 kHz/1 MHz 對真 C<sub>ox</sub> 殘差 ' + yhErrPct.toFixed(1) + '%）：</strong>即便套用 two-frequency correction，低頻（1–10 kHz）曲線仍大幅偏離綠線、不同頻率對會解出不同 C<sub>corr</sub>——這正是<strong>真實分散式陷阱（N<sub>bt</sub> 或 DIGS）</strong>無法被三元件集總法消除的鐵證！');
+        } else if (state.indOn) {
+          card.classList.add('warn');
+          notes.push(isEn
+            ? '<strong>⚠️ Parasitic Inductance Caveat:</strong> The 3-element Yang–Hu model neglects inductance L; once ω²LC perturbs the selected frequency pair, perform Open/Short calibration or select lower frequencies.'
+            : '<strong>⚠️ Parasitic Inductance 警示：</strong>Yang–Hu 三元件模型未計入電感 L；若所選頻率點已受 ω²LC 污染，必須先做 Open/Short 微波校準或改取較低頻對。');
+        }
+      }
+
+      if (state.tempK !== 300) {
+        if (state.nbtOn && state.nbtMode === 'elastic' && !state.ditOn && !state.bulkOn && !state.invOn && !state.leakOn && !state.digsOn) {
+          notes.push(isEn
+            ? '<strong>🌡️ Test ③ Variable-T (' + state.tempK + ' K):</strong> Pure WKB elastic tunneling N<sub>bt</sub> is nearly T-insensitive; toggle N<sub>bt</sub> to "Inelastic NMP" on the left and re-sweep temperature to shatter the textbook myth that T-dependence uniquely proves D<sub>it</sub>!'
+            : '<strong>🌡️ 變溫測試③（' + state.tempK + ' K）：</strong>純 WKB elastic tunneling N<sub>bt</sub> 對溫度幾乎鈍感，累積色散紋絲不動；試著將左側 N<sub>bt</sub> 切至「inelastic NMP」再調溫度，即可親眼打破「怕冷一定是 D<sub>it</sub>」的課本迷思！');
+        } else {
+          notes.push(isEn
+            ? '<strong>🌡️ Test ③ Variable-T (' + state.tempK + ' K):</strong> Thermally activated mechanisms (D<sub>it</sub> hump, inelastic NMP, bulk N<sub>T</sub>, minority n<sub>i</sub>(T), assisted leakage) shift strongly with T, separating them cleanly from T-insensitive R<sub>s</sub> and elastic WKB tunneling.'
+            : '<strong>🌡️ 變溫測試③（' + state.tempK + ' K）：</strong>熱活化機制（D<sub>it</sub> hump、inelastic NMP、體缺陷 N<sub>T</sub>、少數載子 n<sub>i</sub>(T) 與熱助漏電）均出現顯著頻率／電壓位移，藉此可與不隨溫變動的純 R<sub>s</sub> 及 WKB elastic tunneling 拆解。');
+        }
+      }
+
+      if (state.invOn && state.invVal > 0) {
+        notes.push(state.guardOn
+          ? (isEn
+              ? '<strong>🛡️ Test ④ Guard Ring (ON):</strong> Lateral perimeter inversion supply is cut off! Low-frequency inversion capacitance drops back to bulk-only thermal G-R, proving perimeter dominance.'
+              : '<strong>🛡️ Guard Ring 測試④（ON）：</strong>外圍橫向反轉層已被截斷！反轉區低頻回升大幅回落至純體區熱產生水準，證明原本反轉色散受周邊漏電反轉源主導。')
+          : (isEn
+              ? '<strong>🛡️ Inversion Hint:</strong> Low frequencies (1–10 kHz) climb toward C<sub>ox</sub> in inversion; toggle "Test ④ Guard Ring ON" to check whether lateral perimeter inversion drives this rise!'
+              : '<strong>🛡️ 反轉區提示：</strong>反轉區低頻（1–10 kHz）爬升至 C<sub>ox</sub>；按下「測試④ Guard Ring ON」即可驗證是否來自閘極外圍橫向反轉層！'));
+      }
+
+      if (state.ditOn && state.bulkOn && state.nbtOn && !state.rsOn && !state.leakOn && !state.indOn && !state.digsOn) {
+        notes.push(isEn
+          ? '<strong>🎯 Three-Trap Simultaneous Fingerprints:</strong> ① <strong>Accumulation (V<sub>g</sub> &gt; 0) Border Traps N<sub>bt</sub></strong>—1–10 kHz exceed true C<sub>ox</sub> via centroid shortening while 100 kHz–10 MHz converge below C<sub>ox</sub>, with flat accumulation loss shelves in G<sub>m</sub>/ω (try 4×A invariance &amp; Yang–Hu); ② <strong>Shallow-Depletion Interface Traps D<sub>it</sub></strong>—depletion hump &amp; stretch-out with G<sub>m</sub>/ω peaks racing across V<sub>g</sub> vs f; ③ <strong>Deep-Depletion Bulk Traps N<sub>T</sub></strong>—stationary G<sub>m</sub>/ω peaks stacked near the fixed E<sub>T</sub> = E<sub>F</sub> crossing (V<sub>g</sub> ≈ −0.5 V). Sweep Test ③ Temperature to compare all three!'
+          : '<strong>🎯 三大物理陷阱同台指紋拆解：</strong>① <strong>累積區（V<sub>g</sub> &gt; 0）border traps (N<sub>bt</sub>)</strong>——1–10 kHz 因質心縮短略高於真 C<sub>ox</sub>、100 kHz–10 MHz 收斂於 C<sub>ox</sub> 之下，右圖呈現平坦累積損耗棚（試按 area scaling 4×A 紋絲不動、Yang–Hu 修不掉）；② <strong>淺空乏區 interface traps (D<sub>it</sub>)</strong>——左圖長出 hump 與 stretch-out，右圖損耗峰隨頻率沿 V<sub>g</sub> 劇烈橫移；③ <strong>深空乏區 bulk traps (N<sub>T</sub>)</strong>——在固定能階交叉點（V<sub>g</sub> ≈ −0.5 V）各頻率峰位垂直停滯不隨 V<sub>g</sub> 移動（試按「測試③ Variable-T」比較三者溫依性！）。');
+      } else if (state.ditOn && state.bulkOn) {
+        notes.push(isEn
+          ? '<strong>📊 Right-Chart G<sub>m</sub>/ω Key Readout:</strong> Compare the depletion dots—interface D<sub>it</sub> peaks race horizontally along V<sub>g</sub> with frequency, whereas bulk N<sub>T</sub> peaks stack vertically at the fixed crossing voltage!'
+          : '<strong>📊 右圖 G<sub>m</sub>/ω 關鍵判讀：</strong>比較空乏區彩點峰值——介面 D<sub>it</sub> 的峰位隨頻率沿 V<sub>g</sub> 劇烈橫移，而體缺陷 N<sub>T</sub> 則在固定能階交叉點重疊成垂直靜止峰！');
+      } else if (state.bulkOn && !state.ditOn) {
+        notes.push(isEn
+          ? '<strong>📊 Bulk-Trap G<sub>m</sub>/ω Fingerprint:</strong> Notice all depletion loss peaks (colored dots) stack at nearly the same V<sub>g</sub>—bulk traps emit at the fixed E<sub>T</sub> = E<sub>F</sub> crossing so f<sub>p</sub> is V<sub>g</sub>-invariant (key contrast vs D<sub>it</sub>).'
+          : '<strong>📊 右圖 G<sub>m</sub>/ω 體缺陷指紋：</strong>注意空乏區各頻率損耗峰（彩點）幾乎疊在同一 V<sub>g</sub> 位置——因 bulk traps 僅在 E<sub>T</sub> = E<sub>F</sub> 交叉點發射，f<sub>p</sub> 不隨 V<sub>g</sub> 指數移動（與介面 D<sub>it</sub> 最大差異）。');
+      } else if (state.leakOn && !state.yangHuOn) {
+        notes.push(isEn
+          ? '<strong>🚨 High-Leakage Fingerprint:</strong> Strong-accumulation C<sub>m</sub> rolls over while 1 kHz G<sub>m</sub>/ω shoots upward as a 1/ω tail (D<sub>max</sub> = ' + dMax.toFixed(1) + '); click "Test ② Yang–Hu Correction" to see true C<sub>ox</sub> restored!'
+          : '<strong>🚨 高漏電指紋：</strong>強累積區 C<sub>m</sub> 發生 rollover 且右圖 1 kHz G<sub>m</sub>/ω 呈 1/ω 沖天發散（D<sub>max</sub> = ' + dMax.toFixed(1) + '）；建議立刻按「測試② Yang–Hu two-frequency correction」觀察真 C<sub>ox</sub> 如何被救回！');
+      }
+    }
+
+    document.getElementById('verdict-text').innerHTML = notes.join('<br>');
+  }
+
+  // ==================== UI Binding & Sync ====================
+  function syncControlsFromState() {
+    const dict = I18N[currentLang];
+    document.getElementById('chk-rs').checked = state.rsOn;
+    document.getElementById('sld-rs').value = state.rsVal;
+    document.getElementById('val-rs').textContent = state.rsOn ? (state.rsVal + ' Ω') : dict.off;
+    document.getElementById('item-rs').classList.toggle('enabled', state.rsOn && state.rsVal > 0);
+
+    document.getElementById('chk-nbt').checked = state.nbtOn;
+    document.getElementById('sld-nbt').value = state.nbtVal;
+    const nbtDisp = ((state.nbtVal / 100) * 1.4).toFixed(1);
+    document.getElementById('val-nbt').textContent = state.nbtOn ? (nbtDisp + '×10²⁰') : dict.off;
+    document.getElementById('item-nbt').classList.toggle('enabled', state.nbtOn && state.nbtVal > 0);
+    document.getElementById('btn-nbt-elastic').classList.toggle('active', state.nbtMode === 'elastic');
+    document.getElementById('btn-nbt-nmp').classList.toggle('active', state.nbtMode === 'nmp');
+
+    document.getElementById('chk-digs').checked = state.digsOn;
+    document.getElementById('sld-digs').value = state.digsVal;
+    document.getElementById('val-digs').textContent = state.digsOn ? (dict.levelPrefix + state.digsVal + '%') : dict.off;
+    document.getElementById('item-digs').classList.toggle('enabled', state.digsOn && state.digsVal > 0);
+
+    document.getElementById('chk-leak').checked = state.leakOn;
+    document.getElementById('sld-leak').value = state.leakVal;
+    const gPeak = Math.pow(10, state.leakVal);
+    const leakStr = gPeak < 0.1 ? gPeak.toFixed(3) : gPeak < 1 ? gPeak.toFixed(2) : gPeak < 10 ? gPeak.toFixed(1) : Math.round(gPeak).toString();
+    document.getElementById('val-leak').textContent = state.leakOn ? ('~' + leakStr + ' S/cm²') : dict.off;
+    document.getElementById('item-leak').classList.toggle('enabled', state.leakOn);
+
+    document.getElementById('chk-ind').checked = state.indOn;
+    document.getElementById('sld-ind').value = state.indVal;
+    document.getElementById('val-ind').textContent = state.indOn ? (state.indVal + ' nH') : dict.off;
+    document.getElementById('item-ind').classList.toggle('enabled', state.indOn && state.indVal > 0);
+
+    document.getElementById('chk-dit').checked = state.ditOn;
+    document.getElementById('sld-dit').value = state.ditVal;
+    const ditDisp = ((state.ditVal / 100) * 6.5).toFixed(1);
+    document.getElementById('val-dit').textContent = state.ditOn ? (ditDisp + '×10¹²') : dict.off;
+    document.getElementById('item-dit').classList.toggle('enabled', state.ditOn && state.ditVal > 0);
+
+    document.getElementById('chk-bulk').checked = state.bulkOn;
+    document.getElementById('sld-bulk').value = state.bulkVal;
+    const bulkDisp = ((state.bulkVal / 100) * 8.0).toFixed(1);
+    document.getElementById('val-bulk').textContent = state.bulkOn ? (bulkDisp + '×10¹⁶') : dict.off;
+    document.getElementById('item-bulk').classList.toggle('enabled', state.bulkOn && state.bulkVal > 0);
+
+    document.getElementById('chk-inv').checked = state.invOn;
+    document.getElementById('sld-inv').value = state.invVal;
+    document.getElementById('val-inv').textContent = state.invOn ? (dict.levelPrefix + state.invVal + '%') : dict.off;
+    document.getElementById('item-inv').classList.toggle('enabled', state.invOn && state.invVal > 0);
+
+    // Forensic buttons
+    document.getElementById('btn-area-1x').className = 'f-btn' + (state.areaMult === 1 ? ' active-blue' : '');
+    document.getElementById('btn-area-4x').className = 'f-btn' + (state.areaMult === 4 ? ' active' : '');
+    document.getElementById('fbox-area').classList.toggle('active-test', state.areaMult === 4);
+    document.getElementById('leg-ghost').style.display = (state.areaMult === 4) ? 'inline-flex' : 'none';
+
+    const btnYH = document.getElementById('btn-yh-toggle');
+    btnYH.textContent = state.yangHuOn ? dict.yhBtnOn : dict.yhBtnOff;
+    btnYH.className = 'f-btn' + (state.yangHuOn ? ' active' : '');
+    document.getElementById('fbox-yh').classList.toggle('active-test', state.yangHuOn);
+    document.getElementById('leg-yh').style.display = state.yangHuOn ? 'inline-flex' : 'none';
+
+    document.getElementById('sld-temp').value = state.tempK;
+    document.getElementById('val-temp').textContent = state.tempK + ' K';
+    document.getElementById('fbox-temp').classList.toggle('active-test', state.tempK !== 300);
+    document.querySelectorAll('[data-temp]').forEach(btn => {
+      const t = Number(btn.getAttribute('data-temp'));
+      btn.className = 'f-btn' + (state.tempK === t ? (t === 300 ? ' active-blue' : ' active') : '');
+    });
+
+    const btnGuard = document.getElementById('btn-guard-toggle');
+    btnGuard.textContent = state.guardOn ? dict.guardBtnOn : dict.guardBtnOff;
+    btnGuard.className = 'f-btn' + (state.guardOn ? ' active' : '');
+    document.getElementById('fbox-guard').classList.toggle('active-test', state.guardOn);
+
+    document.getElementById('btn-gw-log').classList.toggle('active', state.gwScale === 'log');
+    document.getElementById('btn-gw-lin').classList.toggle('active', state.gwScale === 'lin');
+
+    // Preset & table row highlight
+    document.querySelectorAll('.preset-btn[data-preset]').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-preset') === state.activePreset);
+    });
+    document.querySelectorAll('#forensicTable tbody tr').forEach(tr => {
+      tr.classList.toggle('row-active', tr.getAttribute('data-preset') === state.activePreset);
+    });
+  }
+
+  function renderAll() {
+    syncControlsFromState();
+    const sim = simulateAll(state, state.areaMult);
+    const sim1x = (state.areaMult === 4) ? simulateAll(state, 1) : sim;
+    drawCVChart(sim, sim1x);
+    drawGWChart(sim);
+    updateVerdict(sim, sim1x);
+  }
+
+  function applyPreset(name, resetForensic) {
+    const p = PRESETS[name];
+    if (!p) return;
+    Object.assign(state, p);
+    state.activePreset = name;
+    if (resetForensic) {
+      state.areaMult = 1;
+      state.yangHuOn = false;
+      state.tempK = 300;
+      state.guardOn = false;
+    }
+    renderAll();
+  }
+
+  // Bind Language Switcher
+  document.getElementById('btn-lang-zh').addEventListener('click', () => setLang('zh'));
+  document.getElementById('btn-lang-en').addEventListener('click', () => setLang('en'));
+
+  // Bind Mixer Checkboxes & Sliders
+  const pairs = [
+    ['rs', 'rsOn', 'rsVal'],
+    ['nbt', 'nbtOn', 'nbtVal'],
+    ['digs', 'digsOn', 'digsVal'],
+    ['leak', 'leakOn', 'leakVal'],
+    ['ind', 'indOn', 'indVal'],
+    ['dit', 'ditOn', 'ditVal'],
+    ['bulk', 'bulkOn', 'bulkVal'],
+    ['inv', 'invOn', 'invVal']
+  ];
+  for (const [id, onKey, valKey] of pairs) {
+    const chk = document.getElementById('chk-' + id);
+    const sld = document.getElementById('sld-' + id);
+    chk.addEventListener('change', () => {
+      state[onKey] = chk.checked;
+      if (id !== 'leak' && chk.checked && state[valKey] === 0) state[valKey] = (id === 'rs' ? 90 : id === 'ind' ? 240 : 60);
+      state.activePreset = 'custom';
+      renderAll();
+    });
+    sld.addEventListener('input', () => {
+      state[valKey] = Number(sld.value);
+      state[onKey] = (id === 'leak') ? true : (state[valKey] > 0);
+      state.activePreset = 'custom';
+      renderAll();
+    });
+  }
+
+  document.getElementById('btn-nbt-elastic').addEventListener('click', () => {
+    state.nbtMode = 'elastic';
+    state.nbtOn = true;
+    if (state.nbtVal === 0) state.nbtVal = 65;
+    renderAll();
+  });
+  document.getElementById('btn-nbt-nmp').addEventListener('click', () => {
+    state.nbtMode = 'nmp';
+    state.nbtOn = true;
+    if (state.nbtVal === 0) state.nbtVal = 65;
+    renderAll();
+  });
+
+  // Bind Forensic Controls
+  document.getElementById('btn-area-1x').addEventListener('click', () => { state.areaMult = 1; renderAll(); });
+  document.getElementById('btn-area-4x').addEventListener('click', () => { state.areaMult = 4; renderAll(); });
+  document.getElementById('btn-yh-toggle').addEventListener('click', () => { state.yangHuOn = !state.yangHuOn; renderAll(); });
+  document.getElementById('sld-temp').addEventListener('input', (e) => { state.tempK = Number(e.target.value); renderAll(); });
+  document.querySelectorAll('[data-temp]').forEach(btn => {
+    btn.addEventListener('click', () => { state.tempK = Number(btn.getAttribute('data-temp')); renderAll(); });
+  });
+  document.getElementById('btn-guard-toggle').addEventListener('click', () => { state.guardOn = !state.guardOn; renderAll(); });
+  document.getElementById('btn-gw-log').addEventListener('click', () => { state.gwScale = 'log'; renderAll(); });
+  document.getElementById('btn-gw-lin').addEventListener('click', () => { state.gwScale = 'lin'; renderAll(); });
+
+  document.getElementById('btnResetTests').addEventListener('click', () => {
+    state.areaMult = 1;
+    state.yangHuOn = false;
+    state.tempK = 300;
+    state.guardOn = false;
+    renderAll();
+  });
+
+  // Bind Preset Buttons
+  document.querySelectorAll('.preset-btn[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => applyPreset(btn.getAttribute('data-preset'), true));
+  });
+
+  // Event delegation on Interactive Table Rows -> works seamlessly across language re-renders
+  const tbodyEl = document.getElementById('forensicTbody');
+  if (tbodyEl) {
+    tbodyEl.addEventListener('click', (e) => {
+      const tr = e.target && e.target.closest ? e.target.closest('tr[data-preset]') : null;
+      if (!tr) return;
+      applyPreset(tr.getAttribute('data-preset'), true);
+      const anchor = document.getElementById('charts-anchor');
+      if (anchor && anchor.scrollIntoView) anchor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  }
+
+  // Expose test hook for automated verification & URL query presets (?lang=en&preset=rs&yh=1&area=4)
+  window.__LAB4 = { state, applyPreset, renderAll, simulateAll, setLang, I18N, getLang: () => currentLang };
+
+  const params = new URLSearchParams(window.location.search);
+  let initLang = params.get('lang');
+  if (initLang !== 'zh' && initLang !== 'en') {
+    try { initLang = localStorage.getItem('moscap_lang'); } catch (_) { initLang = null; }
+  }
+  if (initLang !== 'zh' && initLang !== 'en') initLang = 'zh';
+
+  if (params.get('preset') && PRESETS[params.get('preset')]) {
+    Object.assign(state, PRESETS[params.get('preset')]);
+    state.activePreset = params.get('preset');
+  }
+  if (params.get('area') === '4') state.areaMult = 4;
+  if (params.get('yh') === '1') state.yangHuOn = true;
+  if (params.get('temp')) state.tempK = Math.max(200, Math.min(450, Number(params.get('temp')) || 300));
+  if (params.get('guard') === '1') state.guardOn = true;
+  if (params.get('nbtMode') === 'nmp') state.nbtMode = 'nmp';
+  if (params.get('leakOn') === '1') state.leakOn = true;
+  if (params.get('leakVal') !== null) {
+    const lv = Number(params.get('leakVal'));
+    if (!Number.isNaN(lv)) state.leakVal = Math.max(-3, Math.min(2, lv));
+  }
+
+  window.addEventListener('resize', () => renderAll());
+  setLang(initLang, false);
+})();
+</script>
+</body>
+</html>

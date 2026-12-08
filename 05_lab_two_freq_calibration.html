@@ -1,0 +1,3332 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lab 05｜高漏電 C-V Roll-off／Roll-up 與雙頻校正互動物理實驗室</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --ink: #0F172A;
+    --body: #334155;
+    --muted: #64748B;
+    --blue: #1D4ED8;
+    --blue-bg: #EFF6FF;
+    --blue-bd: #BFDBFE;
+    --amber: #D97706;
+    --amber-dk: #B45309;
+    --amber-bg: #FFFBEB;
+    --amber-bd: #FDE68A;
+    --red: #DC2626;
+    --red-bg: #FEF2F2;
+    --red-bd: #FECACA;
+    --green: #059669;
+    --green-dk: #047857;
+    --green-bg: #ECFDF5;
+    --green-bd: #A7F3D0;
+    --purple: #7C3AED;
+    --purple-dk: #6D28D9;
+    --purple-bg: #F5F3FF;
+    --purple-bd: #DDD6FE;
+    --font: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
+    --mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Unified 6-Page Top Navbar */
+  .top-nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 18px;
+  }
+  .nav-inner {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; min-height: 50px; padding: 5px 0; flex-wrap: wrap;
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13.5px; font-weight: 800; color: var(--ink);
+    text-decoration: none; white-space: nowrap;
+  }
+  .nav-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+  }
+  .nav-right {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .nav-links {
+    display: flex; align-items: center; gap: 4px; flex-wrap: nowrap;
+  }
+  .nav-link {
+    text-decoration: none; font-size: 11.8px; font-weight: 700;
+    color: var(--body); padding: 5px 9px; border-radius: 7px;
+    border: 1px solid transparent; transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .nav-link:hover { background: var(--bg); border-color: var(--border); color: var(--ink); }
+  .nav-link.active {
+    background: var(--purple-bg); color: var(--purple-dk);
+    border-color: var(--purple-bd);
+  }
+  @media (max-width: 1220px) {
+    .nav-links { flex-wrap: wrap; }
+  }
+
+  .lang-switch {
+    display: inline-flex; align-items: center;
+    background: #F1F5F9; border: 1px solid var(--border-strong);
+    border-radius: 999px; padding: 2px; gap: 2px; flex-shrink: 0;
+  }
+  .lang-btn {
+    border: none; background: transparent; color: var(--muted);
+    font-family: var(--font); font-size: 11.5px; font-weight: 800;
+    padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    transition: all 0.15s ease; line-height: 1.2;
+  }
+  .lang-btn:hover { color: var(--ink); }
+  .lang-btn.active {
+    background: var(--purple); color: #FFFFFF;
+    box-shadow: 0 1px 4px rgba(124, 58, 237, 0.28);
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 1400px; margin: 0 auto;
+    padding: 14px 18px 34px 18px;
+  }
+
+  /* Header Card */
+  .hero-card {
+    background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 60%, #F5F3FF 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .hero-top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .hero-title-group { flex: 1; min-width: 280px; }
+  .hero-kicker {
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 5px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11.2px; font-weight: 800; padding: 2px 9px;
+    border-radius: 999px; border: 1px solid;
+  }
+  .pill-purple { background: var(--purple-bg); color: var(--purple-dk); border-color: var(--purple-bd); }
+  .pill-blue { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-bd); }
+  .pill-green { background: var(--green-bg); color: var(--green-dk); border-color: var(--green-bd); }
+  .pill-amber { background: var(--amber-bg); color: var(--amber-dk); border-color: var(--amber-bd); }
+  .pill-red { background: var(--red-bg); color: var(--red); border-color: var(--red-bd); }
+  .pill-slate { background: #F1F5F9; color: var(--body); border-color: var(--border-strong); }
+
+  .hero-card h1 {
+    font-size: 20.5px; font-weight: 900; color: var(--ink);
+    letter-spacing: -0.01em; line-height: 1.25; margin-bottom: 4px;
+  }
+  .hero-sub {
+    font-size: 12.6px; color: var(--body); line-height: 1.5;
+  }
+
+  /* Presets Strip */
+  .preset-strip {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    padding-top: 9px; border-top: 1px solid var(--border);
+  }
+  .preset-lbl {
+    font-size: 11.6px; font-weight: 800; color: var(--muted);
+    margin-right: 2px; white-space: nowrap;
+  }
+  .preset-btn {
+    border: 1px solid var(--border-strong); background: #FFFFFF;
+    color: var(--body); font-family: var(--font);
+    font-size: 11.6px; font-weight: 700; padding: 5px 10px;
+    border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .preset-btn:hover { background: var(--bg); border-color: var(--purple); color: var(--purple-dk); }
+  .preset-btn.active {
+    background: var(--purple); color: #FFFFFF; border-color: var(--purple);
+    box-shadow: 0 2px 7px rgba(124, 58, 237, 0.25);
+  }
+  .preset-btn.is-warn.active {
+    background: var(--red); border-color: var(--red);
+    box-shadow: 0 2px 7px rgba(220, 38, 38, 0.24);
+  }
+  .preset-btn.is-ideal.active {
+    background: var(--green); border-color: var(--green);
+    box-shadow: 0 2px 7px rgba(5, 150, 105, 0.24);
+  }
+
+  /* Main Workspace Grid */
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 332px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 1080px) {
+    .lab-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Sidebar Controls */
+  .sidebar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+    box-shadow: var(--shadow-sm);
+    display: flex; flex-direction: column; gap: 11px;
+  }
+  .ctrl-section {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .ctrl-section:last-child { border-bottom: none; padding-bottom: 0; }
+  .sec-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 6px; margin-bottom: 8px;
+  }
+  .sec-title {
+    font-size: 12.2px; font-weight: 900; color: var(--ink);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-mini {
+    border: 1px solid var(--border-strong); background: var(--bg);
+    color: var(--body); font-family: var(--font); font-size: 11px;
+    font-weight: 700; padding: 2px 8px; border-radius: 6px; cursor: pointer;
+  }
+  .btn-mini:hover { background: #E2E8F0; color: var(--ink); }
+
+  .ctrl-row { margin-bottom: 8px; }
+  .ctrl-row:last-child { margin-bottom: 0; }
+  .ctrl-top {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 6px; margin-bottom: 3px;
+  }
+  .ctrl-name {
+    font-size: 11.8px; font-weight: 700; color: var(--body);
+  }
+  .ctrl-val {
+    font-family: var(--mono); font-size: 11.8px; font-weight: 800;
+    color: var(--blue); white-space: nowrap;
+  }
+  .ctrl-val.val-red { color: var(--red); }
+  .ctrl-val.val-amber { color: var(--amber-dk); }
+  .ctrl-val.val-purple { color: var(--purple-dk); }
+
+  input[type="range"] {
+    width: 100%; height: 5px; cursor: pointer;
+    accent-color: var(--blue);
+  }
+  input[type="range"].red-sl { accent-color: var(--red); }
+  input[type="range"].amber-sl { accent-color: var(--amber); }
+  input[type="range"].purple-sl { accent-color: var(--purple); }
+
+  .ctrl-hint {
+    font-size: 10.8px; color: var(--muted); line-height: 1.35; margin-top: 2px;
+  }
+
+  .leak-conv-box {
+    margin-top: 6px;
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--blue);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 10.9px;
+    line-height: 1.4;
+    color: var(--body);
+  }
+  .leak-conv-head {
+    font-weight: 800; color: var(--ink); margin-bottom: 3px;
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  }
+  .leak-conv-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 3px 6px;
+  }
+  .leak-conv-item {
+    display: flex; flex-direction: column;
+  }
+  .leak-conv-lbl { font-size: 10px; color: var(--muted); font-weight: 700; }
+  .leak-conv-val { font-family: var(--mono); font-size: 10.9px; font-weight: 800; color: var(--ink); }
+
+  .plot-mode-tabs {
+    display: inline-flex; align-items: center; gap: 2px;
+    background: #F1F5F9; border: 1px solid var(--border-strong);
+    border-radius: 8px; padding: 2px; flex-shrink: 0;
+  }
+  .plot-tab-btn {
+    border: none; background: transparent; color: var(--muted);
+    font-family: var(--font); font-size: 11px; font-weight: 800;
+    padding: 3px 9px; border-radius: 6px; cursor: pointer;
+    transition: all 0.14s ease; white-space: nowrap;
+  }
+  .plot-tab-btn:hover { color: var(--ink); }
+  .plot-tab-btn.active {
+    background: var(--blue); color: #FFFFFF;
+    box-shadow: 0 1px 3px rgba(29, 78, 216, 0.25);
+  }
+
+  .seg-group {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    margin-top: 3px;
+  }
+  .seg-group.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .seg-btn {
+    border: 1px solid var(--border-strong); background: var(--bg);
+    color: var(--body); font-family: var(--font); font-size: 11.2px;
+    font-weight: 700; padding: 5px 6px; border-radius: 7px;
+    cursor: pointer; transition: all 0.14s ease; text-align: center;
+  }
+  .seg-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .seg-btn.active {
+    background: var(--blue); color: #FFFFFF; border-color: var(--blue);
+  }
+  .seg-btn.active-red {
+    background: var(--red); color: #FFFFFF; border-color: var(--red);
+  }
+  .seg-btn.active-purple {
+    background: var(--purple); color: #FFFFFF; border-color: var(--purple);
+  }
+
+  .freq-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  }
+  .freq-box label {
+    display: block; font-size: 10.8px; font-weight: 800; color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .freq-box select {
+    width: 100%; font-family: var(--font); font-size: 11.4px; font-weight: 700;
+    color: var(--ink); background: #FFFFFF; border: 1px solid var(--border-strong);
+    border-radius: 7px; padding: 4px 5px; cursor: pointer;
+  }
+
+  .chk-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 4px 0;
+  }
+  .chk-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.8px; font-weight: 700; color: var(--body); cursor: pointer;
+  }
+  .chk-label input { width: 14px; height: 14px; accent-color: var(--purple); cursor: pointer; }
+
+  /* Right Main Visual Stage */
+  .stage {
+    display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  }
+
+  /* 4 KPI Cards */
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+  }
+  @media (max-width: 900px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+  .kpi-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px; box-shadow: var(--shadow-sm);
+  }
+  .kpi-lbl {
+    font-size: 11px; font-weight: 800; color: var(--muted);
+    margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .kpi-val {
+    font-family: var(--mono); font-size: 18px; font-weight: 900;
+    color: var(--ink); line-height: 1.2; margin-bottom: 2px;
+  }
+  .kpi-val.c-green { color: var(--green-dk); }
+  .kpi-val.c-red { color: var(--red); }
+  .kpi-val.c-blue { color: var(--blue); }
+  .kpi-val.c-amber { color: var(--amber-dk); }
+  .kpi-val.c-purple { color: var(--purple-dk); }
+  .kpi-sub { font-size: 11px; font-weight: 700; color: var(--muted); line-height: 1.3; }
+
+  /* Diagnostic Banner */
+  .verdict-bar {
+    border-radius: 12px; padding: 10px 14px;
+    border: 1px solid var(--green-bd); background: var(--green-bg);
+    border-left: 4px solid var(--green);
+    font-size: 12.5px; color: var(--ink); line-height: 1.5;
+  }
+  .verdict-bar.is-warn {
+    border-color: var(--amber-bd); background: var(--amber-bg);
+    border-left-color: var(--amber);
+  }
+  .verdict-bar.is-fail {
+    border-color: var(--red-bd); background: var(--red-bg);
+    border-left-color: var(--red);
+  }
+  .verdict-title {
+    font-weight: 900; margin-bottom: 2px;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+
+  /* Plots Grid */
+  .plots-top {
+    display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 1160px) {
+    .plots-top { grid-template-columns: 1fr; }
+  }
+  .plot-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow-sm);
+    display: flex; flex-direction: column;
+  }
+  .plot-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 8px; margin-bottom: 6px; flex-wrap: wrap;
+  }
+  .plot-title { font-size: 13.8px; font-weight: 900; color: var(--ink); line-height: 1.3; }
+  .plot-sub { font-size: 11.4px; color: var(--muted); font-weight: 600; }
+
+  .canvas-wrap {
+    position: relative; width: 100%; height: 290px;
+  }
+  .canvas-wrap.tall { height: 300px; }
+  .canvas-wrap.short { height: 220px; }
+  .canvas-wrap canvas {
+    width: 100%; height: 100%; display: block; cursor: crosshair;
+  }
+
+  .legend-row {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+    margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border);
+    font-size: 11.2px; font-weight: 700; color: var(--body);
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .leg-sw { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
+  .leg-dash {
+    width: 16px; height: 0; border-top: 2.5px dashed; display: inline-block;
+  }
+
+  /* Principle, Circuit SVG & 5 Live Assumptions Section */
+  .theory-grid {
+    display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: 14px; margin-bottom: 14px;
+  }
+  @media (max-width: 1080px) { .theory-grid { grid-template-columns: 1fr; } }
+
+  .section-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 15px 18px; box-shadow: var(--shadow-sm);
+  }
+  .section-title {
+    font-size: 15.5px; font-weight: 900; color: var(--ink);
+    margin-bottom: 4px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-sub {
+    font-size: 12.2px; color: var(--muted); font-weight: 600; margin-bottom: 11px;
+  }
+
+  .circuit-svg-wrap {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 11px; padding: 8px; margin-bottom: 10px;
+  }
+  .circuit-svg-wrap svg { width: 100%; height: auto; display: block; }
+
+  .proof-steps {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .proof-box {
+    background: var(--bg); border: 1px solid var(--border);
+    border-left: 3.5px solid var(--blue); border-radius: 9px;
+    padding: 8px 11px; font-size: 12.2px; color: var(--body); line-height: 1.48;
+  }
+  .proof-box.is-green { border-left-color: var(--green); background: #F0FDF4; }
+  .proof-box.is-amber { border-left-color: var(--amber); background: var(--amber-bg); }
+  .eq-line {
+    font-family: var(--mono); font-size: 12px; font-weight: 800;
+    color: var(--ink); background: #FFFFFF; border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 8px; margin-top: 5px; display: block;
+    overflow-x: auto;
+  }
+
+  /* 5 Live Assumption Cards */
+  .assump-list {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .assump-card {
+    border: 1px solid var(--green-bd); background: #F0FDF4;
+    border-left: 4px solid var(--green);
+    border-radius: 10px; padding: 9px 12px;
+    transition: all 0.16s ease;
+  }
+  .assump-card.violated {
+    border-color: var(--red-bd); background: var(--red-bg);
+    border-left-color: var(--red);
+  }
+  .assump-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 3px;
+  }
+  .assump-name { font-size: 12.6px; font-weight: 900; color: var(--ink); }
+  .assump-badge {
+    font-size: 10.8px; font-weight: 900; padding: 1px 8px;
+    border-radius: 999px; background: #DCFCE7; color: var(--green-dk);
+    white-space: nowrap;
+  }
+  .assump-card.violated .assump-badge {
+    background: #FEE2E2; color: var(--red);
+  }
+  .assump-desc { font-size: 11.8px; color: var(--body); line-height: 1.44; }
+
+  /* Clickable Quick Reference Table */
+  .table-wrap { overflow-x: auto; }
+  table.ref-table {
+    width: 100%; border-collapse: collapse; font-size: 12.2px;
+  }
+  table.ref-table th {
+    background: #F1F5F9; color: var(--ink); font-weight: 900;
+    text-align: left; padding: 9px 10px; border-bottom: 2px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  table.ref-table td {
+    padding: 9px 10px; border-bottom: 1px solid var(--border);
+    color: var(--body); vertical-align: top; line-height: 1.45;
+  }
+  table.ref-table tbody tr {
+    cursor: pointer; transition: background 0.13s ease;
+  }
+  table.ref-table tbody tr:hover { background: #F5F3FF; }
+  table.ref-table tbody tr.active-row { background: #EDE9FE; }
+  .row-tag {
+    display: inline-block; font-size: 10.8px; font-weight: 800;
+    padding: 2px 7px; border-radius: 6px; white-space: nowrap;
+  }
+  .tag-rolloff { background: var(--blue-bg); color: var(--blue); }
+  .tag-rollup { background: var(--amber-bg); color: var(--amber-dk); }
+  .tag-pitfall { background: var(--red-bg); color: var(--red); }
+</style>
+</head>
+<body>
+
+<nav class="top-nav" id="topNav" aria-label="MOSCAP 互動物理實驗室導覽">
+  <div class="nav-inner">
+    <a class="nav-brand" href="MOSCAP_Interactive_Labs_Hub.html" data-base-href="MOSCAP_Interactive_Labs_Hub.html">
+      <span class="nav-dot"></span>
+      <span data-i18n="navBrand">MOSCAP 互動物理實驗室套件</span>
+    </a>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a class="nav-link" href="MOSCAP_Interactive_Labs_Hub.html" data-base-href="MOSCAP_Interactive_Labs_Hub.html" data-i18n="navHub">總入口 Hub</a>
+        <a class="nav-link" href="01_lab_high_low_berglund.html" data-base-href="01_lab_high_low_berglund.html" data-i18n="navLab1">01 High-Low &amp; Berglund</a>
+        <a class="nav-link" href="02_lab_conductance_method.html" data-base-href="02_lab_conductance_method.html" data-i18n="navLab2">02 Conductance</a>
+        <a class="nav-link" href="03_lab_terman_method.html" data-base-href="03_lab_terman_method.html" data-i18n="navLab3">03 Terman</a>
+        <a class="nav-link" href="04_lab_cv_freq_dispersion.html" data-base-href="04_lab_cv_freq_dispersion.html" data-i18n="navLab4">04 Freq. Dispersion</a>
+        <a class="nav-link active" href="05_lab_two_freq_calibration.html" data-base-href="05_lab_two_freq_calibration.html" data-i18n="navLab5">05 雙頻校正</a>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" id="btn-lang-zh" data-lang="zh">中文</button>
+        <button type="button" class="lang-btn" id="btn-lang-en" data-lang="en">EN</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+  <!-- Header & 8 Presets -->
+  <section class="hero-card">
+    <div class="hero-top">
+      <div class="hero-title-group">
+        <div class="hero-kicker">
+          <span class="pill pill-purple" data-i18n="pillLab">Lab 05｜Yang &amp; Hu (1999) Two-Frequency Calibration</span>
+          <span class="pill pill-blue" data-i18n-html="pillConv">統一公約：n-type Si (ψ<sub>s</sub> &gt; 0 accumulation) ｜ C<sub>it</sub> = q·D<sub>it</sub></span>
+          <span class="pill pill-green" data-i18n="pillOffline">100% 離線數值引擎・3 頻交叉驗證</span>
+        </div>
+        <h1 data-i18n="heroTitle">高漏電 C-V Roll-off／Roll-up 物理機制與雙頻校正（Two-Frequency Calibration）實驗室</h1>
+        <p class="hero-sub" data-i18n-html="heroSub">
+          為什麼高漏電有時讓 C-V 向下崩跌（<strong>Roll-off</strong>）、有時卻向上沖天（<strong>Roll-up</strong>）？為何 <strong>Yang–Hu (1999) 雙頻法</strong>能同時消去未知的 <strong>R<sub>s</sub></strong> 與 <strong>G<sub>ox</sub></strong>？親手打破它的 <strong>5 大核心假設</strong>、引爆 <strong>6 大實戰地雷</strong>，並用第 3 頻率與 <code>f²C(1+D²)</code> 線性度做真偽檢驗！
+        </p>
+      </div>
+    </div>
+    <div class="preset-strip" id="presetStrip">
+      <span class="preset-lbl" data-i18n="presetLbl">一鍵情境預設：</span>
+      <button type="button" class="preset-btn is-ideal active" data-preset="ideal" data-i18n="prIdeal">① 理想 3 元件修復</button>
+      <button type="button" class="preset-btn is-warn" data-preset="rollup" data-i18n="prRollup">② Roll-up 兩大元兇</button>
+      <button type="button" class="preset-btn is-warn" data-preset="traps" data-i18n="prTraps">③ 地雷1：Trap 色散</button>
+      <button type="button" class="preset-btn is-warn" data-preset="inductance" data-i18n="prInd">④ 地雷2：寄生電感 L</button>
+      <button type="button" class="preset-btn is-warn" data-preset="badfreq" data-i18n="prBadf">⑤ 地雷3：頻率選錯+相位誤差</button>
+      <button type="button" class="preset-btn is-warn" data-preset="dist2d" data-i18n="prDist">⑥ 地雷4：2D 分散式閘極 RC</button>
+      <button type="button" class="preset-btn is-warn" data-preset="irdrop" data-i18n="prIr">⑦ 地雷5：DC I_g·R_s 壓降</button>
+      <button type="button" class="preset-btn is-warn" data-preset="silc" data-i18n="prSilc">⑧ 地雷6：掃描間 SILC 漂移</button>
+      <button type="button" class="preset-btn is-warn" data-preset="subeat" data-i18n="prSubeat">⑨ 極高漏電：基板吃壓+失真</button>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <section class="lab-grid">
+    <!-- Left Sidebar Controls -->
+    <aside class="sidebar">
+      <!-- Device & Intrinsic Params -->
+      <div class="ctrl-section">
+        <div class="sec-head">
+          <span class="sec-title" data-i18n="secDevice">元件幾何、漏電與串聯電阻</span>
+          <button type="button" class="btn-mini" id="btnResetIdeal" data-i18n="btnReset">重設理想</button>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <span class="ctrl-name" data-i18n="lblCursor">探測閘壓游標 V<sub>g</sub>（可點圖拖移）</span>
+            <span class="ctrl-val val-purple" id="valVg">+1.65 V</span>
+          </div>
+          <input type="range" id="slVg" class="purple-sl" min="-1.5" max="2.0" step="0.02" value="1.65" />
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <span class="ctrl-name" data-i18n="lblEot">等效氧化層厚度 EOT</span>
+            <span class="ctrl-val" id="valEot">1.2 nm (2.88 μF/cm²)</span>
+          </div>
+          <input type="range" id="slEot" min="0.5" max="10.0" step="0.1" value="1.2" />
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <span class="ctrl-name" data-i18n="lblArea">元件邊長 L<sub>dev</sub>（面積 A = L²）</span>
+            <span class="ctrl-val" id="valArea">100×100 μm²</span>
+          </div>
+          <div class="seg-group" id="areaBtns">
+            <button type="button" class="seg-btn" data-area="20">20 μm</button>
+            <button type="button" class="seg-btn active" data-area="100">100 μm</button>
+            <button type="button" class="seg-btn" data-area="200">200 μm</button>
+          </div>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <span class="ctrl-name" id="lblLeakModeTitle" data-i18n="lblLeakModeTitle">氧化層漏電設定基準</span>
+          </div>
+          <div class="seg-group" id="leakModeBtns">
+            <button type="button" class="seg-btn active" data-lmode="gpeak" data-i18n="lmodeG">G<sub>peak</sub> (S/cm²)</button>
+            <button type="button" class="seg-btn" data-lmode="jg" data-i18n="lmodeJ">DC J<sub>g</sub> (A/cm²)</button>
+            <button type="button" class="seg-btn" data-lmode="ig" data-i18n="lmodeI">DC I<sub>g</sub> (實測)</button>
+          </div>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <span class="ctrl-name" id="lblLeakMain">氧化層峰值漏電 G<sub>peak</sub>（對數）</span>
+            <span class="ctrl-val val-red" id="valGpeak">25.1 S/cm²</span>
+          </div>
+          <input type="range" id="slGpeak" class="red-sl" min="-3" max="3" step="0.05" value="1.40" />
+          <div class="ctrl-hint" id="hintLeakMain">0.001 – 1000 S/cm²（於 V<sub>ox</sub> = 1.45 V；累積區造成 R<sub>s</sub>·G<sub>ox</sub> Roll-off）</div>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <span class="ctrl-name" data-i18n-html="lblSj">DC 漏電指數斜率 S<sub>J</sub></span>
+            <span class="ctrl-val val-amber" id="valSj">0.68 V/dec (k=3.4)</span>
+          </div>
+          <input type="range" id="slSj" class="amber-sl" min="0.20" max="1.00" step="0.02" value="0.68" />
+          <div class="ctrl-hint" data-i18n-html="hintSj">越陡（S<sub>J</sub> 越小），相同 DC I<sub>g</sub> 對應的交流電導 G<sub>ox</sub> = (ln10/S<sub>J</sub>)·J<sub>g</sub> 越高</div>
+        </div>
+
+        <div class="leak-conv-box" id="leakConvBox">
+          <div class="leak-conv-head">
+            <span data-i18n="convTitle">游標 V<sub>g</sub> 處 DC ↔ AC 換算</span>
+            <span id="convRatioTag" style="color:var(--red); font-family:var(--mono);">5.3× J_g/V_ox</span>
+          </div>
+          <div class="leak-conv-grid">
+            <div class="leak-conv-item">
+              <span class="leak-conv-lbl" data-i18n="convIgLbl">DC 實測 |I<sub>g</sub>| / |J<sub>g</sub>|</span>
+              <span class="leak-conv-val" id="convIgVal">550 μA / 5.5 A/cm²</span>
+            </div>
+            <div class="leak-conv-item">
+              <span class="leak-conv-lbl" data-i18n="convGoxLbl">AC 小訊號 G<sub>ox</sub></span>
+              <span class="leak-conv-val" style="color:var(--red);" id="convGoxVal">20.0 S/cm²</span>
+            </div>
+            <div class="leak-conv-item">
+              <span class="leak-conv-lbl" data-i18n="convChordLbl">誤算 |J<sub>g</sub> / V<sub>ox</sub>|</span>
+              <span class="leak-conv-val" style="color:var(--amber-dk);" id="convChordVal">3.8 S/cm²</span>
+            </div>
+            <div class="leak-conv-item">
+              <span class="leak-conv-lbl" data-i18n="convSlopeLbl">端點斜率 ∂J<sub>g</sub>/∂V<sub>g,app</sub></span>
+              <span class="leak-conv-val" style="color:var(--blue);" id="convSlopeVal">14.7 S/cm²</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <span class="ctrl-name" data-i18n="lblRs">集中串聯電阻 R<sub>s</sub></span>
+            <span class="ctrl-val val-red" id="valRs">180 Ω</span>
+          </div>
+          <input type="range" id="slRs" class="red-sl" min="0" max="500" step="5" value="180" />
+        </div>
+      </div>
+
+      <!-- Frequency Pair + 3rd Check + Mode -->
+      <div class="ctrl-section">
+        <div class="sec-head">
+          <span class="sec-title" data-i18n="secFreqMode">量測頻率配對與 LCR 讀取模式</span>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="freq-grid">
+            <div class="freq-box">
+              <label for="selF1" data-i18n="lblF1">高頻 f<sub>1</sub></label>
+              <select id="selF1">
+                <option value="5000000">5 MHz</option>
+                <option value="2000000">2 MHz</option>
+                <option value="1000000" selected>1 MHz</option>
+                <option value="500000">500 kHz</option>
+                <option value="300000">300 kHz</option>
+              </select>
+            </div>
+            <div class="freq-box">
+              <label for="selF2" data-i18n="lblF2">低頻 f<sub>2</sub></label>
+              <select id="selF2">
+                <option value="450000">450 kHz</option>
+                <option value="300000">300 kHz</option>
+                <option value="250000" selected>250 kHz</option>
+                <option value="200000">200 kHz</option>
+                <option value="100000">100 kHz</option>
+                <option value="50000">50 kHz</option>
+                <option value="20000">20 kHz</option>
+              </select>
+            </div>
+            <div class="freq-box">
+              <label for="selF3" data-i18n="lblF3">第3頻 f<sub>3</sub> 驗證</label>
+              <select id="selF3">
+                <option value="2000000">2 MHz</option>
+                <option value="1000000">1 MHz</option>
+                <option value="500000" selected>500 kHz</option>
+                <option value="400000">400 kHz</option>
+                <option value="100000">100 kHz</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <span class="ctrl-name" data-i18n="lblMode">LCR 表等效模式（觀察 Roll-off vs Roll-up）</span>
+          </div>
+          <div class="seg-group" id="modeBtns">
+            <button type="button" class="seg-btn active" data-mode="cp" data-i18n="modeCp">平行 C<sub>p</sub>-G<sub>p</sub></button>
+            <button type="button" class="seg-btn" data-mode="cs" data-i18n="modeCs">串聯 C<sub>s</sub>-R<sub>s</sub></button>
+            <button type="button" class="seg-btn" data-mode="qscv">QSCV</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Real-World Pitfalls -->
+      <div class="ctrl-section">
+        <div class="sec-head">
+          <span class="sec-title" data-i18n="secPitfalls">六大實戰地雷與假設破壞旋鈕</span>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="chk-row">
+            <label class="chk-label">
+              <input type="checkbox" id="chkTraps" />
+              <span data-i18n="lblTraps">地雷1｜加入 Trap 色散（D<sub>it</sub> + N<sub>bt</sub>）</span>
+            </label>
+            <span class="ctrl-val val-amber" id="valTraps">關閉</span>
+          </div>
+          <input type="range" id="slTraps" class="amber-sl" min="0" max="100" step="5" value="0" />
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <span class="ctrl-name" data-i18n="lblInd">地雷2｜探針寄生電感 L</span>
+            <span class="ctrl-val val-red" id="valInd">0 nH</span>
+          </div>
+          <input type="range" id="slInd" class="red-sl" min="0" max="100" step="2" value="0" />
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <span class="ctrl-name" data-i18n="lblPhase">地雷3｜LCR 校準殘留相位誤差 δθ</span>
+            <span class="ctrl-val val-red" id="valPhase">+0.00°</span>
+          </div>
+          <input type="range" id="slPhase" class="red-sl" min="-0.5" max="0.5" step="0.02" value="0" />
+          <div class="chk-row">
+            <label class="chk-label">
+              <input type="checkbox" id="chkNoise" />
+              <span data-i18n="lblNoise">疊加 0.25% LCR 隨機量測雜訊</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <span class="ctrl-name" data-i18n="lblRsheet">地雷4｜2D 分散式閘極薄層電阻 R<sub>sheet</sub></span>
+            <span class="ctrl-val val-amber" id="valRsheet">0 Ω/sq</span>
+          </div>
+          <input type="range" id="slRsheet" class="amber-sl" min="0" max="300" step="10" value="0" />
+        </div>
+
+        <div class="ctrl-row">
+          <div class="chk-row">
+            <label class="chk-label">
+              <input type="checkbox" id="chkIrDrop" />
+              <span data-i18n="lblIrDrop">地雷5｜啟用強直流 I<sub>g</sub>·R<sub>s</sub> X 軸拉偏</span>
+            </label>
+          </div>
+          <div class="chk-row" style="padding-left:20px;">
+            <label class="chk-label">
+              <input type="checkbox" id="chkIrFix" />
+              <span data-i18n="lblIrFix">同步以 V<sub>int</sub> = V<sub>g</sub> − I<sub>g</sub>·R<sub>s</sub> 校正 X 軸</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top">
+            <span class="ctrl-name" data-i18n="lblDrift">地雷6｜f<sub>1</sub>→f<sub>2</sub> 掃描間 SILC／自熱漂移</span>
+            <span class="ctrl-val val-red" id="valDrift">0%</span>
+          </div>
+          <input type="range" id="slDrift" class="red-sl" min="0" max="25" step="1" value="0" />
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Stage -->
+    <div class="stage">
+      <!-- 4 Live KPI Cards -->
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-lbl" data-i18n="kpi1Lbl">游標校正 C<sub>corr,12</sub> vs 真值 C<sub>true</sub></div>
+          <div class="kpi-val c-green" id="kpi1Val">2.805 μF/cm²</div>
+          <div class="kpi-sub" id="kpi1Sub">誤差 0.00% ｜ 原始 C<sub>m</sub>(f<sub>1</sub>) 下墜 −52%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl" data-i18n="kpi2Lbl">第 3 頻交叉檢核 &amp; 線性度 R²</div>
+          <div class="kpi-val c-purple" id="kpi2Val">PASS (0.00%)</div>
+          <div class="kpi-sub" id="kpi2Sub">|C<sub>12</sub> − C<sub>23</sub>| = 0.00% ｜ R² = 1.0000</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl" data-i18n="kpi3Lbl">游標耗散因子 D(f<sub>2</sub>) &amp; 相位 θ</div>
+          <div class="kpi-val c-blue" id="kpi3Val">D = 8.9 (6.4°)</div>
+          <div class="kpi-sub" id="kpi3Sub">D &lt; 10 安全窗 ｜ R<sub>s</sub>·G<sub>ox</sub> = 0.45</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl" data-i18n="kpi4Lbl">雙頻反推寄生 R<sub>s,ext</sub> / G<sub>ox,ext</sub></div>
+          <div class="kpi-val c-amber" id="kpi4Val">180 Ω / 25.1 S/cm²</div>
+          <div class="kpi-sub" id="kpi4Sub">真值：180 Ω / 25.1 S/cm²</div>
+        </div>
+      </div>
+
+      <!-- Live Diagnostic Verdict -->
+      <div class="verdict-bar" id="verdictBar">
+        <div class="verdict-title" id="verdictTitle">狀態診斷載入中...</div>
+        <div id="verdictText"></div>
+      </div>
+
+      <!-- Top Two Plots -->
+      <div class="plots-top">
+        <div class="plot-card">
+          <div class="plot-head">
+            <div>
+              <div class="plot-title" data-i18n="plotATitle">圖 A｜原始 Roll-off／Roll-up C-V vs 雙頻校正與第 3 頻驗證</div>
+              <div class="plot-sub" data-i18n="plotASub">單位面積電容 C (μF/cm²) vs 閘壓（可點擊或拖曳圖面移動 V<sub>g</sub> 游標）</div>
+            </div>
+          </div>
+          <div class="canvas-wrap tall">
+            <canvas id="cvPlotA"></canvas>
+          </div>
+          <div class="legend-row">
+            <span class="leg-item"><span class="leg-dash" style="border-color:#1D4ED8;"></span><span data-i18n="legTrue">真值 C<sub>true</sub></span></span>
+            <span class="leg-item"><span class="leg-sw" style="background:#DC2626;"></span><span data-i18n="legCm1">原始 C<sub>m</sub>(f<sub>1</sub>)</span></span>
+            <span class="leg-item"><span class="leg-sw" style="background:#D97706;"></span><span data-i18n="legCm2">原始 C<sub>m</sub>(f<sub>2</sub>)</span></span>
+            <span class="leg-item"><span class="leg-sw" style="background:#059669; height:3.5px;"></span><span data-i18n="legC12">Yang–Hu C<sub>corr,12</sub></span></span>
+            <span class="leg-item"><span class="leg-dash" style="border-color:#7C3AED;"></span><span data-i18n="legC23">第3頻檢核 C<sub>corr,23</sub></span></span>
+          </div>
+        </div>
+
+        <div class="plot-card">
+          <div class="plot-head">
+            <div>
+              <div class="plot-title" data-i18n="plotBTitle">圖 B｜Yang–Hu 幾何本質驗證：f²·C<sub>m</sub>(1+D<sub>m</sub>²) vs f²</div>
+              <div class="plot-sub" data-i18n="plotBSub">於游標 V<sub>g</sub> 處檢驗 5 頻點：斜率 = C<sub>true</sub>，截距 = G<sub>ox</sub>²/(4π²C<sub>true</sub>)</div>
+            </div>
+          </div>
+          <div class="canvas-wrap tall">
+            <canvas id="cvPlotB"></canvas>
+          </div>
+          <div class="legend-row">
+            <span class="leg-item"><span class="leg-dash" style="border-color:#1D4ED8;"></span><span data-i18n="legLinIdeal">理想直線（斜率 C<sub>true</sub>）</span></span>
+            <span class="leg-item"><span class="leg-sw" style="background:#059669;"></span><span data-i18n="legLinFit">f₁–f₂ 雙頻連線</span></span>
+            <span class="leg-item"><span class="leg-sw" style="background:#DC2626;"></span><span data-i18n="legLinPts">5 頻實測點（偏離 = 假設破裂）</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Safe Window / Ig-Vg Conversion Plot -->
+      <div class="plot-card">
+        <div class="plot-head">
+          <div>
+            <div class="plot-title" id="plotCTitleEl" data-i18n="plotCTitle">圖 C｜實戰安全操作視窗：耗散因子 D(V<sub>g</sub>) 與 Roll-off 驅動強度 R<sub>s</sub>·G<sub>ox</sub></div>
+            <div class="plot-sub" id="plotCSubEl" data-i18n="plotCSub">當 D &gt; 10–20（紅區）時相位角 θ &lt; 3°–6°，極小 LCR 誤差 δθ 會透過 D·δθ 劇烈炸毀雙頻校正！</div>
+          </div>
+          <div class="plot-mode-tabs" id="plotCModeBtns" role="tablist" aria-label="Plot C view mode">
+            <button type="button" class="plot-tab-btn active" data-pmode="safe" data-i18n="pmodeSafe">安全窗 D(V_g)</button>
+            <button type="button" class="plot-tab-btn" data-pmode="igvg" data-i18n="pmodeIgvg">DC I_g–V_g ↔ G_ox 轉換</button>
+            <button type="button" class="plot-tab-btn" data-pmode="vsplit" data-i18n="pmodeVsplit">基板吃壓 V_int/V_sub</button>
+          </div>
+        </div>
+        <div class="canvas-wrap short">
+          <canvas id="cvPlotC"></canvas>
+        </div>
+        <div class="legend-row" id="legendPlotCSafe">
+          <span class="leg-item"><span class="leg-sw" style="background:#DC2626;"></span><span data-i18n="legDf2">低頻 D(f<sub>2</sub>)（對數左軸）</span></span>
+          <span class="leg-item"><span class="leg-sw" style="background:#1D4ED8;"></span><span data-i18n="legDf1">高頻 D(f<sub>1</sub>)（對數左軸）</span></span>
+          <span class="leg-item"><span class="leg-dash" style="border-color:#7C3AED;"></span><span data-i18n="legRsGox">Roll-off 無因次因子 R<sub>s</sub>·A·G<sub>ox</sub>（右軸）</span></span>
+        </div>
+        <div class="legend-row" id="legendPlotCIgvg" style="display:none;">
+          <span class="leg-item"><span class="leg-sw" style="background:#1D4ED8;"></span><span data-i18n="legJgInt">DC |J<sub>g</sub>|(V<sub>int</sub>) [A/cm²]</span></span>
+          <span class="leg-item"><span class="leg-dash" style="border-color:#0F766E;"></span><span data-i18n="legJgApp">DC 端點 |J<sub>g</sub>|(V<sub>g,app</sub>)</span></span>
+          <span class="leg-item"><span class="leg-sw" style="background:#DC2626; height:3.5px;"></span><span data-i18n="legGoxDiff">AC 微分 G<sub>ox</sub> = ∂J<sub>g</sub>/∂V<sub>ox</sub> [S/cm²]</span></span>
+          <span class="leg-item"><span class="leg-dash" style="border-color:#D97706;"></span><span data-i18n="legGchord">誤算 |J<sub>g</sub> / V<sub>ox</sub>| [S/cm²]</span></span>
+        </div>
+        <div class="legend-row" id="legendPlotCVsplit" style="display:none;">
+          <span class="leg-item"><span class="leg-dash" style="border-color:#94A3B8;"></span><span data-i18n="legVdiag">1:1 理想無壓降 (V<sub>int</sub> = V<sub>g,app</sub>)</span></span>
+          <span class="leg-item"><span class="leg-sw" style="background:#1D4ED8; height:3px;"></span><span data-i18n="legVint">內部真跨壓 V<sub>int</sub> = V<sub>ox</sub>+ψ<sub>s</sub> (左軸 V)</span></span>
+          <span class="leg-item"><span class="leg-sw" style="background:#DC2626; height:3px;"></span><span data-i18n="legVsub">基板吃壓 V<sub>sub</sub> = I<sub>g</sub>·R<sub>sub</sub> (左軸 V)</span></span>
+          <span class="leg-item"><span class="leg-dash" style="border-color:#7C3AED;"></span><span data-i18n="legEtaV">增量傳遞率 1/(1+γ) (右軸 %)</span></span>
+          <span class="leg-item"><span class="leg-dash" style="border-color:#D97706;"></span><span data-i18n="legRollRet">C-V Roll-off 殘留 C<sub>m</sub>/C<sub>true</sub> (右軸 %)</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Principle, Circuit SVG, Algebraic Proof & 5 Live Assumption Cards -->
+  <section class="theory-grid">
+    <div class="section-card">
+      <div class="section-title" data-i18n="thTitle">雙頻校正原理：3 元件簡化電路 vs 真實元件 6 大偏差源</div>
+      <div class="section-sub" data-i18n="thSub">為何 2 個頻率（4 個實數 C₁, G₁, C₂, G₂）正好解開 3 個未知數（C, G_ox, R_s）？</div>
+
+      <div class="circuit-svg-wrap">
+        <svg viewBox="0 0 700 225" width="700" height="225" role="img" aria-label="Yang-Hu 3-element circuit vs real non-ideal circuit">
+          <rect x="0" y="0" width="700" height="225" rx="8" fill="#F8FAFC"/>
+          <!-- Left Box: Ideal 3-element Yang-Hu -->
+          <rect x="10" y="10" width="328" height="205" rx="8" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1.5"/>
+          <rect x="10" y="10" width="328" height="28" rx="8" fill="#ECFDF5"/>
+          <rect x="10" y="30" width="328" height="8" fill="#ECFDF5"/>
+          <text id="svgLTitle" x="20" y="28" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="800" fill="#047857">Yang–Hu 理想 3 元件模型 (假設嚴格成立)</text>
+
+          <!-- Circuit Drawing Left -->
+          <line x1="26" y1="108" x2="62" y2="108" stroke="#334155" stroke-width="2"/>
+          <circle cx="24" cy="108" r="3.5" fill="#1D4ED8"/>
+          <text x="16" y="96" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#0F172A">Gate</text>
+          <!-- Rs resistor -->
+          <polyline points="62,108 68,98 76,118 84,98 92,118 100,98 106,108" fill="none" stroke="#DC2626" stroke-width="2.2"/>
+          <text id="svgLRs" x="67" y="88" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="800" fill="#DC2626">串聯 R_s</text>
+          <!-- Split to Cox || Gox -->
+          <line x1="106" y1="108" x2="132" y2="108" stroke="#334155" stroke-width="2"/>
+          <line x1="132" y1="74" x2="132" y2="142" stroke="#334155" stroke-width="2"/>
+          <!-- Top branch Cox -->
+          <line x1="132" y1="74" x2="180" y2="74" stroke="#1D4ED8" stroke-width="2"/>
+          <line x1="180" y1="62" x2="180" y2="86" stroke="#1D4ED8" stroke-width="2.8"/>
+          <line x1="189" y1="62" x2="189" y2="86" stroke="#1D4ED8" stroke-width="2.8"/>
+          <line x1="189" y1="74" x2="238" y2="74" stroke="#1D4ED8" stroke-width="2"/>
+          <text id="svgLCox" x="150" y="55" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="800" fill="#1D4ED8">真電容 C_true ≈ C_ox</text>
+          <!-- Bottom branch Gox -->
+          <line x1="132" y1="142" x2="162" y2="142" stroke="#D97706" stroke-width="2"/>
+          <rect x="162" y="131" width="46" height="22" rx="4" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+          <text x="172" y="146" font-family="Consolas, monospace" font-size="11.5" font-weight="800" fill="#B45309">G_ox</text>
+          <line x1="208" y1="142" x2="238" y2="142" stroke="#D97706" stroke-width="2"/>
+          <!-- Rejoin to Sub -->
+          <line x1="238" y1="74" x2="238" y2="142" stroke="#334155" stroke-width="2"/>
+          <line x1="238" y1="108" x2="292" y2="108" stroke="#334155" stroke-width="2"/>
+          <circle cx="295" cy="108" r="3.5" fill="#1D4ED8"/>
+          <text id="svgLSub" x="282" y="96" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#0F172A">Sub</text>
+
+          <rect x="22" y="168" width="304" height="36" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+          <text id="svgLNote1" x="28" y="183" font-family="Microsoft JhengHei, sans-serif" font-size="9.8" font-weight="700" fill="#0F172A">1. Roll-off 機制：C_m = C / [(1+R_s·G_ox)² + (ωCR_s)²]</text>
+          <text id="svgLNote2" x="28" y="198" font-family="Microsoft JhengHei, sans-serif" font-size="9.8" font-weight="700" fill="#047857">2. 與頻率無關的 C, G_ox, R_s → 雙頻精確 0% 誤差還原</text>
+
+          <!-- Right Box: Real Non-Idealities -->
+          <rect x="352" y="10" width="338" height="205" rx="8" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.5"/>
+          <rect x="352" y="10" width="338" height="28" rx="8" fill="#FEF2F2"/>
+          <rect x="352" y="30" width="338" height="8" fill="#FEF2F2"/>
+          <text id="svgRTitle" x="362" y="28" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="800" fill="#B91C1C">真實 MOSCAP 現場：被打破假設的 6 大元兇</text>
+
+          <!-- Real Circuit Elements -->
+          <circle cx="368" cy="96" r="3.5" fill="#DC2626"/>
+          <line x1="371" y1="96" x2="388" y2="96" stroke="#334155" stroke-width="1.8"/>
+          <!-- L coil -->
+          <path d="M388,96 C388,84 398,84 398,96 C398,84 408,84 408,96 C408,84 418,84 418,96" fill="none" stroke="#DC2626" stroke-width="2"/>
+          <text id="svgRInd" x="385" y="79" font-family="Microsoft JhengHei, sans-serif" font-size="10.5" font-weight="800" fill="#DC2626">電感 L</text>
+          <!-- 2D R_sheet -->
+          <line x1="418" y1="96" x2="432" y2="96" stroke="#334155" stroke-width="1.8"/>
+          <rect x="432" y="84" width="60" height="24" rx="4" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6"/>
+          <text x="438" y="100" font-family="Consolas, monospace" font-size="10.5" font-weight="800" fill="#B45309">2D R_sh</text>
+          <!-- Oxide + Nbt + Gox -->
+          <line x1="492" y1="96" x2="512" y2="96" stroke="#334155" stroke-width="1.8"/>
+          <rect x="512" y="64" width="76" height="64" rx="6" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.6"/>
+          <text x="520" y="82" font-family="Consolas, monospace" font-size="10.5" font-weight="800" fill="#6D28D9">C_ox ∥ G_ox</text>
+          <text id="svgRNbt" x="518" y="99" font-family="Microsoft JhengHei, sans-serif" font-size="10.5" font-weight="700" fill="#7C3AED">+ N_bt(ω)</text>
+          <text id="svgRSilc" x="518" y="116" font-family="Microsoft JhengHei, sans-serif" font-size="10" font-weight="700" fill="#DC2626">+ SILC漂移</text>
+          <!-- Series Cs || Yit -->
+          <line x1="588" y1="96" x2="604" y2="96" stroke="#334155" stroke-width="1.8"/>
+          <rect x="604" y="68" width="68" height="56" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6"/>
+          <text x="615" y="88" font-family="Consolas, monospace" font-size="10.5" font-weight="800" fill="#1D4ED8">C_s(ψ_s)</text>
+          <text x="612" y="108" font-family="Consolas, monospace" font-size="10.5" font-weight="800" fill="#D97706">∥ Y_it(ω)</text>
+          <line x1="672" y1="96" x2="684" y2="96" stroke="#334155" stroke-width="1.8"/>
+          <circle cx="684" cy="96" r="3.5" fill="#DC2626"/>
+
+          <rect x="364" y="142" width="314" height="62" rx="6" fill="#FEF2F2" stroke="#FECACA"/>
+          <text id="svgRNote1" x="370" y="158" font-family="Microsoft JhengHei, sans-serif" font-size="9.8" font-weight="700" fill="#B91C1C">• L 混入 −ωL 電抗；2D R_sheet 使面積放大後等效 R_s(f) 變動</text>
+          <text id="svgRNote2" x="370" y="175" font-family="Microsoft JhengHei, sans-serif" font-size="9.8" font-weight="700" fill="#B91C1C">• D_it / N_bt 使 C(f₁) ≠ C(f₂)；空乏區 G_ox 僅並聯 C_ox 破 3 元件</text>
+          <text id="svgRNote3" x="370" y="192" font-family="Microsoft JhengHei, sans-serif" font-size="9.8" font-weight="700" fill="#B91C1C">• δθ 經 D²·δθ 放大；忘了 X 軸 I_g·R_s 與掃描間漂移同樣失真</text>
+        </svg>
+      </div>
+
+      <div class="proof-steps">
+        <div class="proof-box">
+          <strong data-i18n="prStep1T">Step 1｜利用阻抗虛部先殺掉未知串聯電阻 R<sub>s</sub>：</strong>
+          <span data-i18n-html="prStep1D">因為 R<sub>s</sub> 是純實數電阻，串聯電阻完全不改變總阻抗 Z<sub>m</sub> = R<sub>s</sub> + (G<sub>ox</sub> + jωC)<sup>−1</sup> 的虛部！</span>
+          <code class="eq-line" data-i18n="eqStep1">X_m(ω) = −Im(Z_m) = ω·C / (G_ox² + ω²C²) = 1 / [ω·C_m(1 + D_m²)]  （與 R_s 完全無關！）</code>
+        </div>
+        <div class="proof-box is-green">
+          <strong data-i18n="prStep2T">Step 2｜化成 f² 的線性函數，再相減殺掉漏電 G<sub>ox</sub>：</strong>
+          <span data-i18n-html="prStep2D">把上式取倒數並同乘 f²，漏電項變成與頻率無關的常數截距 G<sub>ox</sub>²/(4π²C)；用兩頻相減即可消除 G<sub>ox</sub>，斜率正是 C<sub>true</sub>：</span>
+          <code class="eq-line">C_corr = [ f₁²·C₁·(1 + D₁²) − f₂²·C₂·(1 + D₂²) ] / (f₁² − f₂²) ,   D_i = G_i / (2π f_i C_i)</code>
+        </div>
+        <div class="proof-box is-amber">
+          <strong data-i18n="prStep3T">補充｜DC I<sub>g</sub>–V<sub>g</sub> 曲線如何精確換算 AC 小訊號 G<sub>ox</sub>？</strong>
+          <span data-i18n-html="prStep3D">AC 導納看到的 G<sub>ox</sub> 是「微分切線斜率」而非靜態割線 I<sub>g</sub>/V<sub>g</sub>：在指數區 J<sub>g</sub> ∝ 10<sup>V<sub>ox</sub>/S<sub>J</sub></sup>，切線比割線高出 <strong>k·V<sub>ox</sub> ≈ 5–10×</strong>；且強漏電區端點斜率還會被 R<sub>s</sub> 壓扁成 g<sub>ox</sub>/(1 + R<sub>s</sub>g<sub>ox</sub>)：</span>
+          <code class="eq-line" data-i18n="eqStep3">G_ox = ∂J_g / ∂V_ox = (ln 10 / S_J)·J_g  (≠ J_g / V_ox) ,   ∂I_g / ∂V_g,app = (A·G_ox) / (1 + R_s·A·G_ox)</code>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: 5 Live Assumption Cards -->
+    <div class="section-card">
+      <div class="section-title" data-i18n="asTitle">五大核心假設即時監控清單（隨左側旋鈕動態亮燈）</div>
+      <div class="section-sub" data-i18n="asSub">只要任何一條核心假設被打破，線性度 R² 就會下降或 C_corr,12 與第 3 頻 C_corr,23 立刻分家</div>
+
+      <div class="assump-list" id="assumpList">
+        <div class="assump-card" id="as1">
+          <div class="assump-top">
+            <span class="assump-name" data-i18n="as1Name">假設 ①｜嚴格集中 3 元件拓撲（無寄生電感 L）</span>
+            <span class="assump-badge" id="as1Badge">成立 PASS</span>
+          </div>
+          <div class="assump-desc" id="as1Desc">模型只含 (C ∥ G_ox) + R_s；若探針具寄生電感 L，會於高頻引入 +jωL 電抗，導致 Yang–Hu 系統性高估 C_ox（低估 EOT）。</div>
+        </div>
+
+        <div class="assump-card" id="as2">
+          <div class="assump-top">
+            <span class="assump-name" data-i18n="as2Name">假設 ②｜C, G_ox, R_s 在 f₁ 與 f₂ 間與頻率無關</span>
+            <span class="assump-badge" id="as2Badge">成立 PASS</span>
+          </div>
+          <div class="assump-desc" id="as2Desc">兩頻之間不可存在 D_it、N_bt 穿隧或反轉少數載子色散，且掃描間不能有 SILC／自熱漂移；否則會把真實缺陷頻率變化當寄生錯扣。</div>
+        </div>
+
+        <div class="assump-card" id="as3">
+          <div class="assump-top">
+            <span class="assump-name" data-i18n="as3Name">假設 ③｜強累積單層電容等效（C_s ≫ C_ox）</span>
+            <span class="assump-badge" id="as3Badge">成立 PASS</span>
+          </div>
+          <div class="assump-desc" id="as3Desc">強累積區載子層近似短路才可把 G_ox 並聯於總電容 C_true；進入空乏區後物理拓撲分裂為 (C_ox ∥ G_ox) 串聯 (C_s ∥ Y_it)，3 元件近似失準。</div>
+        </div>
+
+        <div class="assump-card" id="as4">
+          <div class="assump-top">
+            <span class="assump-name" data-i18n="as4Name">假設 ④｜幾何均勻單點等效（無 2D 分散式閘極 RC）</span>
+            <span class="assump-badge" id="as4Badge">成立 PASS</span>
+          </div>
+          <div class="assump-desc" id="as4Desc">須滿足 R_sheet·G_ox·L² ≪ 1；若大面積元件（如 200 μm）配高薄層電阻閘極，沿途漏光使等效 R_s(f) 隨頻率變，唯有縮小元件面積才能救回！</div>
+        </div>
+
+        <div class="assump-card" id="as5">
+          <div class="assump-top">
+            <span class="assump-name" data-i18n="as5Name">假設 ⑤｜安全 D &lt; 10–20、頻率拉開且修整 X 軸 I_g·R_s</span>
+            <span class="assump-badge" id="as5Badge">成立 PASS</span>
+          </div>
+          <div class="assump-desc" id="as5Desc">須用平行 C_p-G_p 模式、f₁/f₂ ≥ 2–5×、低頻 D₂ 勿過大以免 δθ 經 D² 爆炸；若強直流漏電 I_g 達 mA 級，必須同步以 V_int = V_g − I_g·R_s 修正 X 軸。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Clickable Pitfall & Roll-off/Roll-up Quick Reference Table -->
+  <section class="section-card">
+    <div class="section-title" data-i18n="tblTitle">高漏電異常與雙頻校正地雷速查總表（點擊任一列一鍵載入模擬！）</div>
+    <div class="section-sub" data-i18n="tblSub">快速對照 Roll-off vs Roll-up 成因、雙頻法會出現什麼特徵錯誤，以及工程上的正確排解對策</div>
+
+    <div class="table-wrap">
+      <table class="ref-table" id="refTable">
+        <thead>
+          <tr>
+            <th data-i18n="thType">現象 / 地雷類別</th>
+            <th data-i18n="thMech">物理成因與圖形特徵</th>
+            <th data-i18n="thEffect">對 Yang–Hu 雙頻校正的影響</th>
+            <th data-i18n="thFix">實戰判別與排解對策</th>
+          </tr>
+        </thead>
+        <tbody id="refTbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // ==================== Physical Constants & Si Baseline ====================
+  const Q = 1.602176634e-19;
+  const EPS0 = 8.854187817e-14;
+  const EPSSI = 11.7 * EPS0;
+  const EPS_OX = 3.9 * EPS0; // 3.453133e-13 F/cm
+  const KB_EV = 8.617333262e-5;
+  const T = 300.0;
+  const Vt = KB_EV * T;
+  const NI = 1.08e10;
+  const ND = 1.0e17;
+  const VTH = 2.0e7;
+  const NC = 2.86e19;
+  const LD = Math.sqrt((EPSSI * Vt) / (Q * ND));
+  const UF = Math.log(ND / NI);
+  const PHIB = Vt * UF;
+  const EXP_M2UF = Math.exp(-2.0 * UF);
+  const PREF_Q = (EPSSI * Vt) / LD;
+  const PREF_C = EPSSI / (Math.SQRT2 * LD);
+
+  const PROBE_FREQS = [5e4, 2e5, 5e5, 1e6, 2e6];
+
+  // ==================== State & 8 Presets ====================
+  const state = {
+    lang: "zh",
+    activePreset: "ideal",
+    vgCursor: 1.65,
+    eotNm: 1.2,
+    areaUm: 100,
+    logGpeak: 1.40,   // 10^1.40 = 25.1 S/cm^2
+    sjVdec: 0.68,     // DC IV slope (V/dec) -> kPos = ln(10)/0.68 = 3.386 V^-1
+    leakInputMode: "gpeak", // 'gpeak' | 'jg' | 'ig'
+    plotCMode: "safe",      // 'safe' | 'igvg'
+    rsOhm: 180,
+    f1: 1000000,
+    f2: 250000,
+    f3: 500000,
+    measMode: "cp",   // 'cp' | 'cs' | 'qscv'
+    trapsOn: false,
+    trapsVal: 0,      // 0..100
+    indNh: 0,
+    phaseDeg: 0,
+    noiseOn: false,
+    rsheet: 0,
+    irDropOn: false,
+    irFixOn: false,
+    driftPct: 0
+  };
+
+  const PRESETS = {
+    ideal: {
+      vgCursor: 1.65, eotNm: 1.2, areaUm: 100, logGpeak: 1.40, rsOhm: 180,
+      f1: 1000000, f2: 250000, f3: 500000, measMode: "cp",
+      trapsOn: false, trapsVal: 0, indNh: 0, phaseDeg: 0, noiseOn: false,
+      rsheet: 0, irDropOn: false, irFixOn: false, driftPct: 0
+    },
+    rollup: {
+      vgCursor: 1.55, eotNm: 1.2, areaUm: 100, logGpeak: 1.45, rsOhm: 90,
+      f1: 1000000, f2: 200000, f3: 500000, measMode: "cs",
+      trapsOn: false, trapsVal: 0, indNh: 0, phaseDeg: 0.24, noiseOn: false,
+      rsheet: 0, irDropOn: false, irFixOn: false, driftPct: 0
+    },
+    traps: {
+      vgCursor: 0.45, eotNm: 1.5, areaUm: 100, logGpeak: 0.50, rsOhm: 80,
+      f1: 1000000, f2: 50000, f3: 250000, measMode: "cp",
+      trapsOn: true, trapsVal: 100, indNh: 0, phaseDeg: 0, noiseOn: false,
+      rsheet: 0, irDropOn: false, irFixOn: false, driftPct: 0
+    },
+    inductance: {
+      vgCursor: 1.65, eotNm: 1.0, areaUm: 200, logGpeak: 1.30, rsOhm: 20,
+      f1: 5000000, f2: 1000000, f3: 2000000, measMode: "cp",
+      trapsOn: false, trapsVal: 0, indNh: 86, phaseDeg: 0, noiseOn: false,
+      rsheet: 0, irDropOn: false, irFixOn: false, driftPct: 0
+    },
+    badfreq: {
+      vgCursor: 1.65, eotNm: 1.2, areaUm: 100, logGpeak: 1.65, rsOhm: 120,
+      f1: 500000, f2: 450000, f3: 1000000, measMode: "cp",
+      trapsOn: false, trapsVal: 0, indNh: 0, phaseDeg: 0.16, noiseOn: true,
+      rsheet: 0, irDropOn: false, irFixOn: false, driftPct: 0
+    },
+    dist2d: {
+      vgCursor: 1.65, eotNm: 1.2, areaUm: 200, logGpeak: 1.45, rsOhm: 25,
+      f1: 1000000, f2: 200000, f3: 500000, measMode: "cp",
+      trapsOn: false, trapsVal: 0, indNh: 0, phaseDeg: 0, noiseOn: false,
+      rsheet: 260, irDropOn: false, irFixOn: false, driftPct: 0
+    },
+    irdrop: {
+      vgCursor: 1.80, eotNm: 1.2, areaUm: 100, logGpeak: 1.95, rsOhm: 360,
+      f1: 1000000, f2: 250000, f3: 500000, measMode: "cp",
+      trapsOn: false, trapsVal: 0, indNh: 0, phaseDeg: 0, noiseOn: false,
+      rsheet: 0, irDropOn: true, irFixOn: false, driftPct: 0
+    },
+    silc: {
+      vgCursor: 1.65, eotNm: 1.2, areaUm: 100, logGpeak: 1.45, rsOhm: 140,
+      f1: 1000000, f2: 200000, f3: 500000, measMode: "cp",
+      trapsOn: false, trapsVal: 0, indNh: 0, phaseDeg: 0, noiseOn: false,
+      rsheet: 0, irDropOn: false, irFixOn: false, driftPct: 18
+    },
+    subeat: {
+      vgCursor: 1.70, eotNm: 1.0, areaUm: 100, logGpeak: 2.533,
+      sjVdec: 0.68, rsOhm: 360, f1: 1000000, f2: 250000, f3: 500000, measMode: "cp",
+      trapsOn: false, trapsVal: 0, indNh: 0, phaseDeg: 0.08, noiseOn: false,
+      rsheet: 0, irDropOn: true, irFixOn: false, driftPct: 0,
+      plotCMode: "vsplit"
+    }
+  };
+
+  // ==================== I18N Dictionary ====================
+  const I18N = {
+    zh: {
+      docTitle: "Lab 05｜高漏電 C-V Roll-off／Roll-up 與雙頻校正互動物理實驗室",
+      navAria: "MOSCAP 互動物理實驗室導覽",
+      navBrand: "MOSCAP 互動物理實驗室套件",
+      navHub: "總入口 Hub",
+      navLab1: "01 High-Low & Berglund",
+      navLab2: "02 Conductance",
+      navLab3: "03 Terman",
+      navLab4: "04 Freq. Dispersion",
+      navLab5: "05 雙頻校正",
+      pillLab: "Lab 05｜Yang & Hu (1999) Two-Frequency Calibration",
+      pillConv: "統一公約：n-type Si (ψ<sub>s</sub> &gt; 0 accumulation) ｜ C<sub>it</sub> = q·D<sub>it</sub>",
+      pillOffline: "100% 離線數值引擎・3 頻交叉驗證",
+      heroTitle: "高漏電 C-V Roll-off／Roll-up 物理機制與雙頻校正（Two-Frequency Calibration）實驗室",
+      heroSub: "為什麼高漏電有時讓 C-V 向下崩跌（<strong>Roll-off</strong>）、有時卻向上沖天（<strong>Roll-up</strong>）？為何 <strong>Yang–Hu (1999) 雙頻法</strong>能同時消去未知的 <strong>R<sub>s</sub></strong> 與 <strong>G<sub>ox</sub></strong>？親手打破它的 <strong>5 大核心假設</strong>、引爆 <strong>6 大實戰地雷</strong>，並用第 3 頻率與 <code>f²C(1+D²)</code> 線性度做真偽檢驗！",
+      presetLbl: "一鍵情境預設：",
+      prIdeal: "① 理想 3 元件修復",
+      prRollup: "② Roll-up 兩大元兇",
+      prTraps: "③ 地雷1：Trap 色散",
+      prInd: "④ 地雷2：寄生電感 L",
+      prBadf: "⑤ 地雷3：頻率選錯+相位誤差",
+      prDist: "⑥ 地雷4：2D 分散式閘極 RC",
+      prIr: "⑦ 地雷5：DC I_g·R_s 壓降",
+      prSilc: "⑧ 地雷6：掃描間 SILC 漂移",
+      prSubeat: "⑨ 極高漏電：基板吃壓+失真",
+      secDevice: "元件幾何、漏電與串聯電阻",
+      btnReset: "重設理想",
+      lblCursor: "探測閘壓游標 V<sub>g</sub>（可點圖拖移）",
+      lblEot: "等效氧化層厚度 EOT",
+      lblArea: "元件邊長 L<sub>dev</sub>（面積 A = L²）",
+      lblLeakModeTitle: "氧化層漏電設定基準",
+      lmodeG: "G<sub>peak</sub> (S/cm²)",
+      lmodeJ: "DC J<sub>g</sub> (A/cm²)",
+      lmodeI: "DC I<sub>g</sub> (實測)",
+      lblGpeak: "氧化層峰值漏電 G<sub>peak</sub>（對數）",
+      lblJgMain: "參考直流密度 J<sub>g</sub>（對數 @ V<sub>g</sub>=1V）",
+      lblIgMain: "參考實測直流電流 I<sub>g</sub>（對數 @ V<sub>g</sub>=1V）",
+      hintGpeak: "0.001 – 1000 S/cm²（於 V<sub>ox</sub> = 1.45 V；累積區造成 R<sub>s</sub>·G<sub>ox</sub> Roll-off）",
+      hintJg: "0.1 mA/cm² – 316 A/cm²（於內部 V<sub>g</sub> = 1 V；固定 J<sub>g</sub> 調 S<sub>J</sub> 可見 G<sub>ox</sub> 劇變）",
+      hintIg: "於 V<sub>g</sub> = 1 V 依面積 L² 換算實測電流 I<sub>g</sub> = J<sub>g</sub>·A（切換面積維持 I<sub>g</sub> 不變）",
+      lblSj: "DC 漏電指數斜率 S<sub>J</sub>",
+      hintSj: "越陡（S<sub>J</sub> 越小），相同 DC I<sub>g</sub> 對應的交流電導 G<sub>ox</sub> = (ln10/S<sub>J</sub>)·J<sub>g</sub> 越高",
+      convTitle: "游標 V<sub>g</sub> 處 DC ↔ AC 換算",
+      convIgLbl: "DC 實測 |I<sub>g</sub>| / |J<sub>g</sub>|",
+      convGoxLbl: "AC 小訊號 G<sub>ox</sub>",
+      convChordLbl: "誤算 |J<sub>g</sub> / V<sub>ox</sub>|",
+      convSlopeLbl: "端點斜率 ∂J<sub>g</sub>/∂V<sub>g,app</sub>",
+      lblRs: "集中串聯電阻 R<sub>s</sub>",
+      secFreqMode: "量測頻率配對與 LCR 讀取模式",
+      lblF1: "高頻 f<sub>1</sub>",
+      lblF2: "低頻 f<sub>2</sub>",
+      lblF3: "第3頻 f<sub>3</sub> 驗證",
+      lblMode: "LCR 表等效模式（觀察 Roll-off vs Roll-up）",
+      modeCp: "平行 C<sub>p</sub>-G<sub>p</sub>",
+      modeCs: "串聯 C<sub>s</sub>-R<sub>s</sub>",
+      secPitfalls: "六大實戰地雷與假設破壞旋鈕",
+      lblTraps: "地雷1｜加入 Trap 色散（D<sub>it</sub> + N<sub>bt</sub>）",
+      lblInd: "地雷2｜探針寄生電感 L",
+      lblPhase: "地雷3｜LCR 校準殘留相位誤差 δθ",
+      lblNoise: "疊加 0.25% LCR 隨機量測雜訊",
+      lblRsheet: "地雷4｜2D 分散式閘極薄層電阻 R<sub>sheet</sub>",
+      lblIrDrop: "地雷5｜啟用強直流 I<sub>g</sub>·R<sub>s</sub> X 軸拉偏",
+      lblIrFix: "同步以 V<sub>int</sub> = V<sub>g</sub> − I<sub>g</sub>·R<sub>s</sub> 校正 X 軸",
+      lblDrift: "地雷6｜f<sub>1</sub>→f<sub>2</sub> 掃描間 SILC／自熱漂移",
+      offText: "關閉",
+      onText: "開啟",
+      kpi1Lbl: "游標校正 C<sub>corr,12</sub> vs 真值 C<sub>true</sub>",
+      kpi2Lbl: "第 3 頻交叉檢核 &amp; 線性度 R²",
+      kpi3Lbl: "游標耗散因子 D(f<sub>2</sub>) &amp; 相位 θ",
+      kpi4Lbl: "雙頻反推寄生 R<sub>s,ext</sub> / G<sub>ox,ext</sub>",
+      plotATitle: "圖 A｜原始 Roll-off／Roll-up C-V vs 雙頻校正與第 3 頻驗證",
+      plotASub: "單位面積電容 C (μF/cm²) vs 閘壓（可點擊或拖曳圖面移動 V<sub>g</sub> 游標）",
+      plotBTitle: "圖 B｜Yang–Hu 幾何本質驗證：f²·C<sub>m</sub>(1+D<sub>m</sub>²) vs f²",
+      plotBSub: "於游標 V<sub>g</sub> 處檢驗 5 頻點：斜率 = C<sub>true</sub>，截距 = G<sub>ox</sub>²/(4π²C<sub>true</sub>)",
+      plotCTitle: "圖 C｜實戰安全操作視窗：耗散因子 D(V<sub>g</sub>) 與 Roll-off 驅動強度 R<sub>s</sub>·G<sub>ox</sub>",
+      plotCSub: "當 D &gt; 10–20（紅區）時相位角 θ &lt; 3°–6°，極小 LCR 誤差 δθ 會透過 D·δθ 劇烈炸毀雙頻校正！",
+      plotCTitleIg: "圖 C｜DC I<sub>g</sub>–V<sub>g</sub> 實測曲線 vs. AC 微分電導 G<sub>ox</sub> 轉換對照（對數 Y 軸）",
+      plotCSubIg: "紅線 G<sub>ox</sub> = ∂J<sub>g</sub>/∂V<sub>ox</sub> = (ln10/S<sub>J</sub>)·J<sub>g</sub> 比靜態割線 |J<sub>g</sub>/V<sub>ox</sub>|（橘虛線）高 5–10×；高漏電下端點斜率會受 R<sub>s</sub> 壓縮！",
+      plotCTitleVsplit: "圖 C｜極高漏電基板吃壓分配 V<sub>int</sub> vs. V<sub>sub</sub> × Roll-off 耦合驗證",
+      plotCSubVsplit: "紅色陰影為基板吃掉的跨壓 V<sub>sub</sub> = I<sub>g</sub>·R<sub>sub</sub>；當 γ = R<sub>s</sub>·A·G<sub>ox</sub> 衝高，電壓傳遞率 1/(1+γ) 與電容 1/(1+γ)² 同時暴跌！",
+      pmodeSafe: "安全窗 D(V_g)",
+      pmodeIgvg: "DC I_g–V_g ↔ G_ox 轉換",
+      pmodeVsplit: "基板吃壓 V_int/V_sub",
+      legTrue: "真值 C<sub>true</sub>",
+      legCm1: "原始 C<sub>m</sub>(f<sub>1</sub>)",
+      legCm2: "原始 C<sub>m</sub>(f<sub>2</sub>)",
+      legC12: "Yang–Hu C<sub>corr,12</sub>",
+      legC23: "第3頻檢核 C<sub>corr,23</sub>",
+      legLinIdeal: "理想直線（斜率 C<sub>true</sub>）",
+      legLinFit: "f₁–f₂ 雙頻連線",
+      legLinPts: "5 頻實測點（偏離 = 假設破裂）",
+      legDf2: "低頻 D(f<sub>2</sub>)（對數左軸）",
+      legDf1: "高頻 D(f<sub>1</sub>)（對數左軸）",
+      legRsGox: "Roll-off 無因次因子 R<sub>s</sub>·A·G<sub>ox</sub>（右軸）",
+      legJgInt: "DC |J<sub>g</sub>|(V<sub>int</sub>) [A/cm²]",
+      legJgApp: "DC 端點 |J<sub>g</sub>|(V<sub>g,app</sub>)",
+      legGoxDiff: "AC 微分 G<sub>ox</sub> = ∂J<sub>g</sub>/∂V<sub>ox</sub> [S/cm²]",
+      legGchord: "誤算 |J<sub>g</sub> / V<sub>ox</sub>| [S/cm²]",
+      legVdiag: "1:1 理想無壓降 (V<sub>int</sub> = V<sub>g,app</sub>)",
+      legVint: "內部真跨壓 V<sub>int</sub> = V<sub>ox</sub>+ψ<sub>s</sub> (左軸 V)",
+      legVsub: "基板吃壓 V<sub>sub</sub> = I<sub>g</sub>·R<sub>sub</sub> (左軸 V)",
+      legEtaV: "增量傳遞率 1/(1+γ) (右軸 %)",
+      legRollRet: "C-V Roll-off 殘留 C<sub>m</sub>/C<sub>true</sub> (右軸 %)",
+      thTitle: "雙頻校正原理：3 元件簡化電路 vs 真實元件 6 大偏差源",
+      thSub: "為何 2 個頻率（4 個實數 C₁, G₁, C₂, G₂）正好解開 3 個未知數（C, G_ox, R_s）？",
+      svgLTitle: "Yang–Hu 理想 3 元件模型 (假設嚴格成立)",
+      svgLRs: "串聯 R_s",
+      svgLCox: "真電容 C_true ≈ C_ox",
+      svgLSub: "Sub",
+      svgLNote1: "1. Roll-off 機制：C_m = C / [(1+R_s·G_ox)² + (ωCR_s)²]",
+      svgLNote2: "2. 與頻率無關的 C, G_ox, R_s → 雙頻精確 0% 誤差還原",
+      svgRTitle: "真實 MOSCAP 現場：被打破假設的 6 大元兇",
+      svgRInd: "電感 L",
+      svgRNbt: "+ N_bt(ω)",
+      svgRSilc: "+ SILC漂移",
+      svgRNote1: "• L 混入 −ωL 電抗；2D R_sheet 使面積放大後等效 R_s(f) 變動",
+      svgRNote2: "• D_it / N_bt 使 C(f₁) ≠ C(f₂)；空乏區 G_ox 僅並聯 C_ox 破 3 元件",
+      svgRNote3: "• δθ 經 D²·δθ 放大；忘了 X 軸 I_g·R_s 與掃描間漂移同樣失真",
+      prStep1T: "Step 1｜利用阻抗虛部先殺掉未知串聯電阻 R<sub>s</sub>：",
+      prStep1D: "因為 R<sub>s</sub> 是純實數電阻，串聯電阻完全不改變總阻抗 Z<sub>m</sub> = R<sub>s</sub> + (G<sub>ox</sub> + jωC)<sup>−1</sup> 的虛部！",
+      eqStep1: "X_m(ω) = −Im(Z_m) = ω·C / (G_ox² + ω²C²) = 1 / [ω·C_m(1 + D_m²)]  （與 R_s 完全無關！）",
+      prStep2T: "Step 2｜化成 f² 的線性函數，再相減殺掉漏電 G<sub>ox</sub>：",
+      prStep2D: "把上式取倒數並同乘 f²，漏電項變成與頻率無關的常數截距 G<sub>ox</sub>²/(4π²C)；用兩頻相減即可消除 G<sub>ox</sub>，斜率正是 C<sub>true</sub>：",
+      prStep3T: "補充｜DC I<sub>g</sub>–V<sub>g</sub> 曲線如何精確換算 AC 小訊號 G<sub>ox</sub>？",
+      prStep3D: "AC 導納看到的 G<sub>ox</sub> 是「微分切線斜率」而非靜態割線 I<sub>g</sub>/V<sub>g</sub>：在指數區 J<sub>g</sub> ∝ 10<sup>V<sub>ox</sub>/S<sub>J</sub></sup>，切線比割線高出 <strong>k·V<sub>ox</sub> ≈ 5–10×</strong>；且強漏電區端點斜率還會被 R<sub>s</sub> 壓扁成 g<sub>ox</sub>/(1 + R<sub>s</sub>g<sub>ox</sub>)：",
+      eqStep3: "G_ox = ∂J_g / ∂V_ox = (ln 10 / S_J)·J_g  (≠ J_g / V_ox) ,   ∂I_g / ∂V_g,app = (A·G_ox) / (1 + R_s·A·G_ox)",
+      asTitle: "五大核心假設即時監控清單（隨左側旋鈕動態亮燈）",
+      asSub: "只要任何一條核心假設被打破，線性度 R² 就會下降或 C_corr,12 與第 3 頻 C_corr,23 立刻分家",
+      as1Name: "假設 ①｜嚴格集中 3 元件拓撲（無寄生電感 L）",
+      as2Name: "假設 ②｜C, G_ox, R_s 在 f₁ 與 f₂ 間與頻率無關",
+      as3Name: "假設 ③｜強累積單層電容等效（C_s ≫ C_ox）",
+      as4Name: "假設 ④｜幾何均勻單點等效（無 2D 分散式閘極 RC）",
+      as5Name: "假設 ⑤｜安全 D < 10–20、頻率拉開且修整 X 軸 I_g·R_s",
+      tblTitle: "高漏電異常與雙頻校正地雷速查總表（點擊任一列一鍵載入模擬！）",
+      tblSub: "快速對照 Roll-off vs Roll-up 成因、雙頻法會出現什麼特徵錯誤，以及工程上的正確排解對策",
+      thType: "現象 / 地雷類別",
+      thMech: "物理成因與圖形特徵",
+      thEffect: "對 Yang–Hu 雙頻校正的影響",
+      thFix: "實戰判別與排解對策",
+      passBadge: "成立 PASS",
+      failBadge: "違反 FAIL",
+      warnBadge: "注意 WARN",
+      axVg: "閘極偏壓 V_g (V)",
+      axVgCorr: "校正內部電壓 V_int = V_g − I_g·R_s (V)",
+      axC: "單位面積電容 C (μF/cm²)",
+      axF2: "頻率平方 f² (MHz²)",
+      axYlin: "f²·C_m·(1 + D_m²) [MHz²·μF/cm²]",
+      axD: "耗散因子 D = G_m / (ω·C_m)",
+      axRsG: "Roll-off 因子 R_s·A·G_ox",
+      axIgVg: "|J_g| (A/cm²) 或 G_ox (S/cm²)",
+      axVsplitL: "電壓分配 V_int / V_sub (V)",
+      axVsplitR: "傳遞率 / Roll-off 殘留 (%)",
+      safeZone: "安全窗 D < 10",
+      dangerZone: "高 D 放大誤差區 (D > 10)",
+      clipNotice: "↑ 曲線超出畫面（Roll-up 爆衝）"
+    },
+    en: {
+      docTitle: "Lab 05 | High-Leakage C-V Roll-off/Roll-up & Two-Frequency Calibration Lab",
+      navAria: "MOSCAP Interactive Physics Labs Navigation",
+      navBrand: "MOSCAP Interactive Physics Labs",
+      navHub: "Hub",
+      navLab1: "01 High-Low & Berglund",
+      navLab2: "02 Conductance",
+      navLab3: "03 Terman",
+      navLab4: "04 Freq. Dispersion",
+      navLab5: "05 Two-Freq Cal.",
+      pillLab: "Lab 05 | Yang & Hu (1999) Two-Frequency Calibration",
+      pillConv: "Convention: n-type Si (ψ<sub>s</sub> &gt; 0 accumulation) | C<sub>it</sub> = q·D<sub>it</sub>",
+      pillOffline: "100% Offline Solver & 3-Freq Cross-Check",
+      heroTitle: "High-Leakage C-V Roll-off / Roll-up Physics & Two-Frequency Calibration Lab",
+      heroSub: "Why does high gate leakage make C-V curves collapse downward (<strong>Roll-off</strong>) or rocket upward (<strong>Roll-up</strong>)? How does <strong>Yang–Hu (1999) two-frequency correction</strong> simultaneously cancel unknown <strong>R<sub>s</sub></strong> and <strong>G<sub>ox</sub></strong>? Break its <strong>5 core assumptions</strong>, trigger all <strong>6 real-world pitfalls</strong>, and audit accuracy via a 3rd frequency plus <code>f²C(1+D²)</code> linearity!",
+      presetLbl: "Presets:",
+      prIdeal: "1. Ideal 3-Element Rescue",
+      prRollup: "2. Roll-up Culprits",
+      prTraps: "3. Pitfall 1: Trap Dispersion",
+      prInd: "4. Pitfall 2: Inductance L",
+      prBadf: "5. Pitfall 3: Bad Pair + Phase",
+      prDist: "6. Pitfall 4: 2D Dist. RC",
+      prIr: "7. Pitfall 5: DC I_g·R_s Shift",
+      prSilc: "8. Pitfall 6: SILC Drift",
+      prSubeat: "9. Extreme Leak: Sub. IR+Distortion",
+      secDevice: "Geometry, Leakage & Series Resistance",
+      btnReset: "Reset Ideal",
+      lblCursor: "Gate Bias Cursor V<sub>g</sub> (Click/Drag Plot)",
+      lblEot: "Equivalent Oxide Thickness EOT",
+      lblArea: "Device Side L<sub>dev</sub> (Area A = L²)",
+      lblLeakModeTitle: "Oxide Leakage Input Basis",
+      lmodeG: "G<sub>peak</sub> (S/cm²)",
+      lmodeJ: "DC J<sub>g</sub> (A/cm²)",
+      lmodeI: "DC I<sub>g</sub> (Meas.)",
+      lblGpeak: "Peak Oxide Leakage G<sub>peak</sub> (Log)",
+      lblJgMain: "Ref. DC Density J<sub>g</sub> (Log @ V<sub>g</sub>=1V)",
+      lblIgMain: "Ref. DC Current I<sub>g</sub> (Log @ V<sub>g</sub>=1V)",
+      hintGpeak: "0.001 – 1000 S/cm² at V<sub>ox</sub> = 1.45 V (drives R<sub>s</sub>·G<sub>ox</sub> roll-off)",
+      hintJg: "0.1 mA/cm² – 316 A/cm² at internal V<sub>g</sub> = 1 V (hold J<sub>g</sub> & vary S<sub>J</sub> to see G<sub>ox</sub> jump)",
+      hintIg: "Scaled to measured I<sub>g</sub> = J<sub>g</sub>·A at V<sub>g</sub> = 1 V (area clicks preserve I<sub>g</sub>)",
+      lblSj: "DC Leakage IV Slope S<sub>J</sub>",
+      hintSj: "Steeper S<sub>J</sub> yields higher AC conductance G<sub>ox</sub> = (ln10/S<sub>J</sub>)·J<sub>g</sub> at the same DC I<sub>g</sub>",
+      convTitle: "Cursor V<sub>g</sub>: DC ↔ AC Conversion",
+      convIgLbl: "Meas. DC |I<sub>g</sub>| / |J<sub>g</sub>|",
+      convGoxLbl: "AC Differential G<sub>ox</sub>",
+      convChordLbl: "Naive |J<sub>g</sub> / V<sub>ox</sub>|",
+      convSlopeLbl: "Terminal ∂J<sub>g</sub>/∂V<sub>g,app</sub>",
+      lblRs: "Lumped Series Resistance R<sub>s</sub>",
+      secFreqMode: "Frequency Pair & LCR Meter Mode",
+      lblF1: "High Freq f<sub>1</sub>",
+      lblF2: "Low Freq f<sub>2</sub>",
+      lblF3: "3rd Freq f<sub>3</sub> Check",
+      lblMode: "LCR Equivalent Mode (Roll-off vs. Roll-up)",
+      modeCp: "Parallel C<sub>p</sub>-G<sub>p</sub>",
+      modeCs: "Series C<sub>s</sub>-R<sub>s</sub>",
+      secPitfalls: "Six Practical Pitfalls & Assumption Breakers",
+      lblTraps: "Pitfall 1 | Trap Dispersion (D<sub>it</sub> + N<sub>bt</sub>)",
+      lblInd: "Pitfall 2 | Probe Parasitic Inductance L",
+      lblPhase: "Pitfall 3 | Residual LCR Phase Error δθ",
+      lblNoise: "Add 0.25% LCR Measurement Jitter",
+      lblRsheet: "Pitfall 4 | 2D Gate Sheet Resistance R<sub>sheet</sub>",
+      lblIrDrop: "Pitfall 5 | Strong DC I<sub>g</sub>·R<sub>s</sub> X-Axis Shift",
+      lblIrFix: "Apply V<sub>int</sub> = V<sub>g</sub> − I<sub>g</sub>·R<sub>s</sub> X-Axis Fix",
+      lblDrift: "Pitfall 6 | Inter-Sweep SILC / Thermal Drift",
+      offText: "OFF",
+      onText: "ON",
+      kpi1Lbl: "Restored C<sub>corr,12</sub> vs. True C<sub>true</sub>",
+      kpi2Lbl: "3rd-Freq Cross-Check & R²",
+      kpi3Lbl: "Cursor D(f<sub>2</sub>) & Phase Angle θ",
+      kpi4Lbl: "Extracted Parasitics R<sub>s,ext</sub> / G<sub>ox,ext</sub>",
+      plotATitle: "Plot A | Raw Roll-off / Roll-up C-V vs. Two-Freq Restored & 3rd-Freq Check",
+      plotASub: "Area-normalized C (μF/cm²) vs. Gate Bias (click or drag to move V<sub>g</sub> cursor)",
+      plotBTitle: "Plot B | Yang–Hu Linearity Proof: f²·C<sub>m</sub>(1+D<sub>m</sub>²) vs. f²",
+      plotBSub: "5-frequency check at cursor V<sub>g</sub>: slope = C<sub>true</sub>, intercept = G<sub>ox</sub>²/(4π²C<sub>true</sub>)",
+      plotCTitle: "Plot C | Safe Operating Window: Dissipation D(V<sub>g</sub>) & Roll-off Factor R<sub>s</sub>·G<sub>ox</sub>",
+      plotCSub: "When D &gt; 10–20 (red zone), phase θ &lt; 3°–6° and tiny δθ errors blow up via D·δθ!",
+      plotCTitleIg: "Plot C | DC I<sub>g</sub>–V<sub>g</sub> Curve vs. AC Differential Conductance G<sub>ox</sub> (Log Y)",
+      plotCSubIg: "Red AC G<sub>ox</sub> = ∂J<sub>g</sub>/∂V<sub>ox</sub> = (ln10/S<sub>J</sub>)·J<sub>g</sub> lies 5–10× above naive |J<sub>g</sub>/V<sub>ox</sub>| (amber dashed); high R<sub>s</sub> compresses terminal ∂I<sub>g</sub>/∂V<sub>g,app</sub>!",
+      plotCTitleVsplit: "Plot C | Substrate Voltage Eating V<sub>int</sub> vs. V<sub>sub</sub> & Roll-Off Coupling",
+      plotCSubVsplit: "Red shading shows voltage eaten by the substrate (V<sub>sub</sub> = I<sub>g</sub>·R<sub>sub</sub>); rising γ = R<sub>s</sub>·A·G<sub>ox</sub> crushes both transfer ratio 1/(1+γ) and C<sub>m</sub>/C<sub>true</sub>!",
+      pmodeSafe: "Safe Window D(V_g)",
+      pmodeIgvg: "DC I_g–V_g ↔ G_ox",
+      pmodeVsplit: "Substrate V_int/V_sub",
+      legTrue: "True C<sub>true</sub>",
+      legCm1: "Raw C<sub>m</sub>(f<sub>1</sub>)",
+      legCm2: "Raw C<sub>m</sub>(f<sub>2</sub>)",
+      legC12: "Yang–Hu C<sub>corr,12</sub>",
+      legC23: "3rd-Freq C<sub>corr,23</sub>",
+      legLinIdeal: "Ideal Line (Slope C<sub>true</sub>)",
+      legLinFit: "f₁–f₂ Two-Freq Line",
+      legLinPts: "5 Measured Points (Bend = Violation)",
+      legDf2: "Low-Freq D(f<sub>2</sub>) (Left Log Axis)",
+      legDf1: "High-Freq D(f<sub>1</sub>) (Left Log Axis)",
+      legRsGox: "Roll-off Driver R<sub>s</sub>·A·G<sub>ox</sub> (Right Axis)",
+      legJgInt: "DC |J<sub>g</sub>|(V<sub>int</sub>) [A/cm²]",
+      legJgApp: "Terminal |J<sub>g</sub>|(V<sub>g,app</sub>)",
+      legGoxDiff: "AC G<sub>ox</sub> = ∂J<sub>g</sub>/∂V<sub>ox</sub> [S/cm²]",
+      legGchord: "Naive |J<sub>g</sub> / V<sub>ox</sub>| [S/cm²]",
+      legVdiag: "Ideal 1:1 (V<sub>sub</sub> = 0)",
+      legVint: "Internal V<sub>int</sub> (Left V)",
+      legVsub: "Substrate Drop V<sub>sub</sub> = I<sub>g</sub>·R<sub>sub</sub> (Left V)",
+      legEtaV: "dV<sub>int</sub>/dV<sub>app</sub> = 1/(1+γ) (Right %)",
+      legRollRet: "Roll-off C<sub>m</sub>/C<sub>true</sub> (Right %)",
+      thTitle: "Two-Frequency Principle: 3-Element Lumped Model vs. 6 Real-World Deviations",
+      thSub: "How do 2 frequencies (4 real numbers C₁, G₁, C₂, G₂) uniquely solve 3 unknowns (C, G_ox, R_s)?",
+      svgLTitle: "Yang–Hu 3-Element Model (Assumptions Hold)",
+      svgLRs: "Series R_s",
+      svgLCox: "True Cap C_true ≈ C_ox",
+      svgLSub: "Sub",
+      svgLNote1: "1. Roll-off: C_m = C / [(1+R_s·G_ox)² + (ωCR_s)²]",
+      svgLNote2: "2. Freq-invariant C, G_ox, R_s -> exact 0% recovery",
+      svgRTitle: "Real MOSCAP: 6 Pitfalls Breaking the Model",
+      svgRInd: "Ind. L",
+      svgRNbt: "+ N_bt(ω)",
+      svgRSilc: "+ SILC Drift",
+      svgRNote1: "• L adds -ωL reactance; 2D R_sh distorts large-pad R_s(f)",
+      svgRNote2: "• D_it/N_bt make C(f₁)≠C(f₂); depletion G_ox shunts C_ox",
+      svgRNote3: "• δθ scales via D²·δθ; DC I_g·R_s & SILC drift skew C-V",
+      prStep1T: "Step 1 | Eliminate unknown R<sub>s</sub> using imaginary impedance X<sub>m</sub>:",
+      prStep1D: "Since R<sub>s</sub> is purely real, it never enters the imaginary part of Z<sub>m</sub> = R<sub>s</sub> + (G<sub>ox</sub> + jωC)<sup>−1</sup>!",
+      prStep2T: "Step 2 | Linearize in f² and subtract two frequencies to cancel G<sub>ox</sub>:",
+      prStep2D: "Inverting X<sub>m</sub> and multiplying by f² turns leakage into a freq-independent intercept G<sub>ox</sub>²/(4π²C); subtraction leaves pure C<sub>true</sub>:",
+      eqStep1: "X_m(ω) = −Im(Z_m) = ω·C / (G_ox² + ω²C²) = 1 / [ω·C_m(1 + D_m²)]  (completely independent of R_s!)",
+      prStep3T: "Note | Converting a DC I_g–V_g Curve into AC Conductance G_ox",
+      prStep3D: "Small-signal LCR admittance senses the <strong>differential slope</strong> G_ox = ∂J_g/∂V_ox, not the DC chord J_g/V_ox. For exponential tunneling J_g ∝ 10^(V_ox/S_J), tangent exceeds chord by <strong>k·V_ox ≈ 5–10×</strong>, while terminal slope is compressed by R_s into g_ox/(1+R_s·g_ox):",
+      eqStep3: "G_ox = ∂J_g / ∂V_ox = (ln 10 / S_J)·J_g  (≠ J_g / V_ox) ,   ∂I_g / ∂V_g,app = (A·G_ox) / (1 + R_s·A·G_ox)",
+      asTitle: "Five Core Assumptions Live Monitor (Updates Dynamically)",
+      asSub: "Breaking any assumption bends Plot B linearity R² or splits C_corr,12 from the 3rd-frequency check C_corr,23",
+      as1Name: "Assumption 1 | Strict 3-Element Lumped Topology (No L)",
+      as2Name: "Assumption 2 | Freq-Independent C, G_ox, R_s & Zero Drift",
+      as3Name: "Assumption 3 | Strong Accumulation Regime (C_s >> C_ox)",
+      as4Name: "Assumption 4 | Uniform 1D Potential (No 2D Gate RC)",
+      as5Name: "Assumption 5 | Safe D < 10–20, Well-Spaced Pair & IR-Drop Fix",
+      tblTitle: "High-Leakage & Two-Frequency Calibration Reference Table (Click Any Row to Simulate!)",
+      tblSub: "Compare Roll-off vs. Roll-up mechanisms, resulting Yang–Hu artifacts, and practical engineering remedies",
+      thType: "Phenomenon / Pitfall",
+      thMech: "Physical Mechanism & Signature",
+      thEffect: "Impact on Yang–Hu Calibration",
+      thFix: "Diagnostic & Engineering Fix",
+      passBadge: "PASS",
+      failBadge: "VIOLATED",
+      warnBadge: "CAUTION",
+      axVg: "Gate Voltage V_g (V)",
+      axVgCorr: "IR-Corrected Internal Voltage V_int = V_g − I_g·R_s (V)",
+      axC: "Normalized Cap C (μF/cm²)",
+      axF2: "Squared Frequency f² (MHz²)",
+      axYlin: "f²·C_m·(1 + D_m²) [MHz²·μF/cm²]",
+      axD: "Dissipation Factor D = G_m / (ω·C_m)",
+      axRsG: "Roll-off Factor R_s·A·G_ox",
+      axIgVg: "|J_g| (A/cm²) or G_ox (S/cm²)",
+      axVsplitL: "Voltage Split V_int / V_sub (V)",
+      axVsplitR: "Transfer / Roll-off (%)",
+      safeZone: "Safe Window D < 10",
+      dangerZone: "High-D Amplification Zone (D > 10)",
+      clipNotice: "↑ Curve off-scale (Roll-up blowout)"
+    }
+  };
+
+  const TABLE_ROWS = [
+    {
+      preset: "ideal", tagClass: "tag-rolloff",
+      zh: {
+        tag: "Roll-off 經典機制",
+        title: "高漏電 × R<sub>s</sub> 聯手反折下墜",
+        mech: "平行模式下 C<sub>m</sub> = C<sub>ox</sub> / [(1+R<sub>s</sub>G<sub>ox</sub>)² + (ωC<sub>ox</sub>R<sub>s</sub>)²]。即使 R<sub>s</sub>=0 時純漏電不壓低 C<sub>m</sub>，但與 R<sub>s</sub> 相乘會在低頻就出現 (1+R<sub>s</sub>G<sub>ox</sub>)<sup>−2</sup> 劇烈崩跌！",
+        effect: "只要符合五大假設，Yang–Hu 雙頻校正精確還原真實 C<sub>ox</sub>（誤差 &lt; 0.05%），Plot B 呈現完美直線（R² = 1.0000）。",
+        fix: "使用 Cp-Gp 模式於強累積區測 3 頻驗證（C<sub>12</sub> ≈ C<sub>23</sub>），並用縮小元件面積降低 R<sub>s</sub>·A。"
+      },
+      en: {
+        tag: "Classic Roll-off",
+        title: "High G_ox × R_s Multiplier Collapse",
+        mech: "In Cp-Gp mode, C_m = C_ox / [(1+R_s·G_ox)² + (ωC_ox·R_s)²]. Pure G_ox with R_s=0 never drops C_m, but multiplying with R_s triggers severe (1+R_s·G_ox)^(-2) collapse even at low frequency.",
+        effect: "When all 5 assumptions hold, Yang–Hu recovers exact C_ox (<0.05% error) with R² = 1.0000.",
+        fix: "Measure Cp-Gp in strong accumulation, cross-check a 3rd frequency, and shrink area to reduce R_s·A."
+      }
+    },
+    {
+      preset: "rollup", tagClass: "tag-rollup",
+      zh: {
+        tag: "Roll-up 兩大元兇",
+        title: "C<sub>s</sub>-R<sub>s</sub> 串聯模式 / QSCV / 正相位誤差",
+        mech: "① LCR 誤設串聯模式 C<sub>s</sub>=C<sub>p</sub>(1+D²) 隨 D² 沖天；② QSCV 疊加 I<sub>leak</sub>/(dV/dt)；③ 高 D 下正相位誤差 +δθ 透過 (1+D·δθ) 讓 C<sub>m</sub> 暴衝！",
+        effect: "誤把 C<sub>s</sub>-R<sub>s</sub> 數據餵入 Yang–Hu 公式或正 δθ 過大，會讓修正電容嚴重發散或翻負。",
+        fix: "務必改回平行 C<sub>p</sub>-G<sub>p</sub> 模式、捨棄 QSCV、重做 Open/Short 相位校準並控制 D &lt; 10。"
+      },
+      en: {
+        tag: "Roll-up Culprits",
+        title: "C_s-R_s Series Mode / QSCV / +δθ Phase Error",
+        mech: "(1) Series mode C_s=C_p(1+D²) skyrockets as D²; (2) QSCV adds I_leak/(dV/dt); (3) Positive phase offset +δθ amplifies via (1 + D·δθ)!",
+        effect: "Feeding C_s-R_s into Yang–Hu or excessive +δθ corrupts extracted C_corr wildly.",
+        fix: "Switch to parallel Cp-Gp mode, abandon QSCV, re-run Open/Short phase calibration, and keep D < 10."
+      }
+    },
+    {
+      preset: "traps", tagClass: "tag-pitfall",
+      zh: {
+        tag: "地雷 1｜Trap 色散",
+        title: "存在介面態 D<sub>it</sub> 與邊界陷阱 N<sub>bt</sub>",
+        mech: "真實陷阱讓 C(f₁) ≠ C(f₂) 且空乏區漏電僅並聯 C<sub>ox</sub>，打破「元件與頻率無關＋3 元件拓撲」假設。",
+        effect: "Yang–Hu 把真 N<sub>bt</sub> 當寄生扣減造成 Plot B 彎曲與 C<sub>12</sub> ≠ C<sub>23</sub>，空乏區 D<sub>it</sub> 駝峰亦會被扭曲或削平。",
+        fix: "用第 3 頻檢核與變面積（1× ↔ 4×）區分：縮面積仍不消且 R² 彎曲即為真陷阱色散！"
+      },
+      en: {
+        tag: "Pitfall 1 | Traps",
+        title: "Interface (D_it) & Border Traps (N_bt)",
+        mech: "Real traps make C(f₁) ≠ C(f₂), and depletion leakage shunts C_ox only, violating frequency-invariance and the 3-element circuit.",
+        effect: "Yang–Hu subtracts real trap dispersion as parasitics, bending Plot B and splitting C_12 vs. C_23.",
+        fix: "Verify with a 3rd frequency & area scaling: area-invariant dispersion that fails Yang–Hu is genuine N_bt / D_it."
+      }
+    },
+    {
+      preset: "inductance", tagClass: "tag-pitfall",
+      zh: {
+        tag: "地雷 2｜寄生電感",
+        title: "探針電感 L 在 MHz 高頻顯現",
+        mech: "高頻串聯 +jωL 電抗部分抵消負容抗，使實測 C<sub>m</sub> 在高頻異常上翹甚至衝近自諧振。",
+        effect: "Yang–Hu 系統性高估 C<sub>true</sub>（低估 EOT），且越接近高頻越嚴重、C<sub>12</sub> ≠ C<sub>23</sub>。",
+        fix: "執行完整 Short 去嵌、降低 f₁ 至 500 kHz–1 MHz，或改採含 L 的 4 元件 3 頻法（Luo–Ma 2000）。"
+      },
+      en: {
+        tag: "Pitfall 2 | Inductance",
+        title: "Parasitic Probe Inductance L at MHz",
+        mech: "Series +jωL reactance offsets capacitive reactance at high f, pushing raw C_m upward toward self-resonance.",
+        effect: "Yang–Hu systematically overestimates C_true (underestimating EOT) and breaks 3rd-freq consistency.",
+        fix: "Perform rigorous Short de-embedding, lower f₁, or adopt 4-element 3-frequency extraction."
+      }
+    },
+    {
+      preset: "badfreq", tagClass: "tag-pitfall",
+      zh: {
+        tag: "地雷 3｜頻配＋高 D",
+        title: "f₁/f₂ 太近或低頻 D 過大（D &gt; 20）",
+        mech: "f₁≈f₂ 使分母 (f₁²−f₂²) 逼近零；低頻 D₂ 過高時微弱 δθ 經 D₂² 放大百倍，雜訊瞬間炸成刺蝟！",
+        effect: "校正曲線劇烈震盪、出現負值或荒謬尖峰，完全喪失可信度。",
+        fix: "挑選 f₁/f₂ ≈ 2–5× 且確保累積區 D(f₂) &lt; 10（多測第 3 頻檢驗穩定性）。"
+      },
+      en: {
+        tag: "Pitfall 3 | Freq & High-D",
+        title: "Close f₁/f₂ Pair or Excessive D (> 20)",
+        mech: "Close f₁≈f₂ shrinks (f₁²−f₂²); huge D₂ squares tiny phase offsets δθ into massive errors.",
+        effect: "Restored curve explodes with wild noise spikes or unphysical negative capacitance.",
+        fix: "Choose f₁/f₂ ≈ 2–5× and raise f₂ so that D(f₂) < 10 in strong accumulation."
+      }
+    },
+    {
+      preset: "dist2d", tagClass: "tag-pitfall",
+      zh: {
+        tag: "地雷 4｜2D 閘極 RC",
+        title: "大面積 × 高薄層電阻 R<sub>sheet</sub> 分散效應",
+        mech: "當 R<sub>sheet</sub>·G<sub>ox</sub>·L² ≳ 1 時，訊號沿閘極還沒傳到遠端就已漏光，等效 R<sub>s</sub>(f) 本身隨頻率改變！",
+        effect: "集中 3 元件模型徹底失效，Yang–Hu 校正後仍然嚴重偏低 Roll-off！",
+        fix: "將元件邊長從 200 μm 縮小至 20 μm（使 L² 降 100 倍），集中等效假設立刻恢復成立！"
+      },
+      en: {
+        tag: "Pitfall 4 | 2D Gate RC",
+        title: "Large Area × High Sheet Resistance R_sheet",
+        mech: "When R_sheet·G_ox·L² ≳ 1, current leaks out along the gate before reaching the far edge, making effective R_s(f) frequency-dependent.",
+        effect: "Lumped 3-element model breaks; Yang–Hu still severely underestimates C_ox even after correction.",
+        fix: "Shrink device side from 200 μm to 20 μm (100× drop in L²) to restore uniform lumped behavior instantly!"
+      }
+    },
+    {
+      preset: "irdrop", tagClass: "tag-pitfall",
+      zh: {
+        tag: "地雷 5｜X 軸壓降",
+        title: "只修 Y 軸電容，忘修 X 軸 I<sub>g</sub>·R<sub>s</sub> 壓降",
+        mech: "強漏電 I<sub>g</sub> 達 mA 級時，跨在 R<sub>s</sub> 上的直流壓降 I<sub>g</sub>·R<sub>s</sub> 讓實際內部電壓 V<sub>int</sub> 落後於外部 V<sub>g</sub>！",
+        effect: "Y 軸雖已還原 C<sub>ox</sub>，整條累積段卻被水平向右拉伸變形，誤判 V<sub>FB</sub> 與 EOT 爬升斜率。",
+        fix: "勾選右側「V<sub>int</sub> = V<sub>g</sub> − I<sub>g</sub>·R<sub>s</sub>」同步修正 X 軸（R<sub>s</sub> 可由雙頻或四端法抽出）。"
+      },
+      en: {
+        tag: "Pitfall 5 | X-Axis IR",
+        title: "Fixing Capacitance Y-Axis but Ignoring I_g·R_s",
+        mech: "mA-level DC leakage creates a large I_g·R_s voltage drop, so internal bias V_int lags applied V_g.",
+        effect: "Even with Y-axis capacitance restored, the accumulation curve appears stretched along X-axis.",
+        fix: "Apply X-axis IR-drop correction V_int = V_g − I_g·R_s using the extracted R_s."
+      }
+    },
+    {
+      preset: "silc", tagClass: "tag-pitfall",
+      zh: {
+        tag: "地雷 6｜掃描間漂移",
+        title: "f₁ 與 f₂ 之間元件發生 SILC / 自熱退化",
+        mech: "強漏電長時間掃描產生的焦耳發熱或 SILC 使 f₂ 掃描時的 G<sub>ox</sub> 與 f₁ 不同（不再同一個元件）。",
+        effect: "分子中的 G<sub>ox</sub>(f₁)² − G<sub>ox</sub>(f₂)² 無法抵消，在 C<sub>corr</sub> 中留下劇烈偏差。",
+        fix: "採用「同一 V<sub>g</sub> 點瞬間切換多頻」的點對點掃描模式，將掃描間漂移降至最低。"
+      },
+      en: {
+        tag: "Pitfall 6 | SILC Drift",
+        title: "Inter-Sweep SILC / Self-Heating Drift",
+        mech: "Joule heating or stress-induced leakage (SILC) alters G_ox between separate f₁ and f₂ voltage sweeps.",
+        effect: "G_ox(f₁)² and G_ox(f₂)² fail to cancel in subtraction, corrupting restored C_corr.",
+        fix: "Use stepped-bias multi-frequency spot switching at each V_g point rather than separate slow sweeps."
+      }
+    },
+    {
+      preset: "subeat", tagClass: "tag-pitfall",
+      zh: {
+        tag: "極限耦合｜基板吃壓+失真",
+        title: "漏電過高吃掉內部跨壓 × Roll-off × D 放大失真",
+        mech: "大電流讓基板吃掉 30%+ 跨壓 (V<sub>sub</sub> = I<sub>g</sub>R<sub>sub</sub>)，且相同因子 γ = R<sub>s</sub>AG<sub>ox</sub> 同時把增量壓降壓剩 1/(1+γ)、把 C-V roll-off 壓成 1/(1+γ)²！",
+        effect: "純理論 (δθ=0°) 雖可修回飢餓點 V<sub>int</sub> 處的電容，但實務上因 D 被 (1+γ) 放大至 > 25 且累積區吃不飽，微弱相位誤差 δθ=0.08° 立刻讓雙頻誤差爆衝 +20%！",
+        fix: "將元件邊長從 100 μm 縮至 20 μm（使 γ 與 V<sub>sub</sub> 同步驟降 25 倍），同時治好基板吃壓、Roll-off 與相位誤差爆炸！"
+      },
+      en: {
+        tag: "Coupled | Sub. IR + Error",
+        title: "Substrate Voltage Eating × Roll-Off × D-Amplified Distortion",
+        mech: "Extreme leakage drops >30% voltage across the substrate (V<sub>sub</sub> = I<sub>g</sub>R<sub>sub</sub>); the same γ = R<sub>s</sub>AG<sub>ox</sub> shrinks dV<sub>int</sub>/dV<sub>app</sub> to 1/(1+γ) and C<sub>m</sub> to 1/(1+γ)²!",
+        effect: "At δθ=0° Yang–Hu still fits the starved V<sub>int</sub>, but since D scales by (1+γ) > 25, a tiny δθ = 0.08° blows up C<sub>corr,12</sub> by ~20% while clamping max V<sub>int</sub>!",
+        fix: "Shrink device side from 100 μm to 20 μm (25× drop in γ and V<sub>sub</sub>) to cure voltage starvation, roll-off, and phase distortion together!"
+      }
+    }
+  ];
+
+  // ==================== Complex Math & Physics Helpers ====================
+  function cDiv(ar, ai, br, bi) {
+    const d = br * br + bi * bi + 1e-60;
+    return [(ar * br + ai * bi) / d, (ai * br - ar * bi) / d];
+  }
+  function cInv(re, im) {
+    return cDiv(1.0, 0.0, re, im);
+  }
+
+  function evalCs(psiS) {
+    const us = Math.max(-42, Math.min(25, psiS / Vt));
+    if (Math.abs(us) < 1e-5) {
+      return {
+        Qs: (-EPSSI * psiS) / (Math.SQRT2 * LD),
+        CsHF: EPSSI / (Math.SQRT2 * LD),
+        ns: ND
+      };
+    }
+    const expUs = Math.exp(Math.min(us, 35));
+    const expMUs = Math.exp(Math.min(-us, 42));
+    const fTot = Math.sqrt(Math.max(1e-30, (expUs - us - 1.0) + EXP_M2UF * (expMUs + us - 1.0)));
+    const Qs = -Math.sign(psiS) * PREF_Q * fTot;
+    const CsLF = (PREF_C * Math.abs((expUs - 1.0) - EXP_M2UF * (expMUs - 1.0))) / fTot;
+    const usC = Math.max(us, -2.0 * UF);
+    const expUsC = Math.exp(Math.min(usC, 35));
+    const fMajC = Math.sqrt(Math.max(1e-30, expUsC - usC - 1.0));
+    const CsMaj = (PREF_C * Math.abs(expUsC - 1.0)) / fMajC;
+    const CsHF = Math.min(CsMaj, CsLF);
+    const ns = Math.min(8e19, ND * Math.exp(Math.min(us, 25)));
+    return { Qs, CsHF, ns };
+  }
+
+  function evalDit(psiS, trapsScale) {
+    if (trapsScale <= 0) return 0.0;
+    const EF_surf = 1.12 - Vt * UF + psiS;
+    const u = Math.max(0.0, Math.min(1.12, EF_surf));
+    const uShape = 1.0 + 1.8 * Math.pow((u - 0.56) / 0.56, 2);
+    const hump = 2.6 * Math.exp(-Math.pow((u - 0.72) / 0.14, 2));
+    return trapsScale * 2.2e12 * (uShape + hump);
+  }
+
+  // Compute oxide differential conductance G_ox (S/cm^2) and DC current density I_g (A/cm^2)
+  const LEAK_VREF = 1.45;
+  function leakKpos(sjVdec) {
+    return Math.LN10 / Math.max(0.15, sjVdec || 0.68);
+  }
+  function leakAlpha(sjVdec) {
+    const k = leakKpos(sjVdec);
+    return (1.0 - Math.exp(-k * LEAK_VREF)) / k;
+  }
+  function formatCurrent(amps) {
+    const a = Math.abs(amps);
+    if (a < 1e-12) return "0 A";
+    if (a < 1e-9) return (amps * 1e12).toFixed(1) + " pA";
+    if (a < 1e-6) return (amps * 1e9).toFixed(1) + " nA";
+    if (a < 1e-3) return (amps * 1e6).toFixed(1) + " μA";
+    if (a < 1) return (amps * 1e3).toFixed(2) + " mA";
+    return amps.toFixed(2) + " A";
+  }
+  function formatCurrDensity(j) {
+    const a = Math.abs(j);
+    if (a < 1e-9) return "0 A/cm²";
+    if (a < 1e-3) return (j * 1e3).toFixed(2) + " mA/cm²";
+    if (a < 10) return j.toFixed(2) + " A/cm²";
+    return j.toFixed(1) + " A/cm²";
+  }
+
+  function evalLeakage(Vox, Gpeak, driftMult, sjVdec = 0.68) {
+    if (Gpeak <= 0) return { Gox: 0.0, Ig: 0.0 };
+    const kPos = leakKpos(sjVdec);
+    const vRef = LEAK_VREF;
+    const gNegScale = 0.03;
+    const kNeg = 1.8;
+    const vNegRef = 1.1;
+
+    const Gpos = Math.exp(kPos * (Math.min(Vox, 2.5) - vRef));
+    const Gneg = gNegScale * Math.exp(kNeg * (Math.min(-Vox, 2.5) - vNegRef));
+    const Gox = Gpeak * driftMult * (Gpos + Gneg);
+
+    // Exact integral from 0 to Vox for physically consistent DC leakage current
+    const Ipos = (Math.exp(kPos * (Math.min(Vox, 2.5) - vRef)) - Math.exp(-kPos * vRef)) / kPos;
+    const Ineg = (gNegScale * (Math.exp(kNeg * (Math.min(-Vox, 2.5) - vNegRef)) - Math.exp(-kNeg * vNegRef))) / (-kNeg);
+    const Ig = Gpeak * driftMult * (Ipos + Ineg);
+    return { Gox, Ig };
+  }
+
+  function voxAtVg1(eotNm) {
+    const Cox = EPS_OX / (eotNm * 1e-7);
+    let lo = 0.0, hi = 0.45;
+    for (let it = 0; it < 24; it++) {
+      const mid = 0.5 * (lo + hi);
+      const vint = mid - evalCs(mid).Qs / Cox;
+      if (vint < 1.0) lo = mid; else hi = mid;
+    }
+    return 1.0 - 0.5 * (lo + hi);
+  }
+  function leakAlphaVg1(eotNm, sjVdec) {
+    return evalLeakage(voxAtVg1(eotNm), 1.0, 1.0, sjVdec).Ig;
+  }
+
+  function simulateDevice(cfg) {
+    const Cox = EPS_OX / (cfg.eotNm * 1e-7); // F/cm^2
+    const L_cm = cfg.areaUm * 1e-4;
+    const A = L_cm * L_cm;
+    const Gpeak = Math.pow(10, cfg.logGpeak);
+    const trapsScale = cfg.trapsOn ? (cfg.trapsVal / 100.0) : 0.0;
+    const NbtPeak = trapsScale * 3.5e20; // cm^-3 eV^-1
+    const L_H = cfg.indNh * 1e-9;
+    const dThetaRad = (cfg.phaseDeg * Math.PI) / 180.0;
+
+    // Physical High-k stack for Strang-Split N_bt solver
+    const EPS_HK = 9.0 * EPS0;
+    const T_PHYS_CM = EPS_HK / Cox;
+    const twoKappa = 5.4e7;
+    const N_SLICE = 20;
+    const dx = T_PHYS_CM / N_SLICE;
+
+    // Non-uniform psiS grid covering inversion to strong accumulation
+    const psiMin = -2.0 * PHIB - 0.14;
+    const psiMax = 0.305;
+    const N_RAW = 140;
+    const psiGrid = [];
+    for (let i = 0; i <= N_RAW; i++) {
+      const s = 0.5 - 0.5 * Math.cos((Math.PI * i) / N_RAW);
+      psiGrid.push(psiMin + (psiMax - psiMin) * s);
+    }
+
+    // DC Q_it integration for realistic stretch-out when trapsOn
+    const QitGrid = new Float64Array(psiGrid.length);
+    for (let i = 1; i < psiGrid.length; i++) {
+      const pMid = 0.5 * (psiGrid[i - 1] + psiGrid[i]);
+      const dPsi = psiGrid[i] - psiGrid[i - 1];
+      QitGrid[i] = QitGrid[i - 1] - Q * evalDit(pMid, trapsScale) * dPsi;
+    }
+    let midIdx = 0;
+    for (let i = 0; i < psiGrid.length; i++) {
+      if (psiGrid[i] >= -PHIB) { midIdx = i; break; }
+    }
+    const QitRef = QitGrid[midIdx];
+    for (let i = 0; i < psiGrid.length; i++) QitGrid[i] -= QitRef;
+
+    const raw = [];
+    const evalFreqs = [cfg.f1, cfg.f2, cfg.f3];
+    const maxEvalF = Math.max(cfg.f1, cfg.f2, cfg.f3);
+    const probeFreqs = maxEvalF > 2e6
+      ? [5e5, 1e6, 2e6, 3.5e6, maxEvalF]
+      : PROBE_FREQS;
+    const allFreqs = Array.from(new Set([...evalFreqs, ...probeFreqs])).sort((a, b) => a - b);
+
+    function solveFreqAtPsi(psiS, sc, DitVal, QitVal, f, freqTagIdx, isF2Drift) {
+      const w = 2.0 * Math.PI * f;
+      const Vint = psiS - (sc.Qs + QitVal) / Cox;
+      const Vox = Vint - psiS;
+      const driftMult = isF2Drift ? (1.0 + cfg.driftPct / 100.0) : 1.0;
+      const { Gox, Ig } = evalLeakage(Vox, Gpeak, driftMult, cfg.sjVdec);
+
+      // 1) Semiconductor admittance y0 (per cm^2)
+      let g0 = 0.0;
+      let b0 = w * sc.CsHF;
+      if (DitVal > 0) {
+        const tauIt = 1.0 / Math.max(1e-12, 1.2e-16 * VTH * sc.ns);
+        const wt = w * tauIt;
+        if (wt < 1e-4) {
+          b0 += w * Q * DitVal;
+        } else {
+          g0 += (Q * DitVal / (2.0 * tauIt)) * Math.log(1.0 + wt * wt);
+          b0 += (Q * DitVal / wt) * Math.atan(wt);
+        }
+      }
+
+      // 2) Oxide capacitive / N_bt stack
+      const wAcc = 1.0 / (1.0 + Math.exp(-(psiS - 0.05) / 0.04)); // ~1 in accumulation, ~0 in depletion
+      let yr = g0;
+      let yi = b0;
+
+      // Depletion fraction of G_ox parallels C_ox ONLY (before combining with C_s)
+      const gOxDepl = Gox * (1.0 - wAcc);
+      const gOxAcc = Gox * wAcc;
+
+      if (NbtPeak > 0) {
+        const halfSliceZ = (0.5 * dx) / (w * EPS_HK);
+        const accWeight = 1.0 / (1.0 + Math.exp(-(psiS + 0.08) / 0.07));
+        const NbtEff = NbtPeak * (0.20 + 0.80 * accWeight);
+        const tau0Base = 1.0 / Math.max(1e-12, 8.0e-20 * VTH * sc.ns);
+        for (let s = 0; s < N_SLICE; s++) {
+          const xMid = (s + 0.5) * dx;
+          const tauX = tau0Base * Math.exp(twoKappa * xMid);
+          const wt = w * tauX;
+          const dT = 1.0 + wt * wt;
+          const srcR = (w * wt * Q * NbtEff) / dT;
+          const srcI = (w * Q * NbtEff) / dT;
+          let [zr, zi] = cInv(yr, yi);
+          zi -= halfSliceZ;
+          [yr, yi] = cInv(zr, zi);
+          yr += dx * srcR;
+          yi += dx * srcI;
+          [zr, zi] = cInv(yr, yi);
+          zi -= halfSliceZ;
+          [yr, yi] = cInv(zr, zi);
+        }
+        if (gOxDepl > 0) yr += gOxDepl;
+      } else {
+        const [zSr, zSi] = cInv(yr, yi);
+        const [zOxr, zOxi] = cInv(gOxDepl, w * Cox);
+        [yr, yi] = cInv(zSr + zOxr, zSi + zOxi);
+      }
+
+      // In strong accumulation, majority carrier sheet shunts C_s so G_ox parallels total capacitance
+      yr += gOxAcc;
+
+      // 3) Scale to area A & optionally solve 16-segment 2D distributed gate RC ladder
+      let YtotR, YtotI;
+      if (cfg.rsheet > 0) {
+        const N_SEG = 16;
+        const dA = A / N_SEG;
+        const dR = cfg.rsheet / N_SEG; // Square LxL contacted along one edge -> R_total_sheet = R_sheet
+        let yLadR = 0.0, yLadI = 0.0;
+        for (let k = N_SEG - 1; k >= 0; k--) {
+          yLadR += yr * dA;
+          yLadI += yi * dA;
+          const [zLr, zLi] = cInv(yLadR, yLadI);
+          [yLadR, yLadI] = cInv(zLr + dR, zLi);
+        }
+        YtotR = yLadR;
+        YtotI = yLadI;
+      } else {
+        YtotR = yr * A;
+        YtotI = yi * A;
+      }
+
+      // 4) Add lumped R_s and parasitic inductance L
+      const [ZintR, ZintI] = cInv(YtotR, YtotI);
+      const ZmR = ZintR + cfg.rsOhm;
+      const ZmI = ZintI + w * L_H;
+      let [YmR, YmI] = cInv(ZmR, ZmI);
+
+      // 5) Apply LCR residual phase calibration error δθ & deterministic measurement jitter
+      if (Math.abs(dThetaRad) > 1e-9 || cfg.noiseOn) {
+        const jP = cfg.noiseOn ? (0.0025 * Math.sin(freqTagIdx * 29.7 + psiS * 53.1)) : 0.0;
+        const jTheta = cfg.noiseOn ? (0.0007 * Math.cos(freqTagIdx * 43.3 + psiS * 37.9)) : 0.0;
+        const dTot = dThetaRad + jTheta;
+        const cosT = Math.cos(dTot);
+        const sinT = Math.sin(dTot);
+        const rRot = (YmR * cosT - YmI * sinT) * (1.0 + jP);
+        const iRot = (YmI * cosT + YmR * sinT) * (1.0 + jP);
+        YmR = rRot;
+        YmI = iRot;
+      }
+
+      // 6) Parallel Cp-Gp values (area-normalized)
+      const Cp = (YmI / w) / A;
+      const Gp = YmR / A;
+      const D = Gp / (w * Cp + 1e-30);
+
+      // Mode-specific displayed raw capacitance (note: Yang-Hu formula expects Cp & D)
+      let Cdisp = Cp;
+      if (cfg.measMode === "cs") {
+        Cdisp = Cp * (1.0 + D * D);
+      } else if (cfg.measMode === "qscv") {
+        const rampRate = 0.2; // V/s
+        const CtruePt = (Cox * sc.CsHF) / (Cox + sc.CsHF);
+        Cdisp = CtruePt + Math.abs(Ig) / rampRate;
+      }
+      return { f, Cp, Gp, D, Cdisp, Ig, Gox };
+    }
+
+    for (let i = 0; i < psiGrid.length; i++) {
+      const psiS = psiGrid[i];
+      const sc = evalCs(psiS);
+      const DitVal = evalDit(psiS, trapsScale);
+      const Vint = psiS - (sc.Qs + QitGrid[i]) / Cox;
+      const Vox = Vint - psiS;
+      const { Gox, Ig } = evalLeakage(Vox, Gpeak, 1.0, cfg.sjVdec);
+      const VgApp = Vint + (cfg.irDropOn ? (Ig * A * cfg.rsOhm) : 0.0);
+      const Vplot = (cfg.irDropOn && !cfg.irFixOn) ? VgApp : Vint;
+      const Ctrue = (Cox * sc.CsHF) / (Cox + sc.CsHF);
+
+      const res1 = solveFreqAtPsi(psiS, sc, DitVal, QitGrid[i], cfg.f1, 1, false);
+      const res2 = solveFreqAtPsi(psiS, sc, DitVal, QitGrid[i], cfg.f2, 2, cfg.driftPct > 0);
+      const res3 = solveFreqAtPsi(psiS, sc, DitVal, QitGrid[i], cfg.f3, 3, false);
+
+      // Yang-Hu (1999) two-frequency extraction (uses displayed C as Cp if user feeds wrong Cs-Rs mode!)
+      const cIn1 = cfg.measMode === "cs" ? res1.Cdisp : res1.Cp;
+      const cIn2 = cfg.measMode === "cs" ? res2.Cdisp : res2.Cp;
+      const cIn3 = cfg.measMode === "cs" ? res3.Cdisp : res3.Cp;
+      const d1 = res1.D, d2 = res2.D, d3 = res3.D;
+
+      const denom12 = cfg.f1 * cfg.f1 - cfg.f2 * cfg.f2;
+      const C12 = Math.abs(denom12) > 1
+        ? (cfg.f1 * cfg.f1 * cIn1 * (1.0 + d1 * d1) - cfg.f2 * cfg.f2 * cIn2 * (1.0 + d2 * d2)) / denom12
+        : NaN;
+
+      const denom23 = cfg.f2 * cfg.f2 - cfg.f3 * cfg.f3;
+      const C23 = Math.abs(denom23) > 1
+        ? (cfg.f2 * cfg.f2 * cIn2 * (1.0 + d2 * d2) - cfg.f3 * cfg.f3 * cIn3 * (1.0 + d3 * d3)) / denom23
+        : NaN;
+
+      // Extract G_ox and R_s from f1, f2 intercept & Re(Z1)
+      let Gext = NaN, Rext = NaN;
+      if (isFinite(C12) && C12 > 0) {
+        const B = cfg.f1 * cfg.f1 * cIn1 * (1.0 + d1 * d1) - cfg.f1 * cfg.f1 * C12;
+        if (B >= 0) {
+          Gext = Math.sqrt(4.0 * Math.PI * Math.PI * C12 * B);
+          const w1 = 2.0 * Math.PI * cfg.f1;
+          const reZ1 = res1.Gp / (res1.Gp * res1.Gp + w1 * w1 * cIn1 * cIn1 + 1e-30);
+          const reOx1 = Gext / (Gext * Gext + w1 * w1 * C12 * C12 + 1e-30);
+          Rext = (reZ1 - reOx1) / A;
+        }
+      }
+
+      // Compute 5-point linearity (for Plot B & R^2)
+      const linPts = probeFreqs.map((f, idx) => {
+        const pf = solveFreqAtPsi(psiS, sc, DitVal, QitGrid[i], f, idx + 10, (f === cfg.f2 && cfg.driftPct > 0));
+        const x = (f / 1e6) * (f / 1e6); // MHz^2
+        const y = x * (pf.Cp * 1e6) * (1.0 + pf.D * pf.D); // MHz^2 * uF/cm^2
+        return { f, x, y, Cp: pf.Cp, D: pf.D };
+      });
+      // Linear regression R^2 of linPts
+      const nPts = linPts.length;
+      let mx = 0, my = 0;
+      for (const pt of linPts) { mx += pt.x; my += pt.y; }
+      mx /= nPts; my /= nPts;
+      let sxx = 0, sxy = 0, syy = 0;
+      for (const pt of linPts) {
+        sxx += (pt.x - mx) * (pt.x - mx);
+        sxy += (pt.x - mx) * (pt.y - my);
+        syy += (pt.y - my) * (pt.y - my);
+      }
+      const R2 = syy > 1e-30 ? (sxy * sxy) / (sxx * syy) : 1.0;
+
+      const rsAGox = cfg.rsOhm * A * Gox;
+      const Gchord = Math.abs(Vox) > 0.05 ? Math.abs(Ig / Vox) : Gox;
+      const GmeasSlope = Gox / (1.0 + rsAGox);
+
+      raw.push({
+        psiS, Vint, VgApp, Vplot, Vox, Cox, A, Gox, Ig, Gchord, GmeasSlope, Ctrue, CsHF: sc.CsHF,
+        Cm1: res1.Cdisp, Cm2: res2.Cdisp, Cm3: res3.Cdisp,
+        D1: d1, D2: d2, D3: d3,
+        C12, C23, Gext, Rext,
+        RsAGox: rsAGox,
+        RsheetFactor: (cfg.rsheet > 0) ? (cfg.rsheet * Gox * A) : 0.0,
+        linPts, R2
+      });
+    }
+
+    raw.sort((a, b) => a.Vplot - b.Vplot);
+    return { Cox, A, Gpeak, raw };
+  }
+
+  function interpAtVg(raw, vg) {
+    if (vg <= raw[0].Vplot) return raw[0];
+    if (vg >= raw[raw.length - 1].Vplot) return raw[raw.length - 1];
+    let lo = 0, hi = raw.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (raw[mid].Vplot <= vg) lo = mid; else hi = mid;
+    }
+    const a = raw[lo], b = raw[hi];
+    const t = (vg - a.Vplot) / (b.Vplot - a.Vplot + 1e-12);
+    const lerp = (x, y) => x + t * (y - x);
+    return {
+      psiS: lerp(a.psiS, b.psiS),
+      Vint: lerp(a.Vint, b.Vint),
+      VgApp: lerp(a.VgApp, b.VgApp),
+      Vplot: vg,
+      Vox: lerp(a.Vox, b.Vox),
+      Cox: a.Cox,
+      A: a.A,
+      Gox: lerp(a.Gox, b.Gox),
+      Ig: lerp(a.Ig, b.Ig),
+      Gchord: lerp(a.Gchord, b.Gchord),
+      GmeasSlope: lerp(a.GmeasSlope, b.GmeasSlope),
+      Ctrue: lerp(a.Ctrue, b.Ctrue),
+      CsHF: lerp(a.CsHF, b.CsHF),
+      Cm1: lerp(a.Cm1, b.Cm1),
+      Cm2: lerp(a.Cm2, b.Cm2),
+      Cm3: lerp(a.Cm3, b.Cm3),
+      D1: lerp(a.D1, b.D1),
+      D2: lerp(a.D2, b.D2),
+      D3: lerp(a.D3, b.D3),
+      C12: lerp(a.C12, b.C12),
+      C23: lerp(a.C23, b.C23),
+      Gext: lerp(a.Gext, b.Gext),
+      Rext: lerp(a.Rext, b.Rext),
+      RsAGox: lerp(a.RsAGox, b.RsAGox),
+      RsheetFactor: lerp(a.RsheetFactor, b.RsheetFactor),
+      R2: lerp(a.R2, b.R2),
+      linPts: a.linPts.map((pt, idx) => ({
+        f: pt.f,
+        x: pt.x,
+        y: lerp(pt.y, b.linPts[idx].y),
+        Cp: lerp(pt.Cp, b.linPts[idx].Cp),
+        D: lerp(pt.D, b.linPts[idx].D)
+      }))
+    };
+  }
+
+  function interpAtVint(raw, vint) {
+    const byVint = raw.slice().sort((a, b) => a.Vint - b.Vint);
+    if (vint <= byVint[0].Vint) return byVint[0].Ctrue;
+    if (vint >= byVint[byVint.length - 1].Vint) return byVint[byVint.length - 1].Ctrue;
+    let lo = 0, hi = byVint.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (byVint[mid].Vint <= vint) lo = mid; else hi = mid;
+    }
+    const a = byVint[lo], b = byVint[hi];
+    const t = (vint - a.Vint) / (b.Vint - a.Vint + 1e-12);
+    return a.Ctrue + t * (b.Ctrue - a.Ctrue);
+  }
+
+  // ==================== Canvas Rendering Helpers ====================
+  function prepCanvas(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(300, Math.round(rect.width));
+    const h = Math.max(180, Math.round(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function formatFreqShort(f) {
+    if (f >= 1e6) return (f / 1e6).toFixed(f % 1e6 === 0 ? 0 : 1) + " MHz";
+    return Math.round(f / 1e3) + " kHz";
+  }
+
+  function formatG(val) {
+    if (val < 0.01) return val.toFixed(3);
+    if (val < 0.1) return val.toFixed(3);
+    if (val < 1) return val.toFixed(2);
+    if (val < 10) return val.toFixed(1);
+    return val.toFixed(0);
+  }
+
+  let lastSim = null;
+  let plotABounds = { minV: -1.5, maxV: 2.0, padL: 52, padR: 16 };
+  let plotCBounds = { minV: -1.5, maxV: 2.0, padL: 52, padR: 48 };
+
+  function drawPlotA(sim, cur) {
+    const dict = I18N[state.lang];
+    const { ctx, w, h } = prepCanvas(document.getElementById("cvPlotA"));
+    const padL = 52, padR = 16, padT = 18, padB = 34;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    const minV = -1.5, maxV = 2.0;
+    plotABounds = { minV, maxV, padL, padR };
+
+    const coxUf = sim.Cox * 1e6;
+    const yMax = coxUf * 1.45;
+    const yMin = -0.15 * coxUf;
+
+    const xOf = (v) => padL + ((v - minV) / (maxV - minV)) * pw;
+    const yOf = (c) => padT + ph - ((Math.max(yMin - 0.5, Math.min(yMax + 0.5, c)) - yMin) / (yMax - yMin)) * ph;
+
+    // Regime background
+    const xFlat = xOf(0.0);
+    ctx.fillStyle = "#F8FAFC";
+    ctx.fillRect(padL, padT, Math.max(0, xFlat - padL), ph);
+    ctx.fillStyle = "#FFFDF7";
+    ctx.fillRect(Math.max(padL, xFlat), padT, Math.max(0, padL + pw - Math.max(padL, xFlat)), ph);
+
+    // Grid
+    ctx.strokeStyle = "#E2E8F0";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const yv = (yMax * i) / 5;
+      const yp = yOf(yv);
+      ctx.beginPath(); ctx.moveTo(padL, yp); ctx.lineTo(padL + pw, yp); ctx.stroke();
+      ctx.fillStyle = "#64748B";
+      ctx.font = "600 10.5px Consolas, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(yv.toFixed(1), padL - 6, yp + 3.5);
+    }
+    // Zero line
+    ctx.strokeStyle = "#94A3B8";
+    ctx.beginPath(); ctx.moveTo(padL, yOf(0)); ctx.lineTo(padL + pw, yOf(0)); ctx.stroke();
+
+    for (let v = -1.5; v <= 2.01; v += 0.5) {
+      const xp = xOf(v);
+      ctx.strokeStyle = "#E2E8F0";
+      ctx.beginPath(); ctx.moveTo(xp, padT); ctx.lineTo(xp, padT + ph); ctx.stroke();
+      ctx.fillStyle = "#64748B";
+      ctx.font = "600 10.5px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(v.toFixed(1), xp, padT + ph + 14);
+    }
+
+    // Cox reference line
+    ctx.save();
+    ctx.strokeStyle = "#64748B";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(padL, yOf(coxUf)); ctx.lineTo(padL + pw, yOf(coxUf)); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = "#475569";
+    ctx.font = "700 10.5px Microsoft JhengHei, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("C_ox = " + coxUf.toFixed(2), padL + 6, yOf(coxUf) - 5);
+
+    // Clip plot area for curves
+    ctx.save();
+    ctx.beginPath(); ctx.rect(padL, padT, pw, ph); ctx.clip();
+
+    function trace(key, color, width, dash, xField = "Vplot") {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      if (dash) ctx.setLineDash(dash);
+      ctx.beginPath();
+      let started = false;
+      for (const pt of sim.raw) {
+        const vx = pt[xField];
+        if (vx < minV - 0.1 || vx > maxV + 0.1) continue;
+        const val = pt[key] * 1e6;
+        if (!isFinite(val)) { started = false; continue; }
+        const px = xOf(vx), py = yOf(val);
+        if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    trace("Ctrue", "#1D4ED8", 2.2, [6, 4], "Vint");
+    trace("Cm2", "#D97706", 2.0, null);
+    trace("Cm1", "#DC2626", 2.3, null);
+    trace("C12", "#059669", 3.0, null);
+    trace("C23", "#7C3AED", 2.0, [4, 3]);
+    ctx.restore();
+
+    // Check off-scale Roll-up warning
+    if (cur.Cm2 * 1e6 > yMax || cur.Cm1 * 1e6 > yMax) {
+      ctx.fillStyle = "rgba(220, 38, 38, 0.9)";
+      ctx.font = "800 11px Microsoft JhengHei, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(dict.clipNotice, padL + pw - 6, padT + 14);
+    }
+
+    // Cursor line & points
+    const cx = xOf(state.vgCursor);
+    ctx.save();
+    ctx.strokeStyle = "#7C3AED";
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ph); ctx.stroke();
+    ctx.restore();
+
+    const drawDot = (val, col) => {
+      if (!isFinite(val)) return;
+      const py = yOf(val * 1e6);
+      if (py < padT || py > padT + ph) return;
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(cx, py, 4.3, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.2; ctx.stroke();
+    };
+    const cTrueAtCursorV = interpAtVint(sim.raw, state.vgCursor);
+    drawDot(cTrueAtCursorV, "#1D4ED8");
+    drawDot(cur.Cm1, "#DC2626");
+    drawDot(cur.Cm2, "#D97706");
+    drawDot(cur.C12, "#059669");
+
+    // Border & Axis Labels
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(padL, padT, pw, ph);
+
+    ctx.fillStyle = "#334155";
+    ctx.font = "700 11px Microsoft JhengHei, sans-serif";
+    ctx.textAlign = "center";
+    const xTitle = (state.irDropOn && !state.irFixOn) ? dict.axVg : (state.irDropOn && state.irFixOn ? dict.axVgCorr : dict.axVg);
+    ctx.fillText(xTitle, padL + pw / 2, h - 5);
+
+    ctx.save();
+    ctx.translate(14, padT + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(dict.axC, 0, 0);
+    ctx.restore();
+  }
+
+  function drawPlotB(sim, cur) {
+    const dict = I18N[state.lang];
+    const { ctx, w, h } = prepCanvas(document.getElementById("cvPlotB"));
+    const padL = 56, padR = 16, padT = 18, padB = 34;
+    const pw = w - padL - padR, ph = h - padT - padB;
+
+    const pts = cur.linPts;
+    const maxPx = Math.max(4.0, ...pts.map(p => p.x));
+    const xMax = maxPx * 1.05;
+    const cTrueUf = cur.Ctrue * 1e6;
+    const B_ideal = (cur.Gox * cur.Gox) / (4.0 * Math.PI * Math.PI * (cur.Ctrue + 1e-30)) * 1e-6; // MHz^2 * uF/cm^2
+    const yIdealAt0 = B_ideal;
+    const yIdealAtMax = B_ideal + cTrueUf * xMax;
+
+    let yTop = Math.max(yIdealAtMax, ...pts.map(p => p.y)) * 1.15;
+    if (!isFinite(yTop) || yTop <= 0.5) yTop = 5.0;
+    yTop = Math.min(yTop, 400);
+    const yBot = Math.min(0, ...pts.map(p => p.y)) * 1.1;
+
+    const xOf = (x) => padL + (x / xMax) * pw;
+    const yOf = (y) => padT + ph - ((Math.max(yBot, Math.min(yTop, y)) - yBot) / (yTop - yBot)) * ph;
+
+    // Grid
+    ctx.strokeStyle = "#E2E8F0";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const yv = yBot + ((yTop - yBot) * i) / 4;
+      const yp = yOf(yv);
+      ctx.beginPath(); ctx.moveTo(padL, yp); ctx.lineTo(padL + pw, yp); ctx.stroke();
+      ctx.fillStyle = "#64748B";
+      ctx.font = "600 10.5px Consolas, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(yv >= 10 ? yv.toFixed(0) : yv.toFixed(1), padL - 6, yp + 3.5);
+    }
+    const xStep = xMax > 12 ? 5.0 : 1.0;
+    for (let xv = 0; xv <= xMax + 0.01; xv += xStep) {
+      const xp = xOf(xv);
+      ctx.beginPath(); ctx.moveTo(xp, padT); ctx.lineTo(xp, padT + ph); ctx.stroke();
+      ctx.fillStyle = "#64748B";
+      ctx.font = "600 10.5px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(xv.toFixed(0), xp, padT + ph + 14);
+    }
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(padL, padT, pw, ph); ctx.clip();
+
+    // Ideal straight line
+    ctx.save();
+    ctx.strokeStyle = "#1D4ED8";
+    ctx.lineWidth = 2.0;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(xOf(0), yOf(yIdealAt0));
+    ctx.lineTo(xOf(xMax), yOf(yIdealAtMax));
+    ctx.stroke();
+    ctx.restore();
+
+    // Secant through f1, f2 if finite
+    if (isFinite(cur.C12)) {
+      const x1 = (state.f1 / 1e6) ** 2, x2 = (state.f2 / 1e6) ** 2;
+      const y1 = x1 * (cur.Cm1 * 1e6) * (1 + cur.D1 * cur.D1);
+      const y2 = x2 * (cur.Cm2 * 1e6) * (1 + cur.D2 * cur.D2);
+      if (Math.abs(x1 - x2) > 1e-5) {
+        const slope = (y1 - y2) / (x1 - x2);
+        const y0 = y1 - slope * x1;
+        const yE = y0 + slope * xMax;
+        ctx.strokeStyle = "#059669";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(xOf(0), yOf(y0));
+        ctx.lineTo(xOf(xMax), yOf(yE));
+        ctx.stroke();
+      }
+    }
+
+    // Connect 5 measured points
+    ctx.strokeStyle = "#DC2626";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    pts.forEach((p, idx) => {
+      const px = xOf(p.x), py = yOf(p.y);
+      if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+
+    pts.forEach((p) => {
+      const px = xOf(p.x), py = yOf(p.y);
+      ctx.fillStyle = "#DC2626";
+      ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.3; ctx.stroke();
+      ctx.fillStyle = "#334155";
+      ctx.font = "700 9.5px Consolas, monospace";
+      ctx.textAlign = "left";
+      if (p.f >= 5e5) {
+        ctx.fillText(formatFreqShort(p.f), Math.min(padL + pw - 42, px + 5), Math.max(padT + 12, py - 6));
+      }
+    });
+    ctx.restore();
+
+    // R^2 callout badge
+    const r2Col = cur.R2 >= 0.998 ? "#047857" : (cur.R2 >= 0.985 ? "#B45309" : "#DC2626");
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.fillRect(padL + 8, padT + 8, 128, 22);
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.strokeRect(padL + 8, padT + 8, 128, 22);
+    ctx.fillStyle = r2Col;
+    ctx.font = "800 11.5px Consolas, monospace";
+    ctx.textAlign = "left";
+    ctx.fillText("R² = " + cur.R2.toFixed(4), padL + 15, padT + 23);
+
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.strokeRect(padL, padT, pw, ph);
+
+    ctx.fillStyle = "#334155";
+    ctx.font = "700 11px Microsoft JhengHei, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(dict.axF2, padL + pw / 2, h - 5);
+
+    ctx.save();
+    ctx.translate(14, padT + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(dict.axYlin, 0, 0);
+    ctx.restore();
+  }
+
+  function updatePlotCChrome() {
+    const dict = I18N[state.lang];
+    const m = state.plotCMode;
+    document.getElementById("plotCTitleEl").innerHTML =
+      m === "igvg" ? dict.plotCTitleIg : (m === "vsplit" ? dict.plotCTitleVsplit : dict.plotCTitle);
+    document.getElementById("plotCSubEl").innerHTML =
+      m === "igvg" ? dict.plotCSubIg : (m === "vsplit" ? dict.plotCSubVsplit : dict.plotCSub);
+    document.getElementById("legendPlotCSafe").style.display = m === "safe" ? "flex" : "none";
+    document.getElementById("legendPlotCIgvg").style.display = m === "igvg" ? "flex" : "none";
+    document.getElementById("legendPlotCVsplit").style.display = m === "vsplit" ? "flex" : "none";
+  }
+
+  function drawPlotCIgVg(sim, cur) {
+    const dict = I18N[state.lang];
+    const isEn = state.lang === "en";
+    const { ctx, w, h } = prepCanvas(document.getElementById("cvPlotC"));
+    const padL = 56, padR = 20, padT = 16, padB = 30;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    const minV = -1.5, maxV = 2.0;
+    plotCBounds = { minV, maxV, padL, padR };
+
+    const logMin = -4, logMax = 3; // 1e-4 to 1000 A/cm^2 or S/cm^2
+    const xOf = (v) => padL + ((v - minV) / (maxV - minV)) * pw;
+    const yLog = (val) => {
+      const lv = Math.max(logMin, Math.min(logMax, Math.log10(Math.max(1e-7, Math.abs(val)))));
+      return padT + ph - ((lv - logMin) / (logMax - logMin)) * ph;
+    };
+
+    for (let lp = logMin; lp <= logMax; lp++) {
+      const yp = padT + ph - ((lp - logMin) / (logMax - logMin)) * ph;
+      ctx.strokeStyle = lp === 0 ? "#CBD5E1" : "#E2E8F0";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, yp); ctx.lineTo(padL + pw, yp); ctx.stroke();
+      ctx.fillStyle = "#64748B";
+      ctx.font = "700 10px Consolas, monospace";
+      ctx.textAlign = "right";
+      const lbl = lp >= 0 ? String(Math.pow(10, lp)) : (lp >= -2 ? Math.pow(10, lp).toFixed(-lp) : `1e${lp}`);
+      ctx.fillText(lbl, padL - 6, yp + 3.5);
+    }
+    for (let v = -1.5; v <= 2.01; v += 0.5) {
+      const xp = xOf(v);
+      ctx.strokeStyle = "#E2E8F0"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(xp, padT); ctx.lineTo(xp, padT + ph); ctx.stroke();
+      ctx.fillStyle = "#64748B";
+      ctx.font = "600 10px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(v.toFixed(1), xp, padT + ph + 13);
+    }
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(padL, padT, pw, ph); ctx.clip();
+    const trace = (fnX, fnY, col, wLine, dash) => {
+      ctx.save();
+      ctx.strokeStyle = col; ctx.lineWidth = wLine;
+      if (dash) ctx.setLineDash(dash);
+      ctx.beginPath();
+      let st = false;
+      for (const pt of sim.raw) {
+        const vx = fnX(pt);
+        if (vx < minV - 0.1 || vx > maxV + 0.1) continue;
+        const px = xOf(vx), py = fnY(pt);
+        if (!isFinite(py)) { st = false; continue; }
+        if (!st) { ctx.moveTo(px, py); st = true; } else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    trace(p => p.Vplot, p => yLog(p.Gchord), "#D97706", 2.0, [5, 3]);
+    trace(p => p.Vint, p => yLog(p.Ig), "#1D4ED8", 2.2, null);
+    if (state.irDropOn && !state.irFixOn) {
+      trace(p => p.VgApp, p => yLog(p.Ig), "#0F766E", 1.9, [5, 3]);
+    }
+    trace(p => p.Vplot, p => yLog(p.Gox), "#DC2626", 2.4, null);
+    ctx.restore();
+
+    // Cursor line & points
+    const cx = xOf(state.vgCursor);
+    ctx.save();
+    ctx.strokeStyle = "#7C3AED"; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ph); ctx.stroke();
+    ctx.restore();
+
+    [
+      [cur.Gox, "#DC2626"],
+      [cur.Ig, "#1D4ED8"],
+      [cur.Gchord, "#D97706"]
+    ].forEach(([val, col]) => {
+      const py = yLog(val);
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(cx, py, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.2; ctx.stroke();
+    });
+
+    // Dynamic conversion callout at cursor
+    const ratio = cur.Gox / Math.max(1e-9, cur.Gchord);
+    const curIgAmps = Math.abs(cur.Ig * sim.A);
+    const badgeTxt = isEn
+      ? `Cursor: |I_g| = ${formatCurrent(curIgAmps)} (${formatCurrDensity(Math.abs(cur.Ig))}) -> G_ox = ${formatG(cur.Gox)} S/cm² (${ratio.toFixed(1)}x naive J_g/V_ox)`
+      : `游標處：|I_g| = ${formatCurrent(curIgAmps)}（${formatCurrDensity(Math.abs(cur.Ig))}）→ AC G_ox = ${formatG(cur.Gox)} S/cm²（為靜態 J_g/V_ox 的 ${ratio.toFixed(1)} 倍）`;
+    ctx.font = "800 10.5px Microsoft JhengHei, sans-serif";
+    const bw = Math.min(pw - 16, ctx.measureText(badgeTxt).width + 14);
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.fillRect(padL + 8, padT + 7, bw, 20);
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.strokeRect(padL + 8, padT + 7, bw, 20);
+    ctx.fillStyle = "#0F172A";
+    ctx.textAlign = "left";
+    ctx.fillText(badgeTxt, padL + 15, padT + 20.5, bw - 12);
+
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.strokeRect(padL, padT, pw, ph);
+
+    ctx.fillStyle = "#334155";
+    ctx.font = "700 10.5px Microsoft JhengHei, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(dict.axVg, padL + pw / 2, h - 4);
+
+    ctx.save();
+    ctx.translate(13, padT + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(dict.axIgVg, 0, 0);
+    ctx.restore();
+  }
+
+  function drawPlotCVsplit(sim, cur) {
+    const dict = I18N[state.lang];
+    const isEn = state.lang === "en";
+    const { ctx, w, h } = prepCanvas(document.getElementById("cvPlotC"));
+    const padL = 52, padR = 48, padT = 16, padB = 30;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    const minV = -1.5, maxV = 2.0;
+    plotCBounds = { minV, maxV, padL, padR };
+
+    const xOf = (v) => padL + ((v - minV) / (maxV - minV)) * pw;
+    const yV = (v) => padT + ph - ((Math.max(minV, Math.min(maxV, v)) - minV) / (maxV - minV)) * ph;
+    const yPct = (p) => padT + ph - (Math.max(0, Math.min(100, p)) / 100.0) * ph;
+
+    // Horizontal voltage grid (-1.5 to 2.0 V)
+    for (let v = -1.5; v <= 2.01; v += 0.5) {
+      const yp = yV(v);
+      ctx.strokeStyle = Math.abs(v) < 0.05 ? "#CBD5E1" : "#E2E8F0";
+      ctx.lineWidth = Math.abs(v) < 0.05 ? 1.2 : 1;
+      ctx.beginPath(); ctx.moveTo(padL, yp); ctx.lineTo(padL + pw, yp); ctx.stroke();
+      ctx.fillStyle = "#64748B";
+      ctx.font = "600 10px Consolas, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(v.toFixed(1), padL - 6, yp + 3.5);
+    }
+    for (let v = -1.5; v <= 2.01; v += 0.5) {
+      const xp = xOf(v);
+      ctx.strokeStyle = "#E2E8F0"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(xp, padT); ctx.lineTo(xp, padT + ph); ctx.stroke();
+      ctx.fillStyle = "#64748B";
+      ctx.font = "600 10px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(v.toFixed(1), xp, padT + ph + 13);
+    }
+    // Right axis ticks (0%..100%)
+    for (const p of [0, 50, 100]) {
+      const yp = yPct(p);
+      ctx.fillStyle = "#7C3AED";
+      ctx.font = "700 10px Consolas, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(p + "%", padL + pw + 5, yp + 3.5);
+    }
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(padL, padT, pw, ph); ctx.clip();
+
+    const ptsApp = sim.raw.slice().sort((a, b) => a.VgApp - b.VgApp)
+      .filter(pt => pt.VgApp >= minV - 0.15 && pt.VgApp <= maxV + 0.15);
+
+    // Shaded substrate voltage-eating region between 1:1 line and V_int
+    if (state.irDropOn && ptsApp.length > 1) {
+      ctx.fillStyle = "rgba(220, 38, 38, 0.13)";
+      ctx.beginPath();
+      ptsApp.forEach((pt, idx) => {
+        const px = xOf(pt.VgApp), py = yV(pt.VgApp);
+        if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      for (let i = ptsApp.length - 1; i >= 0; i--) {
+        ctx.lineTo(xOf(ptsApp[i].VgApp), yV(ptsApp[i].Vint));
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 1:1 diagonal ideal line
+    ctx.save();
+    ctx.strokeStyle = "#94A3B8"; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(xOf(minV), yV(minV)); ctx.lineTo(xOf(maxV), yV(maxV)); ctx.stroke();
+    ctx.restore();
+
+    const trace = (fnY, col, wLine, dash) => {
+      ctx.save();
+      ctx.strokeStyle = col; ctx.lineWidth = wLine;
+      if (dash) ctx.setLineDash(dash);
+      ctx.beginPath();
+      let st = false;
+      for (const pt of ptsApp) {
+        const px = xOf(pt.VgApp), py = fnY(pt);
+        if (!isFinite(py)) { st = false; continue; }
+        if (!st) { ctx.moveTo(px, py); st = true; } else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    trace(p => yPct(100.0 / (1.0 + p.RsAGox)), "#7C3AED", 2.0, [5, 3]);
+    trace(p => yPct((p.Cm1 / Math.max(1e-12, p.Ctrue)) * 100.0), "#D97706", 2.0, [2.5, 2.5]);
+    trace(p => yV(p.VgApp - p.Vint), "#DC2626", 2.2, null);
+    trace(p => yV(p.Vint), "#1D4ED8", 2.4, null);
+    ctx.restore();
+
+    // Cursor line & points
+    const cx = xOf(state.vgCursor);
+    ctx.save();
+    ctx.strokeStyle = "#7C3AED"; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ph); ctx.stroke();
+    ctx.restore();
+
+    const vSub = cur.VgApp - cur.Vint;
+    [
+      [cur.Vint, "#1D4ED8"],
+      [vSub, "#DC2626"]
+    ].forEach(([val, col]) => {
+      const py = yV(val);
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(cx, py, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.2; ctx.stroke();
+    });
+
+    // Callout badge
+    const subPct = cur.VgApp > 0.05 ? Math.max(0, (vSub / cur.VgApp) * 100) : 0;
+    const etaPct = 100.0 / (1.0 + cur.RsAGox);
+    const rollPct = ((cur.Cm1 - cur.Ctrue) / cur.Ctrue) * 100.0;
+    let badgeTxt;
+    if (!state.irDropOn) {
+      badgeTxt = isEn
+        ? "DC IR-drop OFF (V_sub neglected). Enable Pitfall 5 or click Preset 9 to simulate substrate eating!"
+        : "未勾選「地雷 5 (DC I_g·R_s)」：V_sub 預設忽略；勾選或點選「⑨ 極高漏電基板吃壓」即可模擬！";
+    } else {
+      badgeTxt = isEn
+        ? `V_app=${cur.VgApp.toFixed(2)}V = V_int(${cur.Vint.toFixed(2)}V) + V_sub(${vSub.toFixed(2)}V, ${subPct.toFixed(0)}%) | γ=${cur.RsAGox.toFixed(2)} | η_V=${etaPct.toFixed(0)}% | Roll-off ${rollPct.toFixed(1)}%`
+        : `V_app=${cur.VgApp.toFixed(2)}V = V_int(${cur.Vint.toFixed(2)}V) + 基板吃壓(${vSub.toFixed(2)}V, ${subPct.toFixed(0)}%)｜γ=${cur.RsAGox.toFixed(2)}｜傳遞率 ${etaPct.toFixed(0)}%｜Roll-off ${rollPct.toFixed(1)}%`;
+    }
+    ctx.font = "800 10.3px Microsoft JhengHei, sans-serif";
+    const bw = Math.min(pw - 16, ctx.measureText(badgeTxt).width + 14);
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.fillRect(padL + 8, padT + 7, bw, 20);
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.strokeRect(padL + 8, padT + 7, bw, 20);
+    ctx.fillStyle = state.irDropOn ? "#991B1B" : "#475569";
+    ctx.textAlign = "left";
+    ctx.fillText(badgeTxt, padL + 15, padT + 20.5, bw - 12);
+
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.strokeRect(padL, padT, pw, ph);
+
+    ctx.fillStyle = "#334155";
+    ctx.font = "700 10.5px Microsoft JhengHei, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(dict.axVg, padL + pw / 2, h - 4);
+
+    ctx.save();
+    ctx.translate(13, padT + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(dict.axVsplitL, 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(w - 11, padT + ph / 2);
+    ctx.rotate(Math.PI / 2);
+    ctx.fillStyle = "#7C3AED";
+    ctx.fillText(dict.axVsplitR, 0, 0);
+    ctx.restore();
+  }
+
+  function drawPlotC(sim, cur) {
+    if (state.plotCMode === "igvg") {
+      drawPlotCIgVg(sim, cur);
+      return;
+    }
+    if (state.plotCMode === "vsplit") {
+      drawPlotCVsplit(sim, cur);
+      return;
+    }
+    const dict = I18N[state.lang];
+    const { ctx, w, h } = prepCanvas(document.getElementById("cvPlotC"));
+    const padL = 52, padR = 48, padT = 16, padB = 30;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    const minV = -1.5, maxV = 2.0;
+    plotCBounds = { minV, maxV, padL, padR };
+
+    const logMin = -2, logMax = 2; // D from 0.01 to 100
+    const xOf = (v) => padL + ((v - minV) / (maxV - minV)) * pw;
+    const yD = (d) => {
+      const ld = Math.max(logMin, Math.min(logMax, Math.log10(Math.max(1e-4, d))));
+      return padT + ph - ((ld - logMin) / (logMax - logMin)) * ph;
+    };
+    const maxRsG = Math.max(1.0, ...sim.raw.map(p => p.RsAGox)) * 1.1;
+    const yR = (r) => padT + ph - (Math.min(maxRsG, Math.max(0, r)) / maxRsG) * ph;
+
+    // Safe vs High-D shaded zones
+    const y10 = yD(10);
+    ctx.fillStyle = "rgba(239, 68, 68, 0.07)";
+    ctx.fillRect(padL, padT, pw, Math.max(0, y10 - padT));
+    ctx.fillStyle = "rgba(16, 185, 129, 0.06)";
+    ctx.fillRect(padL, y10, pw, Math.max(0, padT + ph - y10));
+
+    // Grid log D
+    for (let lp = logMin; lp <= logMax; lp++) {
+      const yp = padT + ph - ((lp - logMin) / (logMax - logMin)) * ph;
+      ctx.strokeStyle = lp === 1 ? "#EF4444" : "#E2E8F0";
+      ctx.lineWidth = lp === 1 ? 1.3 : 1;
+      ctx.beginPath(); ctx.moveTo(padL, yp); ctx.lineTo(padL + pw, yp); ctx.stroke();
+      ctx.fillStyle = lp === 1 ? "#DC2626" : "#64748B";
+      ctx.font = "700 10px Consolas, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(lp >= 0 ? String(Math.pow(10, lp)) : Math.pow(10, lp).toFixed(-lp), padL - 6, yp + 3.5);
+    }
+
+    for (let v = -1.5; v <= 2.01; v += 0.5) {
+      const xp = xOf(v);
+      ctx.strokeStyle = "#E2E8F0";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(xp, padT); ctx.lineTo(xp, padT + ph); ctx.stroke();
+      ctx.fillStyle = "#64748B";
+      ctx.font = "600 10px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(v.toFixed(1), xp, padT + ph + 13);
+    }
+
+    // Right axis ticks for Rs*Gox
+    for (let i = 0; i <= 2; i++) {
+      const rv = (maxRsG * i) / 2;
+      const yp = yR(rv);
+      ctx.fillStyle = "#7C3AED";
+      ctx.font = "700 10px Consolas, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(rv.toFixed(1), padL + pw + 5, yp + 3.5);
+    }
+
+    // Zone text labels
+    ctx.fillStyle = "#DC2626";
+    ctx.font = "800 10.5px Microsoft JhengHei, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(dict.dangerZone, padL + 8, Math.max(padT + 14, y10 - 5));
+    ctx.fillStyle = "#047857";
+    ctx.fillText(dict.safeZone, padL + 8, Math.min(padT + ph - 6, y10 + 13));
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(padL, padT, pw, ph); ctx.clip();
+    const trace = (fn, col, wLine, dash) => {
+      ctx.save();
+      ctx.strokeStyle = col; ctx.lineWidth = wLine;
+      if (dash) ctx.setLineDash(dash);
+      ctx.beginPath();
+      let st = false;
+      for (const pt of sim.raw) {
+        if (pt.Vplot < minV - 0.1 || pt.Vplot > maxV + 0.1) continue;
+        const px = xOf(pt.Vplot), py = fn(pt);
+        if (!st) { ctx.moveTo(px, py); st = true; } else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+    trace(p => yD(Math.abs(p.D2)), "#DC2626", 2.2, null);
+    trace(p => yD(Math.abs(p.D1)), "#1D4ED8", 2.0, null);
+    trace(p => yR(p.RsAGox), "#7C3AED", 2.0, [5, 3]);
+    ctx.restore();
+
+    // Cursor line
+    const cx = xOf(state.vgCursor);
+    ctx.save();
+    ctx.strokeStyle = "#7C3AED"; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ph); ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.strokeRect(padL, padT, pw, ph);
+
+    ctx.fillStyle = "#334155";
+    ctx.font = "700 10.5px Microsoft JhengHei, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(dict.axVg, padL + pw / 2, h - 4);
+
+    ctx.save();
+    ctx.translate(13, padT + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(dict.axD, 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(w - 11, padT + ph / 2);
+    ctx.rotate(Math.PI / 2);
+    ctx.fillStyle = "#7C3AED";
+    ctx.fillText(dict.axRsG, 0, 0);
+    ctx.restore();
+  }
+
+  // ==================== Diagnostics, Assumptions & Table ====================
+  function updateAssumptionsAndVerdict(sim, cur) {
+    const isEn = state.lang === "en";
+    const dict = I18N[state.lang];
+
+    const a1Ok = state.indNh === 0 && state.measMode === "cp";
+    const a2Ok = !state.trapsOn && state.driftPct === 0;
+    const a3Ok = cur.psiS >= 0.08;
+    const a4Ok = state.rsheet === 0 || cur.RsheetFactor < 0.05;
+    const freqRatio = Math.max(state.f1, state.f2) / Math.min(state.f1, state.f2);
+    const irVal = Math.abs(cur.Ig * sim.A * state.rsOhm);
+    const a5Ok = Math.abs(cur.D2) <= 15 && freqRatio >= 1.8 && Math.abs(state.phaseDeg) <= 0.05 && (!state.irDropOn || state.irFixOn || irVal < 0.05);
+
+    const setAs = (id, ok, zhBad, enBad, zhGood, enGood) => {
+      const el = document.getElementById(id);
+      const bd = document.getElementById(id + "Badge");
+      const ds = document.getElementById(id + "Desc");
+      el.classList.toggle("violated", !ok);
+      bd.textContent = ok ? dict.passBadge : dict.failBadge;
+      ds.textContent = ok ? (isEn ? enGood : zhGood) : (isEn ? enBad : zhBad);
+    };
+
+    setAs(
+      "as1", a1Ok,
+      state.measMode !== "cp"
+        ? `目前切換至「${state.measMode.toUpperCase()}」模式，非 Yang–Hu 所需的平行 Cp-Gp 拓撲，表觀電容發生強烈 Roll-up！`
+        : `目前混入 L = ${state.indNh} nH 寄生電感（高頻 +jωL 電抗），3 元件假設破裂導致 Yang–Hu 系統性高估真實電容！`,
+      state.measMode !== "cp"
+        ? `Currently in ${state.measMode.toUpperCase()} mode rather than parallel Cp-Gp, creating massive Roll-up artifacts!`
+        : `Parasitic inductance L = ${state.indNh} nH breaks the 3-element lumped topology, overestimating C_true at MHz!`,
+      "無寄生電感且採平行 Cp-Gp 模式，完全符合 (C ∥ G_ox) + R_s 集中 3 元件電路。",
+      "Zero parasitic inductance and Cp-Gp mode selected; (C ∥ G_ox) + R_s lumped model holds strictly."
+    );
+
+    setAs(
+      "as2", a2Ok,
+      (state.trapsOn ? "已加入介面/邊界陷阱（D_it + N_bt）使 C(f₁) ≠ C(f₂)；" : "") + (state.driftPct > 0 ? `掃描間存在 ${state.driftPct}% SILC 漂移；` : "") + "雙頻相減無法消元，C_corr,12 與 C_corr,23 分家！",
+      (state.trapsOn ? "Active D_it + N_bt dispersion makes C(f₁) ≠ C(f₂); " : "") + (state.driftPct > 0 ? `${state.driftPct}% inter-sweep SILC drift breaks cancellation; ` : "") + "C_corr,12 and C_corr,23 diverge!",
+      "無陷阱色散且掃描間無漂移，C 與 G_ox 在 f₁–f₂ 之間嚴格與頻率無關。",
+      "No trap dispersion and zero inter-sweep drift; C and G_ox are strictly frequency-invariant."
+    );
+
+    setAs(
+      "as3", a3Ok,
+      `目前游標位於 ψ_s = ${cur.psiS.toFixed(2)} V（非強累積區），半導體電容 C_s 不可忽略，空乏區 G_ox 並聯於 C_ox 破壞單層等效！`,
+      `Cursor at ψ_s = ${cur.psiS.toFixed(2)} V (outside strong accumulation): finite C_s & depletion topology deviate from the 3-element model.`,
+      `游標位於強累積區（ψ_s = +${cur.psiS.toFixed(2)} V，C_s = ${(cur.CsHF * 1e6).toFixed(0)} μF/cm²），單層等效高度精確。`,
+      `Cursor in strong accumulation (ψ_s = +${cur.psiS.toFixed(2)} V, C_s = ${(cur.CsHF * 1e6).toFixed(0)} μF/cm²); single-layer model holds.`
+    );
+
+    setAs(
+      "as4", a4Ok,
+      `2D 分散式因子 R_sheet·G_ox·A = ${cur.RsheetFactor.toFixed(2)}（過大！），大面積 (${state.areaUm} μm) 電流沿閘極漏光使等效 R_s(f) 隨頻率改變！試著點選「20 μm」立即救回！`,
+      `2D distributed factor R_sheet·G_ox·A = ${cur.RsheetFactor.toFixed(2)} is too large at ${state.areaUm} μm; shrink device to 20 μm to restore lumped behavior!`,
+      state.rsheet === 0
+        ? "無 2D 閘極薄層分散式電阻效應（均勻電位），集中 R_s 假設成立。"
+        : `縮小面積至 ${state.areaUm} μm 使 R_sheet·G_ox·A = ${cur.RsheetFactor.toFixed(3)} ≪ 1，集中等效成功恢復！`,
+      state.rsheet === 0
+        ? "Uniform gate potential (R_sheet = 0); lumped R_s assumption holds."
+        : `Shrinking area to ${state.areaUm} μm keeps R_sheet·G_ox·A = ${cur.RsheetFactor.toFixed(3)} ≪ 1, rescuing the lumped model!`
+    );
+
+    setAs(
+      "as5", a5Ok,
+      `檢查警告：${Math.abs(cur.D2) > 15 ? `D₂=${cur.D2.toFixed(1)} 過高 ` : ""}${freqRatio < 1.8 ? `f₁/f₂=${freqRatio.toFixed(2)}× 太近 ` : ""}${Math.abs(state.phaseDeg) > 0.05 ? `δθ=${state.phaseDeg.toFixed(2)}° ` : ""}${(state.irDropOn && !state.irFixOn && irVal >= 0.05) ? `未修 X 軸 I_g·R_s = +${irVal.toFixed(2)} V` : ""}`.trim(),
+      `Warning: ${Math.abs(cur.D2) > 15 ? `D₂=${cur.D2.toFixed(1)} too high; ` : ""}${freqRatio < 1.8 ? `f₁/f₂=${freqRatio.toFixed(2)}× too close; ` : ""}${Math.abs(state.phaseDeg) > 0.05 ? `δθ=${state.phaseDeg.toFixed(2)}°; ` : ""}${(state.irDropOn && !state.irFixOn && irVal >= 0.05) ? `uncorrected IR-drop +${irVal.toFixed(2)} V` : ""}`.trim(),
+      `D(f₂) = ${cur.D2.toFixed(1)}（安全區）、頻率比 ${freqRatio.toFixed(1)}×、δθ ≈ 0，且 X 軸壓降無誤差。`,
+      `D(f₂) = ${cur.D2.toFixed(1)} (safe window), ratio ${freqRatio.toFixed(1)}×, δθ ≈ 0, and X-axis IR-drop controlled.`
+    );
+
+    // Overall Verdict Banner
+    const err12Pct = isFinite(cur.C12) ? ((cur.C12 - cur.Ctrue) / cur.Ctrue) * 100.0 : NaN;
+    const diff23Pct = (isFinite(cur.C12) && isFinite(cur.C23)) ? (Math.abs(cur.C12 - cur.C23) / cur.Ctrue) * 100.0 : NaN;
+    const rawDropPct = ((cur.Cm1 - cur.Ctrue) / cur.Ctrue) * 100.0;
+
+    const bar = document.getElementById("verdictBar");
+    const vt = document.getElementById("verdictTitle");
+    const vx = document.getElementById("verdictText");
+
+    if (state.measMode === "qscv") {
+      bar.className = "verdict-bar is-fail";
+      vt.textContent = isEn ? "QSCV Severe Roll-Up Failure: DC Leakage Overwhelms Displacement Current" : "QSCV 嚴重 Roll-up 失效：直流漏電徹底淹沒位移電流";
+      vx.textContent = isEn
+        ? `At V_g = ${state.vgCursor.toFixed(2)} V, I_g/rampRate adds +${((cur.Cm1 - cur.Ctrue) * 1e6).toFixed(0)} μF/cm²! Switch back to high-frequency Cp-Gp mode and use Yang–Hu two-frequency calibration.`
+        : `游標處直流漏電產生 +${((cur.Cm1 - cur.Ctrue) * 1e6).toFixed(0)} μF/cm² 假電容衝出畫面！超薄高漏電元件應立即棄用 QSCV，改用高頻 Cp-Gp 搭配 Yang–Hu 雙頻校正。`;
+    } else if (state.measMode === "cs") {
+      bar.className = "verdict-bar is-fail";
+      vt.textContent = isEn ? "Series Mode (Cs-Rs) Roll-Up Artifact: C_s = C_p(1 + D²)" : "LCR 串聯模式（Cs-Rs）造成異常 Roll-up：C_s = C_p(1 + D²)";
+      vx.textContent = isEn
+        ? `With D(f₂) = ${cur.D2.toFixed(1)}, series-mode C_m(f₂) rockets to ${(cur.Cm2 * 1e6).toFixed(1)} μF/cm² (${(cur.Cm2 / cur.Ctrue).toFixed(1)}× C_true)! Switch LCR meter to Parallel Cp-Gp mode.`
+        : `因 D(f₂) = ${cur.D2.toFixed(1)}，串聯模式把電容放大 (1+D²) 倍飆至 ${(cur.Cm2 * 1e6).toFixed(1)} μF/cm²（真值的 ${(cur.Cm2 / cur.Ctrue).toFixed(1)} 倍）！請將左側 LCR 模式切回「平行 Cp-G_p」。`;
+    } else if (state.irDropOn && !state.irFixOn && irVal >= 0.05) {
+      const etaPct = 100.0 / (1.0 + cur.RsAGox);
+      const yBroken = Math.abs(err12Pct) > 2.5 || !isFinite(err12Pct) || cur.R2 < 0.995;
+      if (yBroken) {
+        bar.className = "verdict-bar is-fail";
+        vt.textContent = isEn
+          ? `Extreme Leakage: Substrate Eats +${irVal.toFixed(2)} V + Roll-Off (${rawDropPct.toFixed(1)}%) + Calibration Distortion (${err12Pct.toFixed(1)}%)!`
+          : `極高漏電：基板吃壓 +${irVal.toFixed(2)} V × Roll-off (${rawDropPct.toFixed(1)}%) × 雙頻失真 (${err12Pct.toFixed(1)}%)！`;
+        vx.textContent = isEn
+          ? `Substrate eats +${irVal.toFixed(2)} V (leaving V_int=${cur.Vint.toFixed(2)} V, η_V=${etaPct.toFixed(0)}%) while γ=${cur.RsAGox.toFixed(2)} boosts D(f₂)=${cur.D2.toFixed(1)} via (1+γ): tiny δθ=${state.phaseDeg.toFixed(2)}° blows up C_corr,12 by ${err12Pct.toFixed(1)}% (3rd-freq split ${diff23Pct.toFixed(1)}%). Shrink area to 20 μm (cuts γ 25×) or zero δθ!`
+          : `基板吃掉 +${irVal.toFixed(2)} V（V_int=${cur.Vint.toFixed(2)} V、增量傳遞率剩 ${etaPct.toFixed(0)}%），同時 γ=R_s·A·G_ox=${cur.RsAGox.toFixed(2)} 把 D(f₂) 乘上 (1+γ) 衝至 ${cur.D2.toFixed(1)}，讓微弱 δθ=${state.phaseDeg.toFixed(2)}° 把 C_corr,12 炸偏 ${err12Pct.toFixed(1)}%（第3頻差異 ${diff23Pct.toFixed(1)}%）！請點「20 μm」縮面積讓 γ 驟降 25 倍，或把 δθ 歸 0° 對照純理論表現。`;
+      } else {
+        bar.className = "verdict-bar is-warn";
+        vt.textContent = isEn
+          ? `Y-Axis Restored at Starved V_int (${cur.Vint.toFixed(2)} V), but Substrate Eats +${irVal.toFixed(2)} V!`
+          : `Y 軸電容已還原，但基板吃掉 +${irVal.toFixed(2)} V 導致累積跨壓縮水與 X 軸拉偏！`;
+        vx.textContent = isEn
+          ? `With ideal δθ=0°, Yang–Hu recovers C_true at starved V_int=${cur.Vint.toFixed(2)} V (γ=${cur.RsAGox.toFixed(2)}, η_V=${etaPct.toFixed(0)}%), yet +${irVal.toFixed(2)} V terminal stretch makes EOT look thicker. Check "Apply V_int Fix" or inspect Plot C Substrate V_int/V_sub!`
+          : `在 δθ=0° 理想儀表下，Yang–Hu 雖可修回受限點 V_int=${cur.Vint.toFixed(2)} V 處的 C_true（γ=${cur.RsAGox.toFixed(2)}、傳遞率 ${etaPct.toFixed(0)}%），但外部已被吃掉 +${irVal.toFixed(2)} V；勾選「同步修正 X 軸」或點「20 μm」即可恢復完整累積區！`;
+      }
+    } else if (!a4Ok) {
+      bar.className = "verdict-bar is-fail";
+      vt.textContent = isEn ? "Pitfall 4: 2D Distributed Gate RC Breaks Lumped Model!" : "地雷 4 爆發：2D 分散式閘極 RC 令雙頻法依然偏低 Roll-off！";
+      vx.textContent = isEn
+        ? `At ${state.areaUm}×${state.areaUm} μm² with R_sheet = ${state.rsheet} Ω/sq, Yang–Hu still underestimates C_true by ${err12Pct.toFixed(1)}%. Click "20 μm" area button on the left to shrink L² by 100× and see instant recovery!`
+        : `在 ${state.areaUm}×${state.areaUm} μm² 大面積配 R_sheet=${state.rsheet} Ω/sq 下，即使套用雙頻法仍低估 ${Math.abs(err12Pct).toFixed(1)}%！快點左側「20 μm」縮小面積讓 L² 驟降 100 倍，立刻見證雙頻奇蹟復活！`;
+    } else if (!a1Ok || !a2Ok || Math.abs(err12Pct) > 2.5 || !isFinite(err12Pct) || cur.R2 < 0.995) {
+      bar.className = "verdict-bar is-fail";
+      vt.textContent = isEn ? "Calibration Compromised: One or More Assumptions Violated" : "雙頻校正失真警告：關鍵物理假設已遭破壞！";
+      vx.textContent = isEn
+        ? `C_corr,12 deviates by ${isFinite(err12Pct) ? err12Pct.toFixed(1) : "NaN"}%, 3rd-freq discrepancy is ${isFinite(diff23Pct) ? diff23Pct.toFixed(1) : "NaN"}%, and Plot B R² drops to ${cur.R2.toFixed(4)}. Inspect the red violated cards below!`
+        : `目前 C_corr,12 誤差達 ${isFinite(err12Pct) ? err12Pct.toFixed(1) : "發散"}%、第 3 頻差異 ${isFinite(diff23Pct) ? diff23Pct.toFixed(1) : "發散"}%、Plot B 線性度 R² = ${cur.R2.toFixed(4)}！對照下方亮紅燈的假設卡與 Plot B 彎曲即可抓出元兇。`;
+    } else {
+      bar.className = "verdict-bar";
+      vt.textContent = isEn ? "Ideal Yang–Hu Recovery Verified: Severe Roll-off Restored to < 0.1% Error!" : "Yang–Hu 雙頻校正完美成功：嚴重 Roll-off 已還原至 0.1% 內誤差！";
+      vx.textContent = isEn
+        ? `Raw C_m(f₁) rolled off by ${rawDropPct.toFixed(1)}% due to R_s·G_ox = ${cur.RsAGox.toFixed(2)}, yet C_corr,12 recovers C_true within ${Math.abs(err12Pct).toFixed(2)}%, 3rd-freq check passes (${diff23Pct.toFixed(2)}%), and Plot B R² = ${cur.R2.toFixed(4)}!`
+        : `雖然原始高頻 C_m(f₁) 因 R_s·G_ox=${cur.RsAGox.toFixed(2)} 劇烈下墜 ${rawDropPct.toFixed(1)}%，雙頻線性相減精準消去 R_s 與 G_ox，誤差僅 ${Math.abs(err12Pct).toFixed(2)}%、第 3 頻交叉檢核 PASS（${diff23Pct.toFixed(2)}%）、Plot B 線性度 R² = ${cur.R2.toFixed(4)}！`;
+    }
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById("refTbody");
+    tbody.innerHTML = "";
+    TABLE_ROWS.forEach((row) => {
+      const r = row[state.lang];
+      const tr = document.createElement("tr");
+      if (state.activePreset === row.preset) tr.className = "active-row";
+      tr.innerHTML = `
+        <td><span class="row-tag ${row.tagClass}">${r.tag}</span><div style="font-weight:800;margin-top:3px;color:#0F172A;">${r.title}</div></td>
+        <td>${r.mech}</td>
+        <td>${r.effect}</td>
+        <td>${r.fix}</td>
+      `;
+      tr.addEventListener("click", () => {
+        applyPreset(row.preset);
+        window.scrollTo({ top: 110, behavior: "smooth" });
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function updateKPIsAndControls(sim, cur) {
+    const dict = I18N[state.lang];
+    const isEn = state.lang === "en";
+
+    const alpha1 = leakAlphaVg1(state.eotNm, state.sjVdec);
+    const jRef = sim.Gpeak * alpha1;
+    const iRef = jRef * sim.A;
+    const lblLeak = document.getElementById("lblLeakMain");
+    const hintLeak = document.getElementById("hintLeakMain");
+    if (state.leakInputMode === "jg") {
+      lblLeak.innerHTML = dict.lblJgMain;
+      hintLeak.innerHTML = dict.hintJg;
+      document.getElementById("valGpeak").textContent = formatCurrDensity(jRef);
+    } else if (state.leakInputMode === "ig") {
+      lblLeak.innerHTML = dict.lblIgMain;
+      hintLeak.innerHTML = dict.hintIg;
+      document.getElementById("valGpeak").textContent = formatCurrent(iRef);
+    } else {
+      lblLeak.innerHTML = dict.lblGpeak;
+      hintLeak.innerHTML = dict.hintGpeak;
+      document.getElementById("valGpeak").textContent = formatG(sim.Gpeak) + " S/cm²";
+    }
+    const kPos = leakKpos(state.sjVdec);
+    document.getElementById("valSj").textContent = `${state.sjVdec.toFixed(2)} V/dec (k=${kPos.toFixed(1)})`;
+
+    const curIgAbs = Math.abs(cur.Ig * sim.A);
+    const curJgAbs = Math.abs(cur.Ig);
+    const ratio = cur.Gox / Math.max(1e-9, cur.Gchord);
+    document.getElementById("convIgVal").textContent = `${formatCurrent(curIgAbs)} / ${formatCurrDensity(curJgAbs)}`;
+    document.getElementById("convGoxVal").textContent = `${formatG(cur.Gox)} S/cm²`;
+    document.getElementById("convChordVal").textContent = `${formatG(cur.Gchord)} S/cm²`;
+    document.getElementById("convSlopeVal").textContent = `${formatG(cur.GmeasSlope)} S/cm²`;
+    document.getElementById("convRatioTag").textContent = `${ratio.toFixed(1)}× |J_g/V_ox|`;
+
+    document.getElementById("valVg").textContent = (state.vgCursor >= 0 ? "+" : "") + state.vgCursor.toFixed(2) + " V";
+    document.getElementById("valEot").textContent = state.eotNm.toFixed(1) + " nm (" + (sim.Cox * 1e6).toFixed(2) + " μF/cm²)";
+    document.getElementById("valArea").textContent = `${state.areaUm}×${state.areaUm} μm²`;
+    document.getElementById("valRs").textContent = state.rsOhm + " Ω";
+    document.getElementById("valTraps").textContent = state.trapsOn ? `${state.trapsVal}%` : dict.offText;
+    document.getElementById("valInd").textContent = state.indNh + " nH";
+    document.getElementById("valPhase").textContent = (state.phaseDeg >= 0 ? "+" : "") + state.phaseDeg.toFixed(2) + "°";
+    document.getElementById("valRsheet").textContent = state.rsheet + " Ω/sq";
+    document.getElementById("valDrift").textContent = state.driftPct + "%";
+
+    const err12 = isFinite(cur.C12) ? ((cur.C12 - cur.Ctrue) / cur.Ctrue) * 100.0 : NaN;
+    const rawDrop = ((cur.Cm1 - cur.Ctrue) / cur.Ctrue) * 100.0;
+    const k1v = document.getElementById("kpi1Val");
+    k1v.textContent = isFinite(cur.C12) ? (cur.C12 * 1e6).toFixed(3) + " μF/cm²" : "NaN";
+    k1v.className = "kpi-val " + (!isFinite(err12) || Math.abs(err12) > 3 ? "c-red" : "c-green");
+    document.getElementById("kpi1Sub").innerHTML = isEn
+      ? `Err ${isFinite(err12) ? (err12 >= 0 ? "+" : "") + err12.toFixed(2) : "NaN"}% | Raw C<sub>m</sub>(f₁): ${rawDrop >= 0 ? "+" : ""}${rawDrop.toFixed(1)}%`
+      : `誤差 ${isFinite(err12) ? (err12 >= 0 ? "+" : "") + err12.toFixed(2) : "NaN"}% ｜ 原始 C<sub>m</sub>(f₁) ${rawDrop >= 0 ? "+" : ""}${rawDrop.toFixed(1)}%`;
+
+    const diff23 = (isFinite(cur.C12) && isFinite(cur.C23)) ? (Math.abs(cur.C12 - cur.C23) / cur.Ctrue) * 100.0 : NaN;
+    const pass23 = isFinite(diff23) && diff23 < 1.0 && cur.R2 > 0.998;
+    const k2v = document.getElementById("kpi2Val");
+    k2v.textContent = (pass23 ? "PASS " : "FAIL ") + (isFinite(diff23) ? `(${diff23.toFixed(2)}%)` : "(NaN)");
+    k2v.className = "kpi-val " + (pass23 ? "c-purple" : "c-red");
+    document.getElementById("kpi2Sub").innerHTML = isEn
+      ? `|C<sub>12</sub> − C<sub>23</sub>| = ${isFinite(diff23) ? diff23.toFixed(2) : "NaN"}% | R² = ${cur.R2.toFixed(4)}`
+      : `|C<sub>12</sub> − C<sub>23</sub>| = ${isFinite(diff23) ? diff23.toFixed(2) : "NaN"}% ｜ R² = ${cur.R2.toFixed(4)}`;
+
+    const thetaDeg = (Math.atan2(1.0, Math.abs(cur.D2) + 1e-9) * 180.0) / Math.PI;
+    const k3v = document.getElementById("kpi3Val");
+    k3v.textContent = `D = ${Math.abs(cur.D2).toFixed(1)} (${thetaDeg.toFixed(1)}°)`;
+    k3v.className = "kpi-val " + (Math.abs(cur.D2) > 15 ? "c-red" : "c-blue");
+    document.getElementById("kpi3Sub").innerHTML = isEn
+      ? `${Math.abs(cur.D2) <= 10 ? "D < 10 Safe" : "High-D Alert"} | R<sub>s</sub>·A·G<sub>ox</sub> = ${cur.RsAGox.toFixed(2)}`
+      : `${Math.abs(cur.D2) <= 10 ? "D < 10 安全窗" : "高 D 放大警告"} ｜ R<sub>s</sub>·A·G<sub>ox</sub> = ${cur.RsAGox.toFixed(2)}`;
+
+    const k4v = document.getElementById("kpi4Val");
+    if (isFinite(cur.Rext) && isFinite(cur.Gext)) {
+      k4v.textContent = `${cur.Rext.toFixed(0)} Ω / ${formatG(cur.Gext)} S/cm²`;
+      k4v.className = "kpi-val c-amber";
+    } else {
+      k4v.textContent = isEn ? "Invalid (Broken)" : "無效 (假設破裂)";
+      k4v.className = "kpi-val c-red";
+    }
+    document.getElementById("kpi4Sub").innerHTML = isEn
+      ? `True: ${state.rsOhm} Ω / ${formatG(cur.Gox)} S/cm²`
+      : `真值：${state.rsOhm} Ω / ${formatG(cur.Gox)} S/cm²`;
+  }
+
+  function renderAll() {
+    updatePlotCChrome();
+    const sim = simulateDevice(state);
+    lastSim = sim;
+    const cur = interpAtVg(sim.raw, state.vgCursor);
+    updateKPIsAndControls(sim, cur);
+    updateAssumptionsAndVerdict(sim, cur);
+    drawPlotA(sim, cur);
+    drawPlotB(sim, cur);
+    drawPlotC(sim, cur);
+    renderTable();
+  }
+
+  function syncControlsToState() {
+    document.getElementById("slVg").value = state.vgCursor;
+    document.getElementById("slEot").value = state.eotNm;
+    const slLeak = document.getElementById("slGpeak");
+    const alpha1 = leakAlphaVg1(state.eotNm, state.sjVdec);
+    const A = Math.pow(state.areaUm * 1e-4, 2);
+    if (state.leakInputMode === "jg") {
+      slLeak.min = "-4"; slLeak.max = "2.5"; slLeak.step = "0.05";
+      const lj = state.logGpeak + Math.log10(alpha1);
+      slLeak.value = Math.max(-4, Math.min(2.5, lj)).toFixed(2);
+    } else if (state.leakInputMode === "ig") {
+      slLeak.min = "-8"; slLeak.max = "-1"; slLeak.step = "0.05";
+      const li = state.logGpeak + Math.log10(alpha1 * A);
+      slLeak.value = Math.max(-8, Math.min(-1, li)).toFixed(2);
+    } else {
+      slLeak.min = "-3"; slLeak.max = "3"; slLeak.step = "0.05";
+      slLeak.value = Math.max(-3, Math.min(3, state.logGpeak)).toFixed(2);
+    }
+    document.getElementById("slSj").value = state.sjVdec.toFixed(2);
+    document.getElementById("slRs").value = state.rsOhm;
+    document.getElementById("selF1").value = String(state.f1);
+    document.getElementById("selF2").value = String(state.f2);
+    document.getElementById("selF3").value = String(state.f3);
+    document.getElementById("chkTraps").checked = state.trapsOn;
+    document.getElementById("slTraps").value = state.trapsVal;
+    document.getElementById("slInd").value = state.indNh;
+    document.getElementById("slPhase").value = state.phaseDeg;
+    document.getElementById("chkNoise").checked = state.noiseOn;
+    document.getElementById("slRsheet").value = state.rsheet;
+    document.getElementById("chkIrDrop").checked = state.irDropOn;
+    document.getElementById("chkIrFix").checked = state.irFixOn;
+    document.getElementById("slDrift").value = state.driftPct;
+
+    document.querySelectorAll("#areaBtns button").forEach(b => {
+      b.classList.toggle("active", Number(b.dataset.area) === state.areaUm);
+    });
+    document.querySelectorAll("#leakModeBtns button").forEach(b => {
+      b.classList.toggle("active", b.dataset.lmode === state.leakInputMode);
+    });
+    document.querySelectorAll("#plotCModeBtns button").forEach(b => {
+      b.classList.toggle("active", b.dataset.pmode === state.plotCMode);
+    });
+    document.querySelectorAll("#modeBtns button").forEach(b => {
+      const on = b.dataset.mode === state.measMode;
+      b.className = "seg-btn" + (on ? (b.dataset.mode === "cp" ? " active" : " active-red") : "");
+    });
+    document.querySelectorAll("#presetStrip .preset-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.preset === state.activePreset);
+    });
+  }
+
+  function applyPreset(name) {
+    const p = PRESETS[name];
+    if (!p) return;
+    Object.assign(state, { sjVdec: 0.68 }, p, { activePreset: name });
+    syncControlsToState();
+    renderAll();
+  }
+
+  // ==================== Bilingual Sync (moscap_lang + ?lang=zh|en) ====================
+  const LANG_KEY = "moscap_lang";
+  function safeGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+  function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+
+  function detectLang() {
+    try {
+      const q = new URLSearchParams(window.location.search).get("lang");
+      if (q === "en" || q === "zh") { safeSet(LANG_KEY, q); return q; }
+    } catch (_) {}
+    const s = safeGet(LANG_KEY);
+    return (s === "en" || s === "zh") ? s : "zh";
+  }
+
+  function withLangParam(href, lang) {
+    if (!href || /^(https?:|mailto:|javascript:|#)/i.test(href)) return href;
+    const hIdx = href.indexOf("#");
+    const hash = hIdx >= 0 ? href.slice(hIdx) : "";
+    const noHash = hIdx >= 0 ? href.slice(0, hIdx) : href;
+    const qIdx = noHash.indexOf("?");
+    const base = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+    if (!/\.html$/i.test(base)) return href;
+    const params = new URLSearchParams(qIdx >= 0 ? noHash.slice(qIdx + 1) : "");
+    params.set("lang", lang);
+    return base + "?" + params.toString() + hash;
+  }
+
+  function setLang(lang, shouldRender) {
+    const norm = lang === "en" ? "en" : "zh";
+    state.lang = norm;
+    safeSet(LANG_KEY, norm);
+    const dict = I18N[norm];
+    document.documentElement.lang = norm === "en" ? "en" : "zh-Hant";
+    document.title = dict.docTitle;
+    document.getElementById("topNav").setAttribute("aria-label", dict.navAria);
+
+    document.getElementById("btn-lang-zh").classList.toggle("active", norm === "zh");
+    document.getElementById("btn-lang-en").classList.toggle("active", norm === "en");
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (dict[k] !== undefined) {
+        if (el.tagName === "TEXTAREA" || el.tagName === "INPUT") el.value = dict[k];
+        else el.innerHTML = dict[k];
+      }
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach(el => {
+      const k = el.getAttribute("data-i18n-html");
+      if (dict[k] !== undefined) el.innerHTML = dict[k];
+    });
+
+    // Update SVG bilingual text nodes
+    [
+      "svgLTitle", "svgLRs", "svgLCox", "svgLSub", "svgLNote1", "svgLNote2",
+      "svgRTitle", "svgRInd", "svgRNbt", "svgRSilc", "svgRNote1", "svgRNote2", "svgRNote3"
+    ].forEach(id => {
+      const n = document.getElementById(id);
+      if (n && dict[id] !== undefined) n.textContent = dict[id];
+    });
+
+    document.querySelectorAll("a[href]").forEach(a => {
+      const base = a.getAttribute("data-base-href") || a.getAttribute("href");
+      a.setAttribute("href", withLangParam(base, norm));
+    });
+
+    updatePlotCChrome();
+    if (shouldRender !== false) renderAll();
+  }
+
+  // ==================== Event Bindings ====================
+  document.getElementById("btn-lang-zh").addEventListener("click", () => setLang("zh", true));
+  document.getElementById("btn-lang-en").addEventListener("click", () => setLang("en", true));
+  document.getElementById("btnResetIdeal").addEventListener("click", () => applyPreset("ideal"));
+
+  document.querySelectorAll("#presetStrip .preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+  });
+
+  function bindRange(id, prop, parseFn, onTouch) {
+    document.getElementById(id).addEventListener("input", (e) => {
+      state[prop] = parseFn(e.target.value);
+      state.activePreset = "custom";
+      if (onTouch) onTouch(state[prop]);
+      syncControlsToState();
+      renderAll();
+    });
+  }
+
+  bindRange("slVg", "vgCursor", Number);
+  document.getElementById("slEot").addEventListener("input", (e) => {
+    const newEot = Number(e.target.value);
+    if (state.leakInputMode === "jg" || state.leakInputMode === "ig") {
+      const prevJ1 = Math.pow(10, state.logGpeak) * leakAlphaVg1(state.eotNm, state.sjVdec);
+      state.eotNm = newEot;
+      state.logGpeak = Math.log10(prevJ1 / leakAlphaVg1(newEot, state.sjVdec));
+    } else {
+      state.eotNm = newEot;
+    }
+    state.activePreset = "custom";
+    syncControlsToState();
+    renderAll();
+  });
+  document.getElementById("slGpeak").addEventListener("input", (e) => {
+    const v = Number(e.target.value);
+    const alpha1 = leakAlphaVg1(state.eotNm, state.sjVdec);
+    const A = Math.pow(state.areaUm * 1e-4, 2);
+    if (state.leakInputMode === "jg") {
+      state.logGpeak = v - Math.log10(alpha1);
+    } else if (state.leakInputMode === "ig") {
+      state.logGpeak = v - Math.log10(alpha1 * A);
+    } else {
+      state.logGpeak = v;
+    }
+    state.activePreset = "custom";
+    syncControlsToState();
+    renderAll();
+  });
+  document.getElementById("slSj").addEventListener("input", (e) => {
+    const newSj = Number(e.target.value);
+    if (state.leakInputMode === "jg" || state.leakInputMode === "ig") {
+      const prevJ1 = Math.pow(10, state.logGpeak) * leakAlphaVg1(state.eotNm, state.sjVdec);
+      state.sjVdec = newSj;
+      state.logGpeak = Math.log10(prevJ1 / leakAlphaVg1(state.eotNm, newSj));
+    } else {
+      state.sjVdec = newSj;
+    }
+    state.activePreset = "custom";
+    syncControlsToState();
+    renderAll();
+  });
+  bindRange("slRs", "rsOhm", Number);
+  bindRange("slTraps", "trapsVal", Number, (v) => { state.trapsOn = v > 0; });
+  bindRange("slInd", "indNh", Number);
+  bindRange("slPhase", "phaseDeg", Number);
+  bindRange("slRsheet", "rsheet", Number);
+  bindRange("slDrift", "driftPct", Number);
+
+  document.getElementById("selF1").addEventListener("change", (e) => { state.f1 = Number(e.target.value); state.activePreset = "custom"; syncControlsToState(); renderAll(); });
+  document.getElementById("selF2").addEventListener("change", (e) => { state.f2 = Number(e.target.value); state.activePreset = "custom"; syncControlsToState(); renderAll(); });
+  document.getElementById("selF3").addEventListener("change", (e) => { state.f3 = Number(e.target.value); state.activePreset = "custom"; syncControlsToState(); renderAll(); });
+
+  document.querySelectorAll("#areaBtns button").forEach(b => {
+    b.addEventListener("click", () => {
+      const newUm = Number(b.dataset.area);
+      if (state.leakInputMode === "ig") {
+        const oldA = Math.pow(state.areaUm * 1e-4, 2);
+        const newA = Math.pow(newUm * 1e-4, 2);
+        const prevIref = Math.pow(10, state.logGpeak) * leakAlphaVg1(state.eotNm, state.sjVdec) * oldA;
+        state.areaUm = newUm;
+        state.logGpeak = Math.log10(prevIref / (leakAlphaVg1(state.eotNm, state.sjVdec) * newA));
+      } else {
+        state.areaUm = newUm;
+      }
+      syncControlsToState();
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll("#leakModeBtns button").forEach(b => {
+    b.addEventListener("click", () => {
+      state.leakInputMode = b.dataset.lmode;
+      syncControlsToState();
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll("#plotCModeBtns button").forEach(b => {
+    b.addEventListener("click", () => {
+      state.plotCMode = b.dataset.pmode;
+      updatePlotCChrome();
+      syncControlsToState();
+      if (lastSim) drawPlotC(lastSim, interpAtVg(lastSim.raw, state.vgCursor));
+    });
+  });
+
+  document.querySelectorAll("#modeBtns button").forEach(b => {
+    b.addEventListener("click", () => {
+      state.measMode = b.dataset.mode;
+      state.activePreset = "custom";
+      syncControlsToState();
+      renderAll();
+    });
+  });
+
+  document.getElementById("chkTraps").addEventListener("change", (e) => {
+    state.trapsOn = e.target.checked;
+    if (state.trapsOn && state.trapsVal === 0) state.trapsVal = 75;
+    state.activePreset = "custom";
+    syncControlsToState();
+    renderAll();
+  });
+  document.getElementById("chkNoise").addEventListener("change", (e) => { state.noiseOn = e.target.checked; state.activePreset = "custom"; syncControlsToState(); renderAll(); });
+  document.getElementById("chkIrDrop").addEventListener("change", (e) => { state.irDropOn = e.target.checked; state.activePreset = "custom"; syncControlsToState(); renderAll(); });
+  document.getElementById("chkIrFix").addEventListener("change", (e) => { state.irFixOn = e.target.checked; syncControlsToState(); renderAll(); });
+
+  // Interactive cursor click/drag on Plot A & Plot C
+  function attachCursorDrag(canvasId, getBounds) {
+    const cv = document.getElementById(canvasId);
+    let dragging = false;
+    const updateFromEvt = (e) => {
+      const rect = cv.getBoundingClientRect();
+      const b = getBounds();
+      const pw = rect.width - b.padL - b.padR;
+      const frac = Math.max(0, Math.min(1, (e.clientX - rect.left - b.padL) / pw));
+      state.vgCursor = Number((b.minV + frac * (b.maxV - b.minV)).toFixed(2));
+      document.getElementById("slVg").value = state.vgCursor;
+      renderAll();
+    };
+    cv.addEventListener("mousedown", (e) => { dragging = true; updateFromEvt(e); });
+    window.addEventListener("mousemove", (e) => { if (dragging) updateFromEvt(e); });
+    window.addEventListener("mouseup", () => { dragging = false; });
+  }
+  attachCursorDrag("cvPlotA", () => plotABounds);
+  attachCursorDrag("cvPlotC", () => plotCBounds);
+
+  window.addEventListener("resize", renderAll);
+
+  // Expose API for Node verification
+  window.__LAB5 = {
+    state, PRESETS, I18N,
+    leakKpos, leakAlpha, voxAtVg1, leakAlphaVg1, formatCurrent,
+    simulateDevice, interpAtVg, applyPreset, setLang, renderAll
+  };
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const qPlotC = urlParams.get("plotc");
+  const qLmode = urlParams.get("lmode");
+  if (qLmode === "gpeak" || qLmode === "jg" || qLmode === "ig") state.leakInputMode = qLmode;
+  setLang(detectLang(), false);
+  const initPreset = urlParams.get("preset");
+  applyPreset(initPreset && PRESETS[initPreset] ? initPreset : "ideal");
+  if (qPlotC === "igvg" || qPlotC === "vsplit" || qPlotC === "safe") {
+    state.plotCMode = qPlotC;
+    updatePlotCChrome();
+    syncControlsToState();
+    renderAll();
+  }
+})();
+</script>
+</body>
+</html>

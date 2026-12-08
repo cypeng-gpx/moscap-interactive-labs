@@ -1,0 +1,3660 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab 01｜High-Low C-V 與 Berglund 積分互動物理實驗室</title>
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --muted: #475569;
+      --subtle: #64748B;
+      --blue: #1D4ED8;
+      --blue-soft: #EFF6FF;
+      --blue-mid: #BFDBFE;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --amber-mid: #FDE68A;
+      --red: #DC2626;
+      --red-soft: #FEF2F2;
+      --red-mid: #FECACA;
+      --green: #059669;
+      --green-soft: #ECFDF5;
+      --green-mid: #A7F3D0;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== Shared Top Navigation Bar ===== */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+    }
+    .top-nav-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 46px;
+      flex-wrap: wrap;
+      padding: 4px 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #1D4ED8, #059669);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .nav-links a:hover {
+      background: #F1F5F9;
+      color: var(--text);
+    }
+    .nav-links a.active {
+      background: var(--blue);
+      color: #FFFFFF;
+      border-color: var(--blue);
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lang-toggle {
+      display: inline-flex;
+      background: #F1F5F9;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .lang-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .lang-toggle button.active {
+      background: var(--text);
+      color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+    }
+
+    /* ===== Main Container ===== */
+    .page-wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 18px 28px;
+    }
+
+    /* ===== Hero Header & Preset Strip ===== */
+    .header-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 15px;
+      box-shadow: var(--shadow);
+      margin-bottom: 10px;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+    .header-title h1 {
+      margin: 0 0 2px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .header-title p {
+      margin: 0;
+      font-size: 12.2px;
+      color: var(--muted);
+    }
+    .material-toggle {
+      display: inline-flex;
+      background: #F1F5F9;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .material-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .material-toggle button.active {
+      background: var(--card);
+      color: var(--blue);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .preset-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--subtle);
+      margin-right: 2px;
+      white-space: nowrap;
+    }
+    .preset-btn {
+      border: 1px solid var(--border-strong);
+      background: #F8FAFC;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .preset-btn:hover {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .preset-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(29, 78, 216, 0.22);
+    }
+    .preset-btn.warn-preset.active {
+      background: var(--red);
+      border-color: var(--red);
+      box-shadow: 0 2px 5px rgba(220, 38, 38, 0.22);
+    }
+    .preset-btn.amber-preset.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      box-shadow: 0 2px 5px rgba(217, 119, 6, 0.22);
+    }
+
+    /* ===== Main Workspace: Left Controls + Right 2x2 Charts ===== */
+    .workspace {
+      display: grid;
+      grid-template-columns: 326px 1fr;
+      gap: 11px;
+      align-items: start;
+    }
+
+    .sidebar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vg-box {
+      background: linear-gradient(180deg, #EFF6FF 0%, #F8FAFC 100%);
+      border: 1.5px solid var(--blue-mid);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .vg-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .vg-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--blue);
+      white-space: nowrap;
+    }
+    .play-btn {
+      border: 1px solid var(--blue);
+      background: #FFFFFF;
+      color: var(--blue);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .play-btn:hover, .play-btn.playing {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+
+    .live-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .metric-pill {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px 7px;
+    }
+    .metric-pill .k {
+      font-size: 10.5px;
+      color: var(--subtle);
+      display: block;
+      line-height: 1.25;
+    }
+    .metric-pill .v {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-pill.good .v { color: var(--green); }
+    .metric-pill.warn .v { color: var(--amber); }
+    .metric-pill.bad .v { color: var(--red); }
+
+    .ctrl-section {
+      border-top: 1px solid var(--border);
+      padding-top: 7px;
+    }
+    .ctrl-section-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--subtle);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ctrl-item {
+      margin-bottom: 5px;
+    }
+    .ctrl-item:last-child { margin-bottom: 0; }
+    .ctrl-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+    .ctrl-label-row label {
+      font-weight: 600;
+      color: var(--text);
+    }
+    .ctrl-val {
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--blue);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .ctrl-val.amber { color: var(--amber); }
+    .ctrl-val.red { color: var(--red); }
+    .ctrl-val.green { color: var(--green); }
+
+    .tag-mini {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .tag-green { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-mid); }
+    .tag-red { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-mid); }
+    .tag-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-mid); }
+
+    input[type="range"] {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+      cursor: pointer;
+    }
+    input[type="range"].amber-range::-webkit-slider-thumb { background: var(--amber); }
+    input[type="range"].red-range::-webkit-slider-thumb { background: var(--red); }
+    input[type="range"].green-range::-webkit-slider-thumb { background: var(--green); }
+
+    /* ===== 2x2 Panel Grid ===== */
+    .panels-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 12px 8px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .panel-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .panel-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+    .badge-a { background: #1D4ED8; }
+    .badge-b { background: #D97706; }
+    .badge-c { background: #059669; }
+    .badge-d { background: #0F172A; }
+
+    .panel-sub {
+      font-size: 11px;
+      color: var(--subtle);
+      margin: 1px 0 0;
+    }
+    .panel-status {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .status-ok { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-mid); }
+    .status-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-mid); }
+    .status-bad { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-mid); }
+    .status-info { background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-mid); }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 232px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+    .canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .canvas-wrap.interactive { cursor: ew-resize; }
+
+    .panel-foot {
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px solid #F1F5F9;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .legend-inline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .leg-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .leg-line {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* ===== Dynamic Diagnosis Banner ===== */
+    .diag-banner {
+      margin-top: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--blue);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      box-shadow: var(--shadow);
+    }
+    .diag-banner.level-ok { border-left-color: var(--green); }
+    .diag-banner.level-warn { border-left-color: var(--amber); }
+    .diag-banner.level-bad { border-left-color: var(--red); }
+
+    .diag-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .diag-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .diag-body {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    .checks-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+    .check-chip {
+      border-radius: 8px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      font-size: 11.5px;
+    }
+    .check-chip .ck-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .check-chip .ck-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .check-chip.ok { background: var(--green-soft); border-color: var(--green-mid); }
+    .check-chip.ok .ck-dot { background: var(--green); }
+    .check-chip.ok .ck-top { color: var(--green); }
+    .check-chip.warn { background: var(--amber-soft); border-color: var(--amber-mid); }
+    .check-chip.warn .ck-dot { background: var(--amber); }
+    .check-chip.warn .ck-top { color: var(--amber); }
+    .check-chip.bad { background: var(--red-soft); border-color: var(--red-mid); }
+    .check-chip.bad .ck-dot { background: var(--red); }
+    .check-chip.bad .ck-top { color: var(--red); }
+    .check-chip .ck-desc {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* ===== Berglund 4 Pillars Teaching Section ===== */
+    .edu-section {
+      margin-top: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .edu-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .edu-header h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .formula-pill {
+      font-family: "Cambria Math", "Segoe UI", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--green-mid);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .pillar-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 13px;
+      background: #F8FAFC;
+    }
+    .pillar-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 5px;
+    }
+    .pillar-card.p-blue .pillar-num { color: var(--blue); }
+    .pillar-card.p-amber .pillar-num { color: var(--amber); }
+    .pillar-card.p-red .pillar-num { color: var(--red); }
+    .pillar-card h3 {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .pillar-card p {
+      margin: 0;
+      font-size: 12.2px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .formula-strip {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #F1F5F9;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    .formula-strip code {
+      font-family: "Consolas", "Segoe UI", sans-serif;
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    /* ===== Mini Quick-Jump Chips & Panel B Toolbar ===== */
+    .quick-chips {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
+      flex-wrap: wrap;
+    }
+    .q-chip {
+      border: 1px solid var(--border-strong);
+      background: #F8FAFC;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .q-chip:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+    .q-chip.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #FFFFFF;
+    }
+    .q-chip.amber-chip.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #FFFFFF;
+    }
+
+    .panel-b-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-wrap: nowrap;
+      margin-bottom: 4px;
+      padding: 2.5px 5px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow-x: auto;
+    }
+    .seg-group {
+      display: inline-flex;
+      background: #E2E8F0;
+      border-radius: 6px;
+      padding: 1.5px;
+      gap: 1.5px;
+      flex-shrink: 0;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5.5px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--blue);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+    }
+    .seg-btn.amber-seg.active { color: var(--amber); }
+    .lock-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .lock-toggle.active {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: #B45309;
+    }
+    .canvas-wrap.tall-b {
+      height: 204px;
+    }
+
+    /* ===== Series vs Dilution Analysis Panel ===== */
+    .series-panel {
+      margin-top: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--amber);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      box-shadow: var(--shadow);
+    }
+    .series-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+    }
+    .series-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .series-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .psi-lock-btn {
+      border: 1px solid var(--blue-mid);
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .psi-lock-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #FFFFFF;
+    }
+    .series-kpis {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+      margin-bottom: 9px;
+    }
+    .kpi-card {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .kpi-card.hl-blue { background: var(--blue-soft); border-color: var(--blue-mid); }
+    .kpi-card.hl-amber { background: var(--amber-soft); border-color: var(--amber-mid); }
+    .kpi-card.hl-green { background: var(--green-soft); border-color: var(--green-mid); }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--subtle);
+      margin-bottom: 3px;
+    }
+    .kpi-main {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .eta-bar-bg {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .eta-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #DC2626, #D97706, #059669);
+      transition: width 0.15s ease;
+    }
+    .series-verdict {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .series-verdict.regime-thin { border-left-color: var(--blue); background: #EFF6FF; }
+    .series-verdict.regime-mid { border-left-color: var(--amber); background: #FFFBEB; }
+    .series-verdict.regime-thick { border-left-color: var(--red); background: #FEF2F2; }
+
+    @media (max-width: 1180px) {
+      .workspace { grid-template-columns: 1fr; }
+      .pillars-grid { grid-template-columns: repeat(2, 1fr); }
+      .checks-grid { grid-template-columns: repeat(3, 1fr); }
+      .series-kpis { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 780px) {
+      .panels-grid { grid-template-columns: 1fr; }
+      .pillars-grid { grid-template-columns: 1fr; }
+      .checks-grid { grid-template-columns: repeat(2, 1fr); }
+      .series-kpis { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Shared 5-Page Navigation Bar -->
+  <nav class="top-nav" id="top-nav" aria-label="MOSCAP 互動物理實驗室導覽">
+    <div class="top-nav-inner">
+      <div class="brand">
+        <span class="brand-badge">M</span>
+        <span data-i18n="brand">MOSCAP Trap 互動物理實驗室</span>
+      </div>
+      <div class="nav-right">
+        <div class="nav-links">
+          <a href="MOSCAP_Interactive_Labs_Hub.html" data-base-href="MOSCAP_Interactive_Labs_Hub.html" data-i18n="navHub">總入口 Hub</a>
+          <a href="01_lab_high_low_berglund.html" data-base-href="01_lab_high_low_berglund.html" class="active" data-i18n="nav01">01｜High-Low &amp; Berglund</a>
+          <a href="02_lab_conductance_method.html" data-base-href="02_lab_conductance_method.html" data-i18n="nav02">02｜Conductance Method</a>
+          <a href="03_lab_terman_method.html" data-base-href="03_lab_terman_method.html" data-i18n="nav03">03｜Terman's Method</a>
+          <a href="04_lab_cv_freq_dispersion.html" data-base-href="04_lab_cv_freq_dispersion.html" data-i18n="nav04">04｜C-V Frequency Dispersion</a>
+          <a href="05_lab_two_freq_calibration.html" data-base-href="05_lab_two_freq_calibration.html" data-i18n="nav05">05｜雙頻校正</a>
+        </div>
+        <div class="lang-toggle" role="group" aria-label="Language switch">
+          <button type="button" id="lang-zh">中文</button>
+          <button type="button" id="lang-en">EN</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-wrap">
+    <!-- Header + Material Switch + 6 One-Click Presets -->
+    <section class="header-card">
+      <div class="header-top">
+        <div class="header-title">
+          <h1 data-i18n="h1">Lab 01｜High-Low Frequency C-V 與 Berglund 積分互動物理實驗室</h1>
+          <p data-i18n="h1Sub">真實 1D Poisson–Boltzmann ＋ 連續態 SRH 時鐘數值引擎（單位面積歸一化、C<sub>it</sub> = qD<sub>it</sub>、ψ<sub>s</sub> &gt; 0 為 n-type 能帶向下彎曲 accumulation）</p>
+        </div>
+        <div class="material-toggle" role="group" aria-label="Semiconductor material">
+          <button type="button" id="mat-si" class="active">Si (E<sub>g</sub> = 1.12 eV)</button>
+          <button type="button" id="mat-sic">4H-SiC (E<sub>g</sub> = 3.26 eV)</button>
+        </div>
+      </div>
+
+      <div class="preset-row">
+        <span class="preset-label" data-i18n="presetLabel">一鍵教學情境：</span>
+        <button type="button" class="preset-btn" data-preset="clean" data-i18n="preClean">① 理想乾淨 Si（1 nm｜1 MHz / 1 kHz）</button>
+        <button type="button" class="preset-btn amber-preset" data-preset="pinning" data-i18n="prePinning">② 高 D<sub>it</sub> Fermi-Level Pinning</button>
+        <button type="button" class="preset-btn warn-preset" data-preset="leakage" data-i18n="preLeak">③ 超薄 1 nm 高漏電（QSCV 報廢）</button>
+        <button type="button" class="preset-btn warn-preset" data-preset="cox_err" data-i18n="preCox">④ C<sub>ox</sub> 低估 8% 觸發發散</button>
+        <button type="button" class="preset-btn amber-preset" data-preset="anchor_err" data-i18n="preAnchor">⑤ Berglund 錨點 ψ<sub>s0</sub> 偏 +0.25 V</button>
+        <button type="button" class="preset-btn" data-preset="sic_freeze" data-i18n="preSic">⑥ 寬能隙 4H-SiC 深態熱凍結</button>
+      </div>
+    </section>
+
+    <!-- Main Interactive Cockpit -->
+    <section class="workspace">
+      <!-- Left Control Sidebar -->
+      <aside class="sidebar">
+        <!-- Vg Probe Box -->
+        <div class="vg-box">
+          <div class="vg-header">
+            <span class="vg-title" data-i18n="vgTitle">探測閘壓 V<sub>g</sub>（可拖圖 B/C）</span>
+            <button type="button" id="btn-play" class="play-btn">▶ 自動掃描</button>
+          </div>
+          <div class="ctrl-label-row">
+            <label for="sl-vg" data-i18n="lblVg">閘極電壓 V<sub>g</sub></label>
+            <span class="ctrl-val" id="val-vg">-0.34 V</span>
+          </div>
+          <input type="range" id="sl-vg" min="-3.0" max="2.5" step="0.01" value="-0.34" />
+          <div class="live-metrics">
+            <div class="metric-pill" id="pill-psis">
+              <span class="k" data-i18n="mPsis">真實 ψ<sub>s</sub> / 估算 ψ<sub>s</sub></span>
+              <span class="v" id="out-psis">-0.19 / -0.19 V</span>
+            </div>
+            <div class="metric-pill" id="pill-ec">
+              <span class="k" data-i18n="mEc">介面能階 E<sub>c</sub> − E<sub>Fs</sub></span>
+              <span class="v" id="out-ec">0.31 eV</span>
+            </div>
+            <div class="metric-pill" id="pill-mod">
+              <span class="k" data-i18n="mMod">Berglund 調制效率</span>
+              <span class="v" id="out-mod">0.80</span>
+            </div>
+            <div class="metric-pill" id="pill-regime">
+              <span class="k" data-i18n="mRegime">目前表面工作區</span>
+              <span class="v" id="out-regime">Depletion</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Device & Trap Controls -->
+        <div class="ctrl-section">
+          <div class="ctrl-section-title">
+            <span data-i18n="secDevice">元件結構與真實缺陷</span>
+            <span id="out-cox-mini" style="color:var(--blue);font-weight:700;">C<sub>ox</sub> = 13.81 pF</span>
+          </div>
+
+          <div class="ctrl-item">
+            <div class="ctrl-label-row">
+              <label for="sl-nd" data-i18n="lblNd">n-type 摻雜濃度 N<sub>D</sub></label>
+              <span class="ctrl-val" id="val-nd">2.0×10<sup>17</sup> cm<sup>−3</sup></span>
+            </div>
+            <input type="range" id="sl-nd" min="15" max="17.8" step="0.05" value="17.3" />
+          </div>
+
+          <div class="ctrl-item">
+            <div class="ctrl-label-row">
+              <label for="sl-eot" data-i18n="lblEot">等效氧化層厚度 EOT</label>
+              <span class="ctrl-val" id="val-eot">1.0 nm</span>
+            </div>
+            <input type="range" id="sl-eot" min="0.5" max="30" step="0.1" value="1.0" />
+            <div class="quick-chips" id="eot-chips">
+              <button type="button" class="q-chip" data-eot="0.5">0.5 nm</button>
+              <button type="button" class="q-chip" data-eot="1.0">1.0 nm</button>
+              <button type="button" class="q-chip" data-eot="2.0">2.0 nm</button>
+              <button type="button" class="q-chip" data-eot="10.0">10 nm</button>
+              <button type="button" class="q-chip" data-eot="20.0">20 nm</button>
+            </div>
+          </div>
+
+          <div class="ctrl-item">
+            <div class="ctrl-label-row">
+              <label for="sl-dit" data-i18n="lblDit">真實介面陷阱強度 D<sub>it,mid</sub></label>
+              <span class="ctrl-val amber" id="val-dit">1.0×10<sup>12</sup> cm<sup>−2</sup>eV<sup>−1</sup></span>
+            </div>
+            <input type="range" id="sl-dit" class="amber-range" min="10" max="13.5" step="0.05" value="12.0" />
+          </div>
+
+          <div class="ctrl-item">
+            <div class="ctrl-label-row">
+              <label for="sl-qf" data-i18n="lblQf">Fixed Charge Q<sub>f</sub>/q <span class="tag-mini tag-green">相減消去</span></label>
+              <span class="ctrl-val green" id="val-qf">0.0×10<sup>11</sup> cm<sup>−2</sup></span>
+            </div>
+            <input type="range" id="sl-qf" class="green-range" min="-20" max="25" step="0.5" value="0" />
+          </div>
+        </div>
+
+        <!-- Measurement Frequencies & Non-Ideal Artifacts -->
+        <div class="ctrl-section">
+          <div class="ctrl-section-title">
+            <span data-i18n="secFreq">量測頻率與誤差地雷注入</span>
+          </div>
+
+          <div class="ctrl-item">
+            <div class="ctrl-label-row">
+              <label for="sl-flf" data-i18n="lblFlf">低頻／QSCV 頻率 f<sub>LF</sub></label>
+              <span class="ctrl-val amber" id="val-flf">1.0 kHz</span>
+            </div>
+            <input type="range" id="sl-flf" class="amber-range" min="-1.0" max="3.5" step="0.05" value="3.0" />
+            <div class="quick-chips" id="flf-chips">
+              <button type="button" class="q-chip amber-chip" data-flf="3.0" data-i18n="chip1k">1.0 kHz（預設）</button>
+              <button type="button" class="q-chip amber-chip" data-flf="-0.3" data-i18n="chipQscv">0.5 Hz (QSCV)</button>
+              <button type="button" class="q-chip amber-chip" data-flf="1.0">10 Hz</button>
+            </div>
+          </div>
+
+          <div class="ctrl-item">
+            <div class="ctrl-label-row">
+              <label for="sl-fhf" data-i18n="lblFhf">高頻頻率 f<sub>HF</sub></label>
+              <span class="ctrl-val" id="val-fhf">1.0 MHz</span>
+            </div>
+            <input type="range" id="sl-fhf" min="4" max="8" step="0.05" value="6" />
+          </div>
+
+          <div class="ctrl-item">
+            <div class="ctrl-label-row">
+              <label for="sl-leak" data-i18n="lblLeak">DC 漏電污染 G<sub>leak</sub> <span class="tag-mini tag-red">毀 QSCV</span></label>
+              <span class="ctrl-val red" id="val-leak">關閉 (0)</span>
+            </div>
+            <input type="range" id="sl-leak" class="red-range" min="0" max="10" step="0.1" value="0" />
+          </div>
+
+          <div class="ctrl-item">
+            <div class="ctrl-label-row">
+              <label for="sl-coxerr" data-i18n="lblCoxErr">C<sub>ox</sub> 估算誤差 δC<sub>ox</sub></label>
+              <span class="ctrl-val red" id="val-coxerr">0.0 %</span>
+            </div>
+            <input type="range" id="sl-coxerr" class="red-range" min="-12" max="12" step="0.5" value="0" />
+          </div>
+
+          <div class="ctrl-item">
+            <div class="ctrl-label-row">
+              <label for="sl-anchor" data-i18n="lblAnchor">Berglund 錨點誤差 Δψ<sub>s0</sub></label>
+              <span class="ctrl-val amber" id="val-anchor">0.00 V</span>
+            </div>
+            <input type="range" id="sl-anchor" class="amber-range" min="-0.35" max="0.35" step="0.01" value="0" />
+          </div>
+
+          <div class="ctrl-item">
+            <div class="ctrl-label-row">
+              <label for="sl-hyst" data-i18n="lblHyst">LF / HF 掃描遲滯錯位 ΔV<sub>hyst</sub></label>
+              <span class="ctrl-val red" id="val-hyst">0 mV</span>
+            </div>
+            <input type="range" id="sl-hyst" class="red-range" min="-250" max="250" step="5" value="0" />
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right 2x2 Synchronized Visualization Grid -->
+      <div class="panels-grid">
+        <!-- Panel A: Live Band Bending & Trap Clock Status -->
+        <article class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title"><span class="panel-badge badge-a">A</span><span data-i18n="panATitle">即時能帶彎曲 ＋ 介面陷阱 capture/emission 時鐘圖</span></h2>
+              <p class="panel-sub" data-i18n="panASub">觀察 E<sub>F</sub> 掃過禁帶時，哪些陷阱跟上 LF、被 HF 凍結或徹底熱凍結</p>
+            </div>
+            <span class="panel-status status-info" id="badge-a">Depletion</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="cv-band"></canvas>
+          </div>
+          <div class="panel-foot">
+            <div class="legend-inline">
+              <span class="leg-item"><span class="leg-dot" style="background:#2563EB"></span><span data-i18n="legAFast">雙頻皆跟上（HF 凍不住）</span></span>
+              <span class="leg-item"><span class="leg-dot" style="background:#059669"></span><span data-i18n="legAGold">LF 跟上／HF 凍結（黃金窗）</span></span>
+              <span class="leg-item"><span class="leg-dot" style="background:#94A3B8"></span><span data-i18n="legAFrozen">LF 亦凍結（深態盲區）</span></span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Panel B: High-Low C_LF vs C_HF -->
+        <article class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title"><span class="panel-badge badge-b">B</span><span data-i18n="panBTitle">High-Low C<sub>LF</sub>(V<sub>g</sub>) vs C<sub>HF</sub>(V<sub>g</sub>) 曲線</span></h2>
+              <p class="panel-sub" id="sub-b">面積 20×20 μm<sup>2</sup>（400 μm<sup>2</sup>）實際電容；可切換單位與鎖定 Y 軸尺標</p>
+            </div>
+            <span class="panel-status status-ok" id="badge-b">雙曲線健康</span>
+          </div>
+          <div class="panel-b-toolbar">
+            <div class="seg-group" id="ymode-group" role="group" aria-label="Panel B Y-axis unit">
+              <button type="button" class="seg-btn" data-ymode="pf" data-i18n="btnPf">實際 (pF)</button>
+              <button type="button" class="seg-btn" data-ymode="ufcm2" data-i18n="btnUf">單位 (μF/cm<sup>2</sup>)</button>
+              <button type="button" class="seg-btn" data-ymode="norm" data-i18n="btnNorm">歸一化 (C/C<sub>ox</sub>)</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+              <div class="seg-group" id="area-group" role="group" aria-label="Device area side">
+                <button type="button" class="seg-btn amber-seg" data-side="20">20μm</button>
+                <button type="button" class="seg-btn amber-seg" data-side="50">50μm</button>
+                <button type="button" class="seg-btn amber-seg" data-side="100">100μm</button>
+              </div>
+              <button type="button" class="lock-toggle" id="btn-ylock">📏 鎖尺標</button>
+            </div>
+          </div>
+          <div class="canvas-wrap interactive tall-b" id="wrap-cv">
+            <canvas id="cv-hl"></canvas>
+          </div>
+          <div class="panel-foot">
+            <div class="legend-inline">
+              <span class="leg-item"><span class="leg-line" style="background:#D97706"></span>C<sub>LF</sub></span>
+              <span class="leg-item"><span class="leg-line" style="background:#1D4ED8"></span>C<sub>HF</sub></span>
+              <span class="leg-item"><span class="leg-line" style="background:#DC2626"></span><span data-i18n="legBLeak">漏電／C<sub>ox,est</sub></span></span>
+            </div>
+            <span id="foot-b" style="font-weight:700;color:var(--text);"></span>
+          </div>
+        </article>
+
+        <!-- Panel C: Berglund Integral Visualization -->
+        <article class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title"><span class="panel-badge badge-c">C</span><span data-i18n="panCTitle">Berglund 積分直覺圖解：1 − C<sub>LF</sub> / C<sub>ox</sub></span></h2>
+              <p class="panel-sub" data-i18n="panCSub">縱軸＝Berglund modulation efficiency（分壓比 dψ<sub>s</sub>/dV<sub>g</sub>）；面積＝Δψ<sub>s</sub></p>
+            </div>
+            <span class="panel-status status-ok" id="badge-c">分壓積分準確</span>
+          </div>
+          <div class="canvas-wrap interactive" id="wrap-berg">
+            <canvas id="cv-berg"></canvas>
+          </div>
+          <div class="panel-foot">
+            <div class="legend-inline">
+              <span class="leg-item"><span class="leg-dot" style="background:#059669"></span><span data-i18n="legCOk">正常積分面積 Δψ<sub>s</sub></span></span>
+              <span class="leg-item"><span class="leg-dot" style="background:#DC2626"></span><span data-i18n="legCBad">負值反走崩壞（C<sub>LF</sub> &gt; C<sub>ox</sub>）</span></span>
+            </div>
+            <span id="foot-c" style="font-weight:700;color:var(--green);"></span>
+          </div>
+        </article>
+
+        <!-- Panel D: Extracted vs True D_it(E) -->
+        <article class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title"><span class="panel-badge badge-d">D</span><span data-i18n="panDTitle">提取 D<sub>it</sub>(E) vs 真實 D<sub>it</sub>(E) 全能隙比對</span></h2>
+              <p class="panel-sub" data-i18n="panDSub">Castagné–Vapaille 公式受 C<sub>ox</sub>、錨點、少數載子、漏電與帶邊快態之實況扭曲</p>
+            </div>
+            <span class="panel-status status-ok" id="badge-d">空乏窗準確還原</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="cv-dit"></canvas>
+          </div>
+          <div class="panel-foot">
+            <div class="legend-inline">
+              <span class="leg-item"><span class="leg-line" style="background:#1D4ED8"></span><span data-i18n="legDTrue">真實 D<sub>it</sub>(E)</span></span>
+              <span class="leg-item"><span class="leg-line" style="background:#D97706"></span><span data-i18n="legDExt">提取 D<sub>it,ext</sub>（有效段）</span></span>
+              <span class="leg-item"><span class="leg-line" style="background:#DC2626"></span><span data-i18n="legDArt">假峰／發散失真段</span></span>
+            </div>
+            <span id="foot-d" style="font-weight:700;color:var(--text);"></span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Series vs Denominator Dilution Analysis Panel -->
+    <section class="series-panel" id="series-panel">
+      <div class="series-head">
+        <div>
+          <h2 data-i18n="seriesTitle">C / C<sub>ox</sub> 變化解析面板：是「分母 C<sub>ox</sub> 縮放稀釋」，還是「真實 series voltage-divider 相對關係」？</h2>
+        </div>
+        <div class="series-controls">
+          <span class="panel-status status-info" id="series-area-badge">面積 20×20 μm<sup>2</sup>（4.0×10<sup>−6</sup> cm<sup>2</sup>）</span>
+          <button type="button" class="psi-lock-btn active" id="btn-psilock" data-i18n="btnPsiLock">📌 調 EOT 時鎖定 ψ<sub>s</sub> 對比</button>
+        </div>
+      </div>
+
+      <div class="series-kpis">
+        <div class="kpi-card hl-blue">
+          <div class="kpi-label" data-i18n="kpiCitLbl">固定介面陷阱電容 C<sub>it</sub> = qD<sub>it</sub></div>
+          <div class="kpi-main" id="kpi-cit-pf">-- pF</div>
+          <div class="kpi-sub" id="kpi-cit-area">-- μF/cm<sup>2</sup></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpiCoxLbl">當前氧化層電容 C<sub>ox</sub>(EOT)</div>
+          <div class="kpi-main" id="kpi-cox-pf">-- pF</div>
+          <div class="kpi-sub" id="kpi-cox-area">-- μF/cm<sup>2</sup> ｜ C<sub>it</sub>/C<sub>ox</sub> = --</div>
+        </div>
+        <div class="kpi-card hl-amber">
+          <div class="kpi-label" data-i18n="kpiDcLbl">實際總電容差 ΔC = C<sub>LF</sub> − C<sub>HF</sub></div>
+          <div class="kpi-main" id="kpi-dc-pf">-- pF</div>
+          <div class="kpi-sub" id="kpi-dc-area">-- μF/cm<sup>2</sup></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpiDnormLbl">歸一化差值 Δ(C / C<sub>ox</sub>)</div>
+          <div class="kpi-main" id="kpi-dnorm">--</div>
+          <div class="kpi-sub" id="kpi-dnorm-sub">理想值 (C<sub>it</sub>/C<sub>ox</sub>)·η = --</div>
+        </div>
+        <div class="kpi-card hl-green">
+          <div class="kpi-label" data-i18n="kpiEtaLbl">串聯壓縮係數 η<sub>series</sub> = ΔC<sub>ideal</sub> / C<sub>it</sub></div>
+          <div class="kpi-main" id="kpi-eta">--</div>
+          <div class="eta-bar-bg"><div class="eta-bar-fill" id="kpi-eta-bar" style="width:70%;"></div></div>
+          <div class="kpi-sub" id="kpi-eta-sub">C<sub>ox</sub><sup>2</sup> / [(C<sub>ox</sub>+C<sub>s</sub>)(C<sub>ox</sub>+C<sub>s</sub>+C<sub>it</sub>)]</div>
+        </div>
+      </div>
+
+      <div class="series-verdict regime-thin" id="series-verdict">計算中…</div>
+    </section>
+
+    <!-- Live Physical Diagnosis Banner + 6 Assumption Health Checks -->
+    <section class="diag-banner level-ok" id="diag-banner">
+      <div class="diag-head">
+        <span class="diag-title" id="diag-title">動態物理診斷：載入中…</span>
+        <span class="panel-status status-info" id="diag-pill">即時監測</span>
+      </div>
+      <p class="diag-body" id="diag-body"></p>
+      <div class="checks-grid" id="checks-grid"></div>
+    </section>
+
+    <!-- Berglund Integral 4 Core Physical Meanings -->
+    <section class="edu-section">
+      <div class="edu-header">
+        <h2 data-i18n="eduTitle">一次看透 Berglund 積分的四大物理意義（不靠死背公式）</h2>
+        <span class="formula-pill">ψ<sub>s</sub>(V<sub>g</sub>) = ψ<sub>s0</sub> + ∫ [ 1 − C<sub>LF</sub>(V′) / C<sub>ox</sub> ] dV′</span>
+      </div>
+      <div class="pillars-grid">
+        <div class="pillar-card p-blue">
+          <div class="pillar-num" data-i18n="pil1Num">① Series Voltage-Divider 直覺</div>
+          <h3 data-i18n="pil1Head">沒被氧化層吃掉的電壓，才讓能帶彎曲</h3>
+          <p data-i18n="pil1Body">閘極總壓降分成兩截：dV<sub>g</sub> = dV<sub>ox</sub> + dψ<sub>s</sub>。因為 C<sub>LF</sub> = dQ<sub>G</sub>/dV<sub>g</sub> 而氧化層吃掉的電壓 dV<sub>ox</sub> = dQ<sub>G</sub>/C<sub>ox</sub>，所以氧化層分壓比正是 C<sub>LF</sub>/C<sub>ox</sub>；剩下的 <strong>1 − C<sub>LF</sub>/C<sub>ox</sub> = dψ<sub>s</sub>/dV<sub>g</sub></strong>，就是真正傳進半導體讓能帶彎曲的分壓比例！</p>
+        </div>
+        <div class="pillar-card p-amber">
+          <div class="pillar-num" data-i18n="pil2Num">② 相對海拔 vs 起點錨定</div>
+          <h3 data-i18n="pil2Head">積分只給爬升高度 Δψ<sub>s</sub>，不給起點海拔 ψ<sub>s0</sub></h3>
+          <p data-i18n="pil2Body">把每一步分壓 dψ<sub>s</sub> 沿著 V<sub>g</sub> 累加（面板 C 綠色陰影面積），只能告訴你「能帶比起點多彎了多少 V」。若起點海拔（例如 flat-band V<sub>FB</sub> 錨點 ψ<sub>s0</sub>）找歪了（點選預設 ⑤ 體驗），整張 D<sub>it</sub>(E) 能譜會原封不動沿能量軸整體橫移，完全誤判陷阱深淺！</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-num" data-i18n="pil3Num">③ 免摻雜揪出 Fermi-Level Pinning</div>
+          <h3 data-i18n="pil3Head">Berglund Modulation Efficiency → 0 就是釘札警訊</h3>
+          <p data-i18n="pil3Body">當介面陷阱密度太高（C<sub>it</sub> ≫ C<sub>ox</sub>，點選預設 ②），外加閘壓幾乎全耗在對陷阱充放電並拉出嚴重 stretch-out，C<sub>LF</sub> 緊貼 C<sub>ox</sub> 不放，導致 <strong>1 − C<sub>LF</sub>/C<sub>ox</sub> 趨近於零</strong>！即使完全不知道半導體摻雜 N<sub>D</sub>，光看這條曲線貼地爬行就能當場揪出 Fermi-level pinning。</p>
+        </div>
+        <div class="pillar-card p-red">
+          <div class="pillar-num" data-i18n="pil4Num">④ 漏電與 C<sub>ox</sub> 誤差的致命反走</div>
+          <h3 data-i18n="pil4Head">一旦 C<sub>LF</sub> &gt; C<sub>ox</sub>，積分面積變負、能帶算反！</h3>
+          <p data-i18n="pil4Body">QSCV 只要遇上 DC 穿隧漏電（預設 ③），表觀電容 C<sub>LF,app</sub> = C<sub>LF,true</sub> + |I<sub>leak</sub>|/α 就會衝破 C<sub>ox</sub>；或者把 C<sub>ox</sub> 估小（預設 ④）。兩者都會讓 1 − C<sub>LF</sub>/C<sub>ox</sub> 跌破零軸（面板 C 紅色區塊），積分算出「加正壓能帶反而往上彎」的荒謬倒車，同時令 High-Low 分母歸零發散！</p>
+        </div>
+      </div>
+
+      <div class="formula-strip">
+        <div data-i18n="formLeft">
+          <strong>核心提取式（Castagné–Vapaille 1971）：</strong>
+          <code>D<sub>it</sub>(V<sub>g</sub>) = C<sub>ox</sub><sup>2</sup> (C<sub>LF</sub> − C<sub>HF</sub>) / [ q (C<sub>ox</sub> − C<sub>LF</sub>)(C<sub>ox</sub> − C<sub>HF</sub>) ]</code>
+        </div>
+        <div data-i18n="formRight">
+          <strong>不變數與盲點：</strong>
+          Fixed charge <code>Q<sub>f</sub></code> 使兩曲線同移 → 相減自動消去；但對 <strong>Donor (+/0) vs Acceptor (0/−)</strong> 天生全盲（僅測 ΔQ = −q 一階導數）。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // ===== Physical Constants (CGS-cm consistent with semiconductor convention) =====
+    const Q_E = 1.602176634e-19;     // C
+    const EPS0 = 8.854187817e-14;    // F/cm
+    const KB_EV = 8.617333262e-5;    // eV/K
+    const T_K = 300;                 // K
+    const VT = KB_EV * T_K;          // 0.025852 V
+    const EPS_OX = 3.9 * EPS0;       // SiO2 permittivity F/cm
+
+    const MATERIALS = {
+      si: {
+        name: "Si",
+        Eg: 1.12,
+        epsRel: 11.7,
+        Nc: 2.86e19,
+        Nv: 3.10e19,
+        vth: 1.1e7,
+        sigma: 1.2e-15,
+        tauMin: 0.008,      // minority carrier response time at 300 K (s) -> f_min ~ 20 Hz
+        hasInversion: true,
+        vgMin: -3.2,
+        vgMax: 2.6
+      },
+      sic: {
+        name: "4H-SiC",
+        Eg: 3.26,
+        epsRel: 9.7,
+        Nc: 1.70e19,
+        Nv: 2.50e19,
+        vth: 1.5e7,
+        sigma: 1.0e-15,
+        tauMin: 1e16,       // astronomically long -> deep depletion
+        hasInversion: false,
+        vgMin: -7.5,
+        vgMax: 4.5
+      }
+    };
+
+    // ===== Cross-Page Bilingual Sync (moscap_lang + ?lang=zh|en) =====
+    const LANG_KEY = "moscap_lang";
+    function detectInitialLang() {
+      try {
+        const u = new URLSearchParams(window.location.search).get("lang");
+        if (u === "en" || u === "zh") {
+          try { localStorage.setItem(LANG_KEY, u); } catch (_) {}
+          return u;
+        }
+      } catch (_) {}
+      try {
+        const saved = localStorage.getItem(LANG_KEY);
+        if (saved === "en" || saved === "zh") return saved;
+      } catch (_) {}
+      return "zh";
+    }
+
+    const I18N = {
+      zh: {
+        pageTitle: "Lab 01｜High-Low C-V 與 Berglund 積分互動物理實驗室",
+        navAria: "MOSCAP 互動物理實驗室導覽",
+        brand: "MOSCAP Trap 互動物理實驗室",
+        navHub: "總入口 Hub",
+        nav01: "01｜High-Low &amp; Berglund",
+        nav02: "02｜Conductance Method",
+        nav03: "03｜Terman's Method",
+        nav04: "04｜C-V Frequency Dispersion",
+        nav05: "05｜雙頻校正",
+        h1: "Lab 01｜High-Low Frequency C-V 與 Berglund 積分互動物理實驗室",
+        h1Sub: "真實 1D Poisson–Boltzmann ＋ 連續態 SRH 時鐘數值引擎（單位面積歸一化、C<sub>it</sub> = qD<sub>it</sub>、ψ<sub>s</sub> &gt; 0 為 n-type 能帶向下彎曲 accumulation）",
+        presetLabel: "一鍵教學情境：",
+        preClean: "① 理想乾淨 Si（1 nm｜1 MHz / 1 kHz）",
+        prePinning: "② 高 D<sub>it</sub> Fermi-Level Pinning",
+        preLeak: "③ 超薄 1 nm 高漏電（QSCV 報廢）",
+        preCox: "④ C<sub>ox</sub> 低估 8% 觸發發散",
+        preAnchor: "⑤ Berglund 錨點 ψ<sub>s0</sub> 偏 +0.25 V",
+        preSic: "⑥ 寬能隙 4H-SiC 深態熱凍結",
+        vgTitle: "探測閘壓 V<sub>g</sub>（可拖圖 B/C）",
+        lblVg: "閘極電壓 V<sub>g</sub>",
+        mPsis: "真實 ψ<sub>s</sub> / 估算 ψ<sub>s</sub>",
+        mEc: "介面能階 E<sub>c</sub> − E<sub>Fs</sub>",
+        mMod: "Berglund 調制效率",
+        mRegime: "目前表面工作區",
+        secDevice: "元件結構與真實缺陷",
+        lblNd: "n-type 摻雜濃度 N<sub>D</sub>",
+        lblEot: "等效氧化層厚度 EOT",
+        lblDit: "真實介面陷阱強度 D<sub>it,mid</sub>",
+        lblQf: 'Fixed Charge Q<sub>f</sub>/q <span class="tag-mini tag-green">相減消去</span>',
+        secFreq: "量測頻率與誤差地雷注入",
+        lblFlf: "低頻／QSCV 頻率 f<sub>LF</sub>",
+        chip1k: "1.0 kHz（預設）",
+        chipQscv: "0.5 Hz (QSCV)",
+        lblFhf: "高頻頻率 f<sub>HF</sub>",
+        lblLeak: 'DC 漏電污染 G<sub>leak</sub> <span class="tag-mini tag-red">毀 QSCV</span>',
+        lblCoxErr: "C<sub>ox</sub> 估算誤差 δC<sub>ox</sub>",
+        lblAnchor: "Berglund 錨點誤差 Δψ<sub>s0</sub>",
+        lblHyst: "LF / HF 掃描遲滯錯位 ΔV<sub>hyst</sub>",
+        panATitle: "即時能帶彎曲 ＋ 介面陷阱 capture/emission 時鐘圖",
+        panASub: "觀察 E<sub>F</sub> 掃過禁帶時，哪些陷阱跟上 LF、被 HF 凍結或徹底熱凍結",
+        legAFast: "雙頻皆跟上（HF 凍不住）",
+        legAGold: "LF 跟上／HF 凍結（黃金窗）",
+        legAFrozen: "LF 亦凍結（深態盲區）",
+        panBTitle: "High-Low C<sub>LF</sub>(V<sub>g</sub>) vs C<sub>HF</sub>(V<sub>g</sub>) 曲線",
+        btnPf: "實際 (pF)",
+        btnUf: "單位 (μF/cm<sup>2</sup>)",
+        btnNorm: "歸一化 (C/C<sub>ox</sub>)",
+        legBLeak: "漏電／C<sub>ox,est</sub>",
+        panCTitle: "Berglund 積分直覺圖解：1 − C<sub>LF</sub> / C<sub>ox</sub>",
+        panCSub: "縱軸＝Berglund modulation efficiency（分壓比 dψ<sub>s</sub>/dV<sub>g</sub>）；面積＝Δψ<sub>s</sub>",
+        legCOk: "正常積分面積 Δψ<sub>s</sub>",
+        legCBad: "負值反走崩壞（C<sub>LF</sub> &gt; C<sub>ox</sub>）",
+        panDTitle: "提取 D<sub>it</sub>(E) vs 真實 D<sub>it</sub>(E) 全能隙比對",
+        panDSub: "Castagné–Vapaille 公式受 C<sub>ox</sub>、錨點、少數載子、漏電與帶邊快態之實況扭曲",
+        legDTrue: "真實 D<sub>it</sub>(E)",
+        legDExt: "提取 D<sub>it,ext</sub>（有效段）",
+        legDArt: "假峰／發散失真段",
+        seriesTitle: "C / C<sub>ox</sub> 變化解析面板：是「分母 C<sub>ox</sub> 縮放稀釋」，還是「真實 series voltage-divider 相對關係」？",
+        btnPsiLock: "📌 調 EOT 時鎖定 ψ<sub>s</sub> 對比",
+        btnPsiLockTitle: "拖動 EOT 時自動調整 Vg，鎖定同一介面位勢 ψs 與同一 C_it 進行純粹對比",
+        btnYLockTitle: "固定 Y 軸參考尺標以觀察拖動 EOT 時真實電容大小變化",
+        kpiCitLbl: "固定介面陷阱電容 C<sub>it</sub> = qD<sub>it</sub>",
+        kpiCoxLbl: "當前氧化層電容 C<sub>ox</sub>(EOT)",
+        kpiDcLbl: "實際總電容差 ΔC = C<sub>LF</sub> − C<sub>HF</sub>",
+        kpiDnormLbl: "歸一化差值 Δ(C / C<sub>ox</sub>)",
+        kpiEtaLbl: "串聯壓縮係數 η<sub>series</sub> = ΔC<sub>ideal</sub> / C<sub>it</sub>",
+        eduTitle: "一次看透 Berglund 積分的四大物理意義（不靠死背公式）",
+        pil1Num: "① Series Voltage-Divider 直覺",
+        pil1Head: "沒被氧化層吃掉的電壓，才讓能帶彎曲",
+        pil1Body: "閘極總壓降分成兩截：dV<sub>g</sub> = dV<sub>ox</sub> + dψ<sub>s</sub>。因為 C<sub>LF</sub> = dQ<sub>G</sub>/dV<sub>g</sub> 而氧化層吃掉的電壓 dV<sub>ox</sub> = dQ<sub>G</sub>/C<sub>ox</sub>，所以氧化層分壓比正是 C<sub>LF</sub>/C<sub>ox</sub>；剩下的 <strong>1 − C<sub>LF</sub>/C<sub>ox</sub> = dψ<sub>s</sub>/dV<sub>g</sub></strong>，就是真正傳進半導體讓能帶彎曲的分壓比例！",
+        pil2Num: "② 相對海拔 vs 起點錨定",
+        pil2Head: "積分只給爬升高度 Δψ<sub>s</sub>，不給起點海拔 ψ<sub>s0</sub>",
+        pil2Body: "把每一步分壓 dψ<sub>s</sub> 沿著 V<sub>g</sub> 累加（面板 C 綠色陰影面積），只能告訴你「能帶比起點多彎了多少 V」。若起點海拔（例如 flat-band V<sub>FB</sub> 錨點 ψ<sub>s0</sub>）找歪了（點選預設 ⑤ 體驗），整張 D<sub>it</sub>(E) 能譜會原封不動沿能量軸整體橫移，完全誤判陷阱深淺！",
+        pil3Num: "③ 免摻雜揪出 Fermi-Level Pinning",
+        pil3Head: "Berglund Modulation Efficiency → 0 就是釘札警訊",
+        pil3Body: "當介面陷阱密度太高（C<sub>it</sub> ≫ C<sub>ox</sub>，點選預設 ②），外加閘壓幾乎全耗在對陷阱充放電並拉出嚴重 stretch-out，C<sub>LF</sub> 緊貼 C<sub>ox</sub> 不放，導致 <strong>1 − C<sub>LF</sub>/C<sub>ox</sub> 趨近於零</strong>！即使完全不知道半導體摻雜 N<sub>D</sub>，光看這條曲線貼地爬行就能當場揪出 Fermi-level pinning。",
+        pil4Num: "④ 漏電與 C<sub>ox</sub> 誤差的致命反走",
+        pil4Head: "一旦 C<sub>LF</sub> &gt; C<sub>ox</sub>，積分面積變負、能帶算反！",
+        pil4Body: "QSCV 只要遇上 DC 穿隧漏電（預設 ③），表觀電容 C<sub>LF,app</sub> = C<sub>LF,true</sub> + |I<sub>leak</sub>|/α 就會衝破 C<sub>ox</sub>；或者把 C<sub>ox</sub> 估小（預設 ④）。兩者都會讓 1 − C<sub>LF</sub>/C<sub>ox</sub> 跌破零軸（面板 C 紅色區塊），積分算出「加正壓能帶反而往上彎」的荒謬倒車，同時令 High-Low 分母歸零發散！",
+        formLeft: '<strong>核心提取式（Castagné–Vapaille 1971）：</strong><code>D<sub>it</sub>(V<sub>g</sub>) = C<sub>ox</sub><sup>2</sup> (C<sub>LF</sub> − C<sub>HF</sub>) / [ q (C<sub>ox</sub> − C<sub>LF</sub>)(C<sub>ox</sub> − C<sub>HF</sub>) ]</code>',
+        formRight: '<strong>不變數與盲點：</strong>Fixed charge <code>Q<sub>f</sub></code> 使兩曲線同移 → 相減自動消去；但對 <strong>Donor (+/0) vs Acceptor (0/−)</strong> 天生全盲（僅測 ΔQ = −q 一階導數）。'
+      },
+      en: {
+        pageTitle: "Lab 01 | High-Low Frequency C-V & Berglund Integral Lab",
+        navAria: "MOSCAP Interactive Labs Navigation",
+        brand: "MOSCAP Trap Interactive Labs",
+        navHub: "Hub",
+        nav01: "01 | High-Low &amp; Berglund",
+        nav02: "02 | Conductance",
+        nav03: "03 | Terman's Method",
+        nav04: "04 | Freq. Dispersion",
+        nav05: "05 | Two-Freq Cal",
+        h1: "Lab 01 | High-Low Frequency C-V &amp; Berglund Integral Interactive Lab",
+        h1Sub: "Exact 1D Poisson–Boltzmann + continuum SRH trap clock engine (area-normalized, C<sub>it</sub> = qD<sub>it</sub>, ψ<sub>s</sub> &gt; 0 = downward bending / n-type accumulation)",
+        presetLabel: "Presets:",
+        preClean: "① Clean Si (1 nm | 1 MHz/1 kHz)",
+        prePinning: "② High-D<sub>it</sub> Fermi Pinning",
+        preLeak: "③ 1 nm Leakage (QSCV Fail)",
+        preCox: "④ −8% C<sub>ox</sub> Divergence",
+        preAnchor: "⑤ Anchor ψ<sub>s0</sub> +0.25 V Offset",
+        preSic: "⑥ 4H-SiC Deep Freeze-Out",
+        vgTitle: "Gate Bias V<sub>g</sub> (Drag B/C)",
+        lblVg: "Gate Voltage V<sub>g</sub>",
+        mPsis: "True ψ<sub>s</sub> / Est. ψ<sub>s</sub>",
+        mEc: "Surface E<sub>c</sub> − E<sub>Fs</sub>",
+        mMod: "Berglund Efficiency",
+        mRegime: "Surface Regime",
+        secDevice: "Device &amp; Trap Params",
+        lblNd: "n-type Doping N<sub>D</sub>",
+        lblEot: "Equivalent Oxide EOT",
+        lblDit: "Midgap Trap Density D<sub>it,mid</sub>",
+        lblQf: 'Fixed Charge Q<sub>f</sub>/q <span class="tag-mini tag-green">Cancels</span>',
+        secFreq: "Frequencies &amp; Artifacts",
+        lblFlf: "Low / QSCV Freq. f<sub>LF</sub>",
+        chip1k: "1.0 kHz (Def.)",
+        chipQscv: "0.5 Hz (QSCV)",
+        lblFhf: "High Frequency f<sub>HF</sub>",
+        lblLeak: 'DC Leakage G<sub>leak</sub> <span class="tag-mini tag-red">Kills QSCV</span>',
+        lblCoxErr: "C<sub>ox</sub> Est. Error δC<sub>ox</sub>",
+        lblAnchor: "Berglund Anchor Δψ<sub>s0</sub>",
+        lblHyst: "LF/HF Hysteresis ΔV<sub>hyst</sub>",
+        panATitle: "Live Band Bending &amp; Trap Capture/Emission Clock",
+        panASub: "Track which traps follow LF, freeze at HF, or thermally freeze out as E<sub>F</sub> sweeps",
+        legAFast: "Both Follow (Unfrozen)",
+        legAGold: "LF Only / HF Frozen",
+        legAFrozen: "Both Frozen (Blind)",
+        panBTitle: "High-Low C<sub>LF</sub>(V<sub>g</sub>) vs C<sub>HF</sub>(V<sub>g</sub>)",
+        btnPf: "Total (pF)",
+        btnUf: "Area (μF/cm<sup>2</sup>)",
+        btnNorm: "Norm (C/C<sub>ox</sub>)",
+        legBLeak: "Leakage / C<sub>ox,est</sub>",
+        panCTitle: "Berglund Integral Intuition: 1 − C<sub>LF</sub> / C<sub>ox</sub>",
+        panCSub: "Y-axis = voltage-divider ratio dψ<sub>s</sub>/dV<sub>g</sub>; shaded area = Δψ<sub>s</sub>",
+        legCOk: "Valid Integral Area Δψ<sub>s</sub>",
+        legCBad: "Negative Reversal (C<sub>LF</sub> &gt; C<sub>ox</sub>)",
+        panDTitle: "Extracted vs True D<sub>it</sub>(E) Across Bandgap",
+        panDSub: "Castagné–Vapaille distortion from C<sub>ox</sub>, anchor, minority &amp; leakage",
+        legDTrue: "True D<sub>it</sub>(E)",
+        legDExt: "Extracted D<sub>it,ext</sub> (Valid)",
+        legDArt: "Artifact / Divergence",
+        seriesTitle: "C / C<sub>ox</sub> Scaling Breakdown: Denominator Dilution vs True Series Voltage-Divider Bottleneck",
+        btnPsiLock: "📌 Lock ψ<sub>s</sub> When Sweeping EOT",
+        btnPsiLockTitle: "Automatically adjust Vg while dragging EOT to hold ψs and C_it strictly constant",
+        btnYLockTitle: "Lock Y-axis reference scale to visualize true capacitance amplitude vs EOT",
+        kpiCitLbl: "Fixed Interface Trap Cap. C<sub>it</sub> = qD<sub>it</sub>",
+        kpiCoxLbl: "Oxide Capacitance C<sub>ox</sub>(EOT)",
+        kpiDcLbl: "Measured Cap. Split ΔC = C<sub>LF</sub> − C<sub>HF</sub>",
+        kpiDnormLbl: "Normalized Split Δ(C / C<sub>ox</sub>)",
+        kpiEtaLbl: "Series Compression η<sub>series</sub> = ΔC<sub>ideal</sub> / C<sub>it</sub>",
+        eduTitle: "Four Core Physical Meanings of the Berglund Integral (Beyond Formula Memorization)",
+        pil1Num: "① Series Voltage-Divider Ratio",
+        pil1Head: "Only voltage not dropped across oxide bends the bands",
+        pil1Body: "Total gate bias splits as dV<sub>g</sub> = dV<sub>ox</sub> + dψ<sub>s</sub>. Since C<sub>LF</sub> = dQ<sub>G</sub>/dV<sub>g</sub> and dV<sub>ox</sub> = dQ<sub>G</sub>/C<sub>ox</sub>, the oxide takes fraction C<sub>LF</sub>/C<sub>ox</sub>; the remainder <strong>1 − C<sub>LF</sub>/C<sub>ox</sub> = dψ<sub>s</sub>/dV<sub>g</sub></strong> is the exact fraction driving semiconductor band bending.",
+        pil2Num: "② Relative Elevation vs Anchor",
+        pil2Head: "Integration yields Δψ<sub>s</sub> only — not the starting ψ<sub>s0</sub>",
+        pil2Body: "Summing dψ<sub>s</sub> across V<sub>g</sub> (Panel C emerald area) gives only the relative change from the anchor. Any error in the starting flat-band anchor ψ<sub>s0</sub> (try Preset ⑤) rigidly shifts the entire extracted D<sub>it</sub>(E) spectrum along energy, misassigning trap depth.",
+        pil3Num: "③ Doping-Free Pinning Detector",
+        pil3Head: "Berglund modulation efficiency → 0 exposes Fermi-level pinning",
+        pil3Body: "When trap capacitance overwhelms the oxide (C<sub>it</sub> ≫ C<sub>ox</sub>, Preset ②), gate bias goes into charging traps (severe stretch-out), clamping C<sub>LF</sub> ≈ C<sub>ox</sub> and collapsing <strong>1 − C<sub>LF</sub>/C<sub>ox</sub> → 0</strong>. Pinning is revealed immediately even without knowing substrate doping N<sub>D</sub>.",
+        pil4Num: "④ Leakage &amp; C<sub>ox</sub> Reversal",
+        pil4Head: "When C<sub>LF</sub> &gt; C<sub>ox</sub>, the integral runs backward!",
+        pil4Body: "DC tunneling leakage in QSCV (Preset ③) adds |I<sub>leak</sub>|/α so apparent C<sub>LF,app</sub> exceeds C<sub>ox</sub>; underestimating C<sub>ox</sub> (Preset ④) does the same. Both push 1 − C<sub>LF</sub>/C<sub>ox</sub> negative (Panel C red), reversing ψ<sub>s</sub>(V<sub>g</sub>) and blowing up the High-Low denominator.",
+        formLeft: '<strong>Extraction Formula (Castagné–Vapaille 1971):</strong> <code>D<sub>it</sub>(V<sub>g</sub>) = C<sub>ox</sub><sup>2</sup> (C<sub>LF</sub> − C<sub>HF</sub>) / [ q (C<sub>ox</sub> − C<sub>LF</sub>)(C<sub>ox</sub> − C<sub>HF</sub>) ]</code>',
+        formRight: '<strong>Invariance &amp; Blind Spot:</strong> Fixed charge <code>Q<sub>f</sub></code> shifts both curves equally and cancels out; however, differential C-V (ΔQ = −q) is strictly blind to <strong>Donor (+/0) vs Acceptor (0/−)</strong> polarity.'
+      }
+    };
+
+    // ===== Application State =====
+    const state = {
+      lang: detectInitialLang(),
+      material: "si",
+      preset: "clean",
+      logNd: 17.3,         // log10(cm^-3), 2.0e17 cm^-3 realistic for thin EOT
+      eot: 1.0,            // nm (0.5 - 30 nm, default 1.0 nm)
+      logDit: 12.0,        // log10(cm^-2 eV^-1) midgap baseline
+      qf11: 0.0,           // Qf/q in 1e11 cm^-2
+      logFlf: 3.0,         // log10(Hz), default 1.0 kHz
+      logFhf: 6.0,         // log10(Hz), default 1.0 MHz
+      leakLevel: 0.0,      // 0..10
+      coxErrPct: 0.0,      // -12..+12 %
+      anchorErr: 0.0,      // -0.35..+0.35 V
+      hystMv: 0.0,         // -250..+250 mV
+      vg: -0.58,           // active cursor Vg
+      areaSideUm: 20,      // default 20 x 20 um^2 = 400 um^2 = 4.0e-6 cm^2
+      yMode: "pf",         // "pf" | "ufcm2" | "norm"
+      yScaleLock: true,    // fixed reference Y scale in pF / uF/cm^2 modes
+      lockPsiOnEot: true,  // auto-track Vg to keep same psi_s when dragging EOT
+      playing: false,
+      animPhase: 0
+    };
+
+    const PRESETS = {
+      clean: {
+        material: "si", logNd: 17.3, eot: 1.0, logDit: 12.0, qf11: 0.0,
+        logFlf: 3.0, logFhf: 6.0, leakLevel: 0.0, coxErrPct: 0.0,
+        anchorErr: 0.0, hystMv: 0.0, vg: -0.34, yScaleLock: true
+      },
+      pinning: {
+        material: "si", logNd: 16.5, eot: 5.0, logDit: 13.15, qf11: 0.0,
+        logFlf: -0.3, logFhf: 6.0, leakLevel: 0.0, coxErrPct: 0.0,
+        anchorErr: 0.0, hystMv: 0.0, vg: -1.10, yScaleLock: false
+      },
+      leakage: {
+        material: "si", logNd: 17.3, eot: 1.0, logDit: 12.0, qf11: 0.0,
+        logFlf: -0.3, logFhf: 6.0, leakLevel: 6.5, coxErrPct: 0.0,
+        anchorErr: 0.0, hystMv: 0.0, vg: 0.65, yScaleLock: false
+      },
+      cox_err: {
+        material: "si", logNd: 16.5, eot: 5.0, logDit: 12.0, qf11: 0.0,
+        logFlf: -0.3, logFhf: 6.0, leakLevel: 0.0, coxErrPct: -8.0,
+        anchorErr: 0.0, hystMv: 0.0, vg: -2.0, yScaleLock: false
+      },
+      anchor_err: {
+        material: "si", logNd: 16.5, eot: 5.0, logDit: 11.7, qf11: 0.0,
+        logFlf: -0.3, logFhf: 6.0, leakLevel: 0.0, coxErrPct: 0.0,
+        anchorErr: 0.25, hystMv: 0.0, vg: -0.55, yScaleLock: false
+      },
+      sic_freeze: {
+        material: "sic", logNd: 16.0, eot: 30.0, logDit: 11.7, qf11: 0.0,
+        logFlf: -0.7, logFhf: 6.0, leakLevel: 0.0, coxErrPct: 0.0,
+        anchorErr: 0.0, hystMv: 0.0, vg: -2.60, yScaleLock: false
+      }
+    };
+
+    function getVgRange() {
+      const e = state.eot;
+      if (state.material === "si") {
+        const vgMin = Math.round(-(1.45 + 0.19 * e) * 10) / 10;
+        const vgMax = Math.round((1.15 + 0.14 * e) * 10) / 10;
+        return { vgMin, vgMax };
+      } else {
+        const vgMin = Math.round(-(2.4 + 0.17 * e) * 10) / 10;
+        const vgMax = Math.round((1.8 + 0.09 * e) * 10) / 10;
+        return { vgMin, vgMax };
+      }
+    }
+
+    function fmtCapPf(cAreaFcm2, areaCm2) {
+      const pf = cAreaFcm2 * areaCm2 * 1e12;
+      if (Math.abs(pf) >= 100) return `${pf.toFixed(1)} pF`;
+      if (Math.abs(pf) >= 10) return `${pf.toFixed(2)} pF`;
+      return `${pf.toFixed(3)} pF`;
+    }
+
+    function fmtCapUf(cAreaFcm2) {
+      const uf = cAreaFcm2 * 1e6;
+      if (Math.abs(uf) >= 10) return `${uf.toFixed(2)} μF/cm<sup>2</sup>`;
+      return `${uf.toFixed(3)} μF/cm<sup>2</sup>`;
+    }
+
+    // ===== Utility Math =====
+    function safeExp(x) {
+      if (x > 160) return Math.exp(160);
+      if (x < -160) return 0;
+      return Math.exp(x);
+    }
+
+    function fmtSci(val, digits = 1) {
+      if (!isFinite(val) || val === 0) return "0";
+      const e = Math.floor(Math.log10(Math.abs(val)));
+      const m = val / Math.pow(10, e);
+      return `${m.toFixed(digits)}×10<sup>${e}</sup>`;
+    }
+
+    function fmtFreq(f) {
+      if (f >= 1e6) return `${(f / 1e6).toFixed(f >= 1e7 ? 0 : 1)} MHz`;
+      if (f >= 1e3) return `${(f / 1e3).toFixed(f >= 1e4 ? 0 : 1)} kHz`;
+      if (f >= 1) return `${f.toFixed(1)} Hz`;
+      return `${f.toFixed(2)} Hz`;
+    }
+
+    // ===== Physics Model =====
+    function getDerivedParams() {
+      const mat = MATERIALS[state.material];
+      const ND = Math.pow(10, state.logNd);
+      const epsS = mat.epsRel * EPS0;
+      const ni = Math.sqrt(mat.Nc * mat.Nv) * Math.exp(-mat.Eg / (2 * VT));
+      const gamma = mat.hasInversion ? (ni * ni) / (ND * ND) : 0;
+      const LD = Math.sqrt((epsS * VT) / (Q_E * ND));
+      const phiN = VT * Math.log(mat.Nc / ND);            // (Ec - EF_bulk)/q > 0
+      const EiFromEv = 0.5 * mat.Eg + 0.5 * VT * Math.log(mat.Nv / mat.Nc);
+      const EfFromEvBulk = mat.Eg - phiN;
+      const phiB = EfFromEvBulk - EiFromEv;               // (EF_bulk - Ei)/q > 0
+      const toxCm = state.eot * 1e-7;
+      const CoxTrue = EPS_OX / toxCm;                     // F/cm^2
+      const CoxEst = CoxTrue * (1 + state.coxErrPct / 100);
+      const ditMid = Math.pow(10, state.logDit);
+      const Qf = state.qf11 * 1e11 * Q_E;                 // C/cm^2
+      const phiMS = -0.10;                                // clean metal workfunction offset (V)
+      const VfbTrue = phiMS - Qf / CoxTrue;
+      const fLF = Math.pow(10, state.logFlf);
+      const fHF = Math.pow(10, state.logFhf);
+      const wLF = 2 * Math.PI * fLF;
+      const wHF = 2 * Math.PI * fHF;
+      const areaUm2 = state.areaSideUm * state.areaSideUm;
+      const areaCm2 = areaUm2 * 1e-8;                     // 1 um^2 = 1e-8 cm^2 (20x20 um^2 = 4.0e-6 cm^2)
+      return {
+        mat, ND, epsS, ni, gamma, LD, phiN, EiFromEv, EfFromEvBulk, phiB,
+        toxCm, CoxTrue, CoxEst, ditMid, Qf, phiMS, VfbTrue, fLF, fHF, wLF, wHF,
+        areaUm2, areaCm2
+      };
+    }
+
+    // True D_it(E_from_Ev) in cm^-2 eV^-1: realistic U-shape + Pb / NIT features
+    function trueDitAtEnergy(EfromEv, p) {
+      const Eg = p.mat.Eg;
+      const u = Math.max(0.01, Math.min(Eg - 0.01, EfromEv));
+      const dEv = u;
+      const dEc = Eg - u;
+      if (state.material === "si") {
+        // Classic Si/SiO2 U-shaped band tails + Pb (+/0) at Ev+0.30 eV and (0/-) at Ev+0.80 eV
+        const uShape = 1.0 + 4.8 * Math.exp(-dEc / 0.11) + 4.2 * Math.exp(-dEv / 0.11);
+        const pbDonor = 1.75 * Math.exp(-0.5 * Math.pow((u - 0.30) / 0.075, 2));
+        const pbAccep = 2.25 * Math.exp(-0.5 * Math.pow((u - 0.80) / 0.075, 2));
+        return p.ditMid * (uShape + pbDonor + pbAccep);
+      } else {
+        // 4H-SiC/SiO2: sharp NIT rise near Ec + realistic deep midgap trap band
+        const nitNearEc = 12.0 * Math.exp(-dEc / 0.14);
+        const deepBand = 2.6 * Math.exp(-0.5 * Math.pow((u - 1.75) / 0.28, 2));
+        const vbTail = 3.0 * Math.exp(-dEv / 0.18);
+        return p.ditMid * (0.75 + nitNearEc + deepBand + vbTail);
+      }
+    }
+
+    // SRH continuum trap capture time constant tau_n(E_from_Ev)
+    // In dark wide-bandgap deep depletion (hasInversion = false), surface hole concentration p_s ~ 0,
+    // so reversible AC trap exchange is governed by majority electrons (conduction band) only.
+    function trapTauN(EfromEv, p) {
+      const Eg = p.mat.Eg;
+      const dEc = Math.max(-0.08, Eg - EfromEv);
+      const dEv = Math.max(-0.08, EfromEv);
+      const rateN = p.mat.sigma * p.mat.vth * p.mat.Nc * safeExp(-dEc / VT);
+      const rateP = p.mat.hasInversion ? (p.mat.sigma * p.mat.vth * p.mat.Nv * safeExp(-dEv / VT)) : 0;
+      const rate = rateN + rateP;
+      return rate > 1e-30 ? 1 / rate : 1e30;
+    }
+
+    // Poisson-Boltzmann F(u_s) for n-type (u_s = psi_s / VT)
+    function F_pb(u, gamma) {
+      const val = (safeExp(u) - u - 1) + gamma * (safeExp(-u) + u - 1);
+      return Math.sqrt(Math.max(0, val));
+    }
+
+    // Semiconductor charge Q_s(psi_s) [C/cm^2]
+    function Qs_eq(psiS, p) {
+      const u = psiS / VT;
+      const sgn = u >= 0 ? 1 : -1;
+      return -sgn * (Math.SQRT2 * p.epsS * VT / p.LD) * F_pb(u, p.gamma);
+    }
+
+    // Exact equilibrium LF semiconductor capacitance C_s,LF(psi_s) [F/cm^2]
+    function Cs_LF(psiS, p) {
+      const u = psiS / VT;
+      if (Math.abs(u) < 1e-4) {
+        return (p.epsS / p.LD) * Math.sqrt(1 + p.gamma);
+      }
+      const F = F_pb(u, p.gamma);
+      const num = Math.abs((safeExp(u) - 1) - p.gamma * (safeExp(-u) - 1));
+      return (p.epsS / (Math.SQRT2 * p.LD)) * (num / Math.max(F, 1e-18));
+    }
+
+    // Exact Brews-Lindner High-Frequency semiconductor capacitance C_s,HF(psi_s) [F/cm^2]
+    // Derived from constant inversion charge (delta Q_inv = 0 via hole quasi-Fermi shift)
+    function Cs_HF(psiS, p) {
+      const u = psiS / VT;
+      if (!p.mat.hasInversion || u >= -4.0) {
+        return Cs_LF(psiS, p);
+      }
+      const U = -u; // > 4
+      const F_u = F_pb(u, p.gamma);
+      const expU = safeExp(U);
+      const minorityTerm = p.gamma * (expU - 1);
+      // If minority holes are negligible, HF == LF (pure depletion)
+      if (minorityTerm < 1e-5) {
+        return Cs_LF(psiS, p);
+      }
+      // Compute dQ_inv/dxi integral over y in [0, U] via 48-point composite Simpson
+      const N = 48;
+      const dy = U / N;
+      let integral = 0;
+      for (let i = 0; i <= N; i++) {
+        const y = i * dy;
+        let integrand = 0;
+        if (y > 1e-5) {
+          const Fy = F_pb(-y, p.gamma);
+          const ey = safeExp(y);
+          const depPart = safeExp(-y) + y - 1;
+          const invPart = p.gamma * (ey - y - 1);
+          // d/dxi [ (e^y - 1)/F(-y, gamma*e^xi) ] / gamma = (e^y - 1) * (depPart + 0.5*invPart) / F^3
+          integrand = (ey - 1) * (depPart + 0.5 * invPart) / Math.max(Fy * Fy * Fy, 1e-24);
+        }
+        const w = (i === 0 || i === N) ? 1 : (i % 2 === 1 ? 4 : 2);
+        integral += w * integrand;
+      }
+      integral *= dy / 3;
+
+      const dQs_du_norm = (1 - safeExp(u) + p.gamma * (expU - 1)) / F_u; // positive
+      const dQs_dxi_norm = p.gamma * (expU - U - 1) / F_u;
+      const dQinv_dU_norm = p.gamma * (expU - 1) / F_u;
+      const dQinv_dxi_norm = p.gamma * integral;
+      // Since dQinv = dQinv_dU * dU + dQinv_dxi * dxi = 0 => dxi/dU = -dQinv_dU / dQinv_dxi
+      const ratio = dQinv_dxi_norm > 1e-24 ? (dQinv_dU_norm / dQinv_dxi_norm) : 0;
+      const csNorm = Math.max(1e-4, dQs_du_norm - dQs_dxi_norm * ratio);
+      return (p.epsS / (Math.SQRT2 * p.LD)) * csNorm;
+    }
+
+    // Frequency-dependent continuum interface trap admittance Y_it / omega = (G_it/w) + j*C_it
+    function trapAdmittanceOverW(EfromEv, omega, p) {
+      const Dit = trueDitAtEnergy(EfromEv, p);
+      const Cit0 = Q_E * Dit;
+      const tau = trapTauN(EfromEv, p);
+      const u = omega * tau;
+      if (u < 1e-4) {
+        return { Cit: Cit0, GitOverW: Cit0 * 0.5 * u };
+      }
+      if (u > 1e8) {
+        return { Cit: Cit0 * (Math.PI / (2 * u)), GitOverW: Cit0 * (Math.log(u) / u) };
+      }
+      const Cit = Cit0 * (Math.atan(u) / u);
+      const GitOverW = Cit0 * (0.5 * Math.log(1 + u * u) / u);
+      return { Cit, GitOverW };
+    }
+
+    // Exact measured parallel capacitance C_m(psi_s, omega) from series Cox + Y_semi(omega)
+    function measuredCapAtPsi(psiS, omega, p) {
+      const Efs = p.EfFromEvBulk + psiS; // eV above Ev
+      const csHF = Cs_HF(psiS, p);
+      const csLF = Cs_LF(psiS, p);
+      const wtMin = omega * p.mat.tauMin;
+      const csW = csHF + (csLF - csHF) / (1 + wtMin * wtMin);
+      const { Cit, GitOverW } = trapAdmittanceOverW(Efs, omega, p);
+
+      // Y_semi / omega = G_s/w + j*(C_s + C_it)
+      const A = GitOverW;
+      const B = csW + Cit;
+      // Z_tot * omega = -j/Cox + 1/(A + jB) = A/(A^2+B^2) - j*(1/Cox + B/(A^2+B^2))
+      const denomS = A * A + B * B;
+      if (denomS < 1e-36) return 0;
+      const R = A / denomS;
+      const X = 1 / p.CoxTrue + B / denomS; // positive reactance magnitude
+      // Y_tot / omega = 1 / (R - jX) = (R + jX) / (R^2 + X^2) => C_m = X / (R^2 + X^2)
+      return X / (R * R + X * X);
+    }
+
+    // Realistic QSCV DC tunneling leakage apparent capacitance overhead [F/cm^2]
+    function leakageCapDelta(Vg, psiS, p) {
+      if (state.leakLevel <= 0) return 0;
+      const Vox = Vg - p.VfbTrue - psiS;
+      const eotFactor = Math.exp((2.0 - Math.min(state.eot, 12.0)) * 0.55);
+      const baseStrength = 1.2e-8 * Math.pow(10, state.leakLevel * 0.36) * eotFactor;
+      const V0 = Math.max(0.22, 0.14 * Math.min(state.eot, 8.0));
+      const mag = baseStrength * Math.abs(Math.sinh(Math.max(-8, Math.min(8, Vox / V0)))) * V0;
+      return Math.min(mag, p.CoxTrue * 1.35);
+    }
+
+    // Build full simulation curve data across uniform adaptive Vg grid
+    function runSimulation() {
+      const p = getDerivedParams();
+
+      // 1. Build psi_s -> Q_it,DC(psi_s) lookup table governed by slow DC sweep (wDC = 1 rad/s)
+      // In Si all bandgap traps follow DC equilibrium; in 4H-SiC deep traps (>~0.8 eV) freeze even in DC.
+      const wDC = 1.0;
+      const psiMinLim = p.mat.hasInversion ? (-2 * p.phiB - 0.38) : -12.0;
+      const psiMaxLim = p.phiN + 0.35;
+      const Npsi = p.mat.hasInversion ? 420 : 640;
+      const psiArr = new Float64Array(Npsi);
+      const vgOfPsi = new Float64Array(Npsi);
+      const qitArr = new Float64Array(Npsi);
+
+      for (let i = 0; i < Npsi; i++) {
+        psiArr[i] = psiMinLim + (psiMaxLim - psiMinLim) * (i / (Npsi - 1));
+      }
+
+      let i0 = 0;
+      for (let i = 0; i < Npsi; i++) {
+        if (Math.abs(psiArr[i]) < Math.abs(psiArr[i0])) i0 = i;
+      }
+      qitArr[i0] = 0;
+      for (let i = i0 + 1; i < Npsi; i++) {
+        const dPsi = psiArr[i] - psiArr[i - 1];
+        const midPsi = 0.5 * (psiArr[i] + psiArr[i - 1]);
+        const citDC = trapAdmittanceOverW(p.EfFromEvBulk + midPsi, wDC, p).Cit;
+        qitArr[i] = qitArr[i - 1] - citDC * dPsi;
+      }
+      for (let i = i0 - 1; i >= 0; i--) {
+        const dPsi = psiArr[i + 1] - psiArr[i];
+        const midPsi = 0.5 * (psiArr[i] + psiArr[i + 1]);
+        const citDC = trapAdmittanceOverW(p.EfFromEvBulk + midPsi, wDC, p).Cit;
+        qitArr[i] = qitArr[i + 1] + citDC * dPsi;
+      }
+
+      // Compute exact monotonic V_g(psi_s) = VfbTrue + psi_s - (Qs + Qit)/CoxTrue
+      for (let i = 0; i < Npsi; i++) {
+        const qs = Qs_eq(psiArr[i], p);
+        vgOfPsi[i] = p.VfbTrue + psiArr[i] - (qs + qitArr[i]) / p.CoxTrue;
+      }
+
+      // Forward lookup: given target psi_s, return exact V_g(psi_s)
+      function vgAtPsi(psiTarget) {
+        if (psiTarget <= psiArr[0]) return vgOfPsi[0];
+        if (psiTarget >= psiArr[Npsi - 1]) return vgOfPsi[Npsi - 1];
+        const f = (psiTarget - psiArr[0]) / (psiArr[Npsi - 1] - psiArr[0]) * (Npsi - 1);
+        const k = Math.max(0, Math.min(Npsi - 2, Math.floor(f)));
+        const t = f - k;
+        return vgOfPsi[k] + t * (vgOfPsi[k + 1] - vgOfPsi[k]);
+      }
+
+      // Invert V_g -> psi_s by binary search + linear interpolation
+      function psiAtVg(vgTarget) {
+        if (vgTarget <= vgOfPsi[0]) return psiArr[0];
+        if (vgTarget >= vgOfPsi[Npsi - 1]) return psiArr[Npsi - 1];
+        let lo = 0, hi = Npsi - 1;
+        while (hi - lo > 1) {
+          const mid = (lo + hi) >> 1;
+          if (vgOfPsi[mid] <= vgTarget) lo = mid;
+          else hi = mid;
+        }
+        const t = (vgTarget - vgOfPsi[lo]) / Math.max(1e-12, vgOfPsi[hi] - vgOfPsi[lo]);
+        return psiArr[lo] + t * (psiArr[hi] - psiArr[lo]);
+      }
+
+      // 2. Uniform adaptive V_g grid
+      const { vgMin, vgMax } = getVgRange();
+      const Nvg = 260;
+      const dVg = (vgMax - vgMin) / (Nvg - 1);
+      const hystV = state.hystMv * 1e-3;
+
+      const pts = [];
+      for (let i = 0; i < Nvg; i++) {
+        const Vg = vgMin + i * dVg;
+        const psiTrue = psiAtVg(Vg);
+        const psiHF = psiAtVg(Vg - hystV);
+
+        const cLFTrue = measuredCapAtPsi(psiTrue, p.wLF, p);
+        const cLeak = leakageCapDelta(Vg, psiTrue, p);
+        const cLFApp = cLFTrue + cLeak;
+        const cHF = measuredCapAtPsi(psiHF, p.wHF, p);
+
+        const EfsTrue = p.EfFromEvBulk + psiTrue;
+        const ditTrue = trueDitAtEnergy(EfsTrue, p);
+        const bergIntegrand = 1 - cLFApp / p.CoxEst;
+
+        // Castagne-Vapaille formula
+        const denom1 = p.CoxEst - cLFApp;
+        const denom2 = p.CoxEst - cHF;
+        const capSep = Math.abs(cLFApp - cHF);
+        const zeroSepTol = p.CoxTrue * 1e-4;
+        let ditExt = NaN;
+        let isDivergent = false;
+        let isNegative = false;
+        let isZeroSep = false;
+        if (Math.abs(denom1) < p.CoxEst * 0.008 || Math.abs(denom2) < p.CoxEst * 0.008) {
+          isDivergent = true;
+        } else if (capSep <= zeroSepTol) {
+          // Negligible LF/HF separation (e.g., strong accumulation or thermally frozen blind zone)
+          isZeroSep = true;
+          ditExt = 0;
+        } else {
+          const raw = (p.CoxEst * p.CoxEst * (cLFApp - cHF)) / (Q_E * denom1 * denom2);
+          if (!isFinite(raw) || raw > 1e16) {
+            isDivergent = true;
+          } else if (raw < 0) {
+            isNegative = true;
+            ditExt = raw;
+          } else {
+            ditExt = raw;
+          }
+        }
+
+        // Classify whether this point is contaminated by specific artifacts
+        const csLF = Cs_LF(psiTrue, p);
+        const csHF = Cs_HF(psiTrue, p);
+        const wtMinLF = p.wLF * p.mat.tauMin;
+        const csAtLF = csHF + (csLF - csHF) / (1 + wtMinLF * wtMinLF);
+        const minRespFrac = (csAtLF - csHF) / Math.max(csAtLF, 1e-18);
+        const isMinorityFake = p.mat.hasInversion && minRespFrac > 0.12 && psiTrue < -p.phiB + 0.08;
+        const isLeakPolluted = cLeak > p.CoxTrue * 0.025;
+        const isCoxErrFlip = denom1 <= 0 || denom2 <= 0;
+        const isHystBad = Math.abs(hystV) >= 0.015 && (isNegative || (isFinite(ditExt) && ditExt > 0 && Math.abs(Math.log10(Math.max(ditExt, 1e8) / ditTrue)) > 0.45));
+        const isArtifact = isDivergent || isNegative || isMinorityFake || isLeakPolluted || isCoxErrFlip || isHystBad;
+
+        pts.push({
+          Vg, psiTrue, EfsTrue, cLFTrue, cLeak, cLFApp, cHF, ditTrue,
+          csHF, csLF, bergIntegrand, ditExt, isDivergent, isNegative, isZeroSep,
+          isMinorityFake, isLeakPolluted, isCoxErrFlip, isHystBad, isArtifact
+        });
+      }
+
+      // 3. Berglund Integration anchored at flatband V_g0
+      const vgAnchor = Math.max(vgMin + 0.3, Math.min(vgMax - 0.3, p.VfbTrue));
+      let idxAnchor = Math.round((vgAnchor - vgMin) / dVg);
+      idxAnchor = Math.max(0, Math.min(Nvg - 1, idxAnchor));
+      const psiAnchorTrue = pts[idxAnchor].psiTrue;
+      const psiAnchorUsed = psiAnchorTrue + state.anchorErr;
+
+      pts[idxAnchor].deltaPsiBerg = 0;
+      pts[idxAnchor].psiExt = psiAnchorUsed;
+      for (let i = idxAnchor + 1; i < Nvg; i++) {
+        const area = 0.5 * (pts[i - 1].bergIntegrand + pts[i].bergIntegrand) * dVg;
+        pts[i].deltaPsiBerg = pts[i - 1].deltaPsiBerg + area;
+        pts[i].psiExt = psiAnchorUsed + pts[i].deltaPsiBerg;
+      }
+      for (let i = idxAnchor - 1; i >= 0; i--) {
+        const area = 0.5 * (pts[i].bergIntegrand + pts[i + 1].bergIntegrand) * dVg;
+        pts[i].deltaPsiBerg = pts[i + 1].deltaPsiBerg - area;
+        pts[i].psiExt = psiAnchorUsed + pts[i].deltaPsiBerg;
+      }
+
+      for (let i = 0; i < Nvg; i++) {
+        pts[i].EfsExt = p.EfFromEvBulk + pts[i].psiExt;
+      }
+
+      // Active cursor point + exact series-vs-dilution analytics at cursor
+      const vgClamped = Math.max(vgMin, Math.min(vgMax, state.vg));
+      const fIdx = (vgClamped - vgMin) / dVg;
+      const k = Math.max(0, Math.min(Nvg - 2, Math.floor(fIdx)));
+      const frac = fIdx - k;
+      const a = pts[k], b = pts[k + 1];
+      const lerp = (u, v) => u + (v - u) * frac;
+
+      const curPsiTrue = lerp(a.psiTrue, b.psiTrue);
+      const curEfsTrue = p.EfFromEvBulk + curPsiTrue;
+      const curDitTrue = trueDitAtEnergy(curEfsTrue, p);
+      const curCit = Q_E * curDitTrue;
+      const curCs = Cs_HF(curPsiTrue, p);
+      const etaSeries = (p.CoxTrue * p.CoxTrue) / ((p.CoxTrue + curCs) * (p.CoxTrue + curCs + curCit));
+      const dCIdeal = etaSeries * curCit;
+      const dCNormIdeal = dCIdeal / p.CoxTrue;
+
+      const cur = {
+        Vg: vgClamped,
+        psiTrue: curPsiTrue,
+        psiExt: lerp(a.psiExt, b.psiExt),
+        deltaPsiBerg: lerp(a.deltaPsiBerg, b.deltaPsiBerg),
+        EfsTrue: curEfsTrue,
+        EfsExt: lerp(a.EfsExt, b.EfsExt),
+        cLFApp: lerp(a.cLFApp, b.cLFApp),
+        cLFTrue: lerp(a.cLFTrue, b.cLFTrue),
+        cLeak: lerp(a.cLeak, b.cLeak),
+        cHF: lerp(a.cHF, b.cHF),
+        bergIntegrand: lerp(a.bergIntegrand, b.bergIntegrand),
+        ditTrue: curDitTrue,
+        citTrue: curCit,
+        csTrue: curCs,
+        etaSeries,
+        dCIdeal,
+        dCNormIdeal,
+        ditExt: (isFinite(a.ditExt) && isFinite(b.ditExt)) ? lerp(a.ditExt, b.ditExt) : a.ditExt,
+        isDivergent: a.isDivergent || b.isDivergent,
+        isNegative: a.isNegative || b.isNegative,
+        isZeroSep: Math.abs(lerp(a.cLFApp, b.cLFApp) - lerp(a.cHF, b.cHF)) <= p.CoxTrue * 1e-4,
+        isLeakPolluted: a.isLeakPolluted || b.isLeakPolluted,
+        isMinorityFake: a.isMinorityFake || b.isMinorityFake,
+        idx: k
+      };
+
+      // Compute summary metrics across depletion window for pinning & health checks
+      let maxDeplMod = 0;
+      let anyNegBerg = false;
+      let anyLeakBad = false;
+      let anyCoxBad = false;
+      let anyMinSpike = false;
+      const isNonQscvLF = state.material === "si" && p.fLF >= 25;
+      for (const pt of pts) {
+        if (pt.psiTrue < -0.05 && pt.psiTrue > -p.phiB - 0.1) {
+          if (pt.bergIntegrand > maxDeplMod) maxDeplMod = pt.bergIntegrand;
+        }
+        if (pt.bergIntegrand < -0.01) anyNegBerg = true;
+        if (pt.isLeakPolluted) anyLeakBad = true;
+        if (pt.isCoxErrFlip) anyCoxBad = true;
+        if (pt.isMinorityFake) anyMinSpike = true;
+      }
+
+      return {
+        p, pts, cur, vgMin, vgMax, dVg, idxAnchor, vgAtPsi,
+        vgAnchor: pts[idxAnchor].Vg, psiAnchorTrue, psiAnchorUsed,
+        summary: { maxDeplMod, anyNegBerg, anyLeakBad, anyCoxBad, anyMinSpike, isNonQscvLF }
+      };
+    }
+
+    // ===== High-DPI Canvas Setup =====
+    function setupCanvas(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(300, Math.round(rect.width));
+      const h = Math.max(220, Math.round(rect.height));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx, w, h };
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    // Crisp Canvas rich-math text renderer supporting _{sub} and ^{sup} with ZERO raw underscores
+    function parseMathRuns(str) {
+      const runs = [];
+      const re = /_\{([^}]+)\}|\^\{([^}]+)\}/g;
+      let last = 0, m;
+      while ((m = re.exec(str)) !== null) {
+        if (m.index > last) runs.push({ t: str.slice(last, m.index), mode: "n" });
+        if (m[1] !== undefined) runs.push({ t: m[1], mode: "sub" });
+        else if (m[2] !== undefined) runs.push({ t: m[2], mode: "sup" });
+        last = re.lastIndex;
+      }
+      if (last < str.length) runs.push({ t: str.slice(last), mode: "n" });
+      return runs;
+    }
+
+    function measureMathText(ctx, str, fontPx, weight = "700") {
+      const fam = '"Microsoft JhengHei", "PingFang TC", sans-serif';
+      const fNorm = `${weight} ${fontPx}px ${fam}`;
+      const fSmall = `${weight} ${Math.max(8, fontPx * 0.74).toFixed(1)}px ${fam}`;
+      const runs = parseMathRuns(str);
+      let total = 0;
+      for (const r of runs) {
+        ctx.font = r.mode === "n" ? fNorm : fSmall;
+        total += ctx.measureText(r.t).width;
+      }
+      return { total, runs, fNorm, fSmall };
+    }
+
+    function drawMathText(ctx, str, x, y, fontPx, color, align = "left", weight = "700", baseline = "middle") {
+      ctx.save();
+      const { total, runs, fNorm, fSmall } = measureMathText(ctx, str, fontPx, weight);
+      let cx = x;
+      if (align === "center") cx = x - total / 2;
+      else if (align === "right") cx = x - total;
+      ctx.fillStyle = color;
+      ctx.textAlign = "left";
+      ctx.textBaseline = baseline;
+      for (const r of runs) {
+        ctx.font = r.mode === "n" ? fNorm : fSmall;
+        const dy = r.mode === "sub" ? fontPx * 0.25 : r.mode === "sup" ? -fontPx * 0.32 : 0;
+        ctx.fillText(r.t, cx, y + dy);
+        cx += ctx.measureText(r.t).width;
+      }
+      ctx.restore();
+    }
+
+    function drawBadge(ctx, text, x, y, bg, border, fg, align = "left") {
+      ctx.save();
+      const { total } = measureMathText(ctx, text, 10.5, "700");
+      const bw = total + 12;
+      const bh = 19;
+      let bx = x;
+      if (align === "center") bx = x - bw / 2;
+      else if (align === "right") bx = x - bw;
+      drawRoundRect(ctx, bx, y, bw, bh, 5);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      drawMathText(ctx, text, bx + 6, y + bh / 2 + 0.5, 10.5, fg, "left", "700", "middle");
+      ctx.restore();
+    }
+
+    // ===== PANEL A: Live Band Diagram + Trap Following Animation =====
+    function drawPanelA(sim) {
+      const { ctx, w, h } = setupCanvas(document.getElementById("cv-band"));
+      const { p, cur } = sim;
+      const Eg = p.mat.Eg;
+      const psiS = cur.psiTrue;
+
+      const xMetal0 = 10, xMetal1 = Math.round(w * 0.14);
+      const xOx0 = xMetal1, xOx1 = Math.round(w * 0.34);
+      const xSemi0 = xOx1, xSemi1 = w - 14;
+      const yTop = 26, yBot = h - 22;
+
+      // Background zones
+      ctx.fillStyle = "#F1F5F9";
+      ctx.fillRect(xMetal0, yTop, xMetal1 - xMetal0, yBot - yTop);
+      ctx.fillStyle = "#FFFBEB";
+      ctx.fillRect(xOx0, yTop, xOx1 - xOx0, yBot - yTop);
+      ctx.fillStyle = "#F8FAFC";
+      ctx.fillRect(xSemi0, yTop, xSemi1 - xSemi0, yBot - yTop);
+
+      // Zone headers
+      const isEn = state.lang === "en";
+      drawMathText(ctx, isEn ? "Metal" : "閘極", (xMetal0 + xMetal1) / 2, 13, 11, "#475569", "center", "700", "middle");
+      drawMathText(ctx, isEn ? "Oxide" : "氧化層 Oxide", (xOx0 + xOx1) / 2, 13, 11, "#B45309", "center", "700", "middle");
+      drawMathText(ctx, isEn ? `n-${p.mat.name} Bulk (x_{semi} →)` : `n-${p.mat.name} 半導體（x_{semi} →）`, (xSemi0 + xSemi1) / 2, 13, 11, "#1D4ED8", "center", "700", "middle");
+
+      // Energy -> Y mapping (Keep semiconductor bulk E_F fixed near middle-upper so band bending is super intuitive!)
+      const yMid = yTop + (yBot - yTop) * 0.50;
+      const eScale = (state.material === "si")
+        ? (yBot - yTop) / 2.75
+        : (yBot - yTop) / 5.4;
+
+      // Energy relative to bulk E_F (upward is positive electron energy!)
+      const eToY = (eRelEF) => yMid - eRelEF * eScale;
+
+      const EcBulk = p.phiN;               // > 0 above EF
+      const EvBulk = p.phiN - Eg;          // < 0 below EF
+      const EiBulk = p.phiN - (Eg - p.EiFromEv);
+
+      // Clamp visual bending slightly only if extreme so bands stay inside frame
+      const psiVis = Math.max(-Eg * 0.92, Math.min(Eg * 0.65, psiS));
+      const EcSurf = EcBulk - psiVis;
+      const EvSurf = EvBulk - psiVis;
+      const EiSurf = EiBulk - psiVis;
+
+      // 1. Semiconductor Band Profiles (smooth Poisson-Boltzmann-like decay into bulk)
+      const nSeg = 64;
+      const semiW = xSemi1 - xSemi0;
+      // Decay length visually scales with depletion/accumulation
+      const decayFrac = psiVis < 0 ? 0.42 : 0.24;
+
+      function bandYAt(t, eBulk, eSurf) {
+        // Quadratic-exponential blend mimicking depletion parabola -> exponential tail
+        const f = Math.pow(1 - Math.min(t / (decayFrac * 1.65), 1), 2) * 0.45 + Math.exp(-t / (decayFrac * 0.58)) * 0.55;
+        return eToY(eBulk + (eSurf - eBulk) * f);
+      }
+
+      // Fill Conduction band (above Ec) & Valence band (below Ev) lightly
+      ctx.beginPath();
+      ctx.moveTo(xSemi0, yTop);
+      for (let i = 0; i <= nSeg; i++) {
+        const t = i / nSeg;
+        ctx.lineTo(xSemi0 + t * semiW, Math.max(yTop, bandYAt(t, EcBulk, EcSurf)));
+      }
+      ctx.lineTo(xSemi1, yTop);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(29, 78, 216, 0.08)";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(xSemi0, yBot);
+      for (let i = 0; i <= nSeg; i++) {
+        const t = i / nSeg;
+        ctx.lineTo(xSemi0 + t * semiW, Math.min(yBot, bandYAt(t, EvBulk, EvSurf)));
+      }
+      ctx.lineTo(xSemi1, yBot);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(15, 23, 42, 0.06)";
+      ctx.fill();
+
+      // Draw Ec(x)
+      ctx.beginPath();
+      for (let i = 0; i <= nSeg; i++) {
+        const t = i / nSeg;
+        const x = xSemi0 + t * semiW;
+        const y = Math.max(yTop + 2, Math.min(yBot - 2, bandYAt(t, EcBulk, EcSurf)));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "#1D4ED8";
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // Draw Ev(x)
+      ctx.beginPath();
+      for (let i = 0; i <= nSeg; i++) {
+        const t = i / nSeg;
+        const x = xSemi0 + t * semiW;
+        const y = Math.max(yTop + 2, Math.min(yBot - 2, bandYAt(t, EvBulk, EvSurf)));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "#0F172A";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Draw Ei(x) dashed
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      for (let i = 0; i <= nSeg; i++) {
+        const t = i / nSeg;
+        const x = xSemi0 + t * semiW;
+        const y = Math.max(yTop + 2, Math.min(yBot - 2, bandYAt(t, EiBulk, EiSurf)));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "#94A3B8";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. Oxide Barrier (tilted by Vox = Vg - Vfb - psiS)
+      const Vox = cur.Vg - p.VfbTrue - psiS;
+      const barrierOffset = state.material === "si" ? 0.65 : 0.95; // compressed visually to fit frame
+      const yOxRight = Math.max(yTop + 6, eToY(EcSurf + barrierOffset));
+      const tiltPx = Math.max(-28, Math.min(28, Vox * 8));
+      const yOxLeft = Math.max(yTop + 4, Math.min(yTop + 58, yOxRight + tiltPx));
+
+      ctx.beginPath();
+      ctx.moveTo(xOx0, yOxLeft);
+      ctx.lineTo(xOx1, yOxRight);
+      ctx.lineTo(xOx1, yBot);
+      ctx.lineTo(xOx0, yBot);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(217, 119, 6, 0.08)";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(xOx0, yOxLeft);
+      ctx.lineTo(xOx1, yOxRight);
+      ctx.strokeStyle = "#D97706";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // 3. Metal Fermi Level E_FM (shifted by -q(Vg - Vfb) relative to semi E_F)
+      const yEfm = Math.max(yTop + 18, Math.min(yBot - 14, eToY(-(cur.Vg - p.VfbTrue) * 0.35)));
+      ctx.fillStyle = "rgba(71, 85, 105, 0.14)";
+      ctx.fillRect(xMetal0, yEfm, xMetal1 - xMetal0, yBot - yEfm);
+      ctx.beginPath();
+      ctx.moveTo(xMetal0, yEfm);
+      ctx.lineTo(xMetal1, yEfm);
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      drawMathText(ctx, "E_{FM}", (xMetal0 + xMetal1) / 2, yEfm - 9, 10.5, "#334155", "center", "700", "middle");
+
+      // 4. Semiconductor Fermi Level E_F (horizontal reference)
+      const yEF = eToY(0);
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(xSemi0 - 8, yEF);
+      ctx.lineTo(xSemi1, yEF);
+      ctx.strokeStyle = "#0F172A";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
+
+      // Vertical borders (Gate/Oxide & Oxide/Semi interface x=0)
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(xMetal0, yTop, xSemi1 - xMetal0, yBot - yTop);
+      ctx.beginPath();
+      ctx.moveTo(xOx0, yTop); ctx.lineTo(xOx0, yBot);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(xSemi0, yTop); ctx.lineTo(xSemi0, yBot);
+      ctx.strokeStyle = "#D97706";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // 5. Interface Trap Energy Rungs along x = 0 (color-coded by live clock!)
+      const nTraps = 20;
+      const phase = state.animPhase;
+      for (let i = 1; i < nTraps; i++) {
+        const frac = i / nTraps;
+        const EfromEv = frac * Eg;
+        const ErelEF = EvSurf + EfromEv;
+        const yT = eToY(ErelEF);
+        if (yT < yTop + 6 || yT > yBot - 6) continue;
+
+        const tau = trapTauN(EfromEv, p);
+        const wLFtau = p.wLF * tau;
+        const wHFtau = p.wHF * tau;
+        const ditVal = trueDitAtEnergy(EfromEv, p);
+        const logRel = Math.max(0.2, Math.min(1.0, (Math.log10(ditVal) - 9.5) / 4.2));
+        const rungLen = 9 + logRel * 16;
+
+        let color = "#94A3B8"; // frozen at both LF & HF
+        let status = "frozen";
+        if (wHFtau <= 1.0) {
+          color = "#2563EB";   // fast: both LF & HF follow!
+          status = "fast";
+        } else if (wLFtau <= 1.0) {
+          color = "#059669";   // golden window: LF follows, HF freezes!
+          status = "gold";
+        }
+
+        const isNearEF = Math.abs(ErelEF) < (state.material === "si" ? 0.14 : 0.28);
+        const isFilled = ErelEF < 0;
+
+        // Draw trap bar slightly inside oxide/interface edge
+        ctx.beginPath();
+        ctx.moveTo(xSemi0 - rungLen, yT);
+        ctx.lineTo(xSemi0 + 3, yT);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = isNearEF ? 3.0 : 2.0;
+        ctx.stroke();
+
+        // Filled dot if occupied below EF; hopping animation if active near EF
+        if (isNearEF && status !== "frozen") {
+          const hopX = xSemi0 + 3 + (0.5 + 0.5 * Math.sin(phase * 3 + i * 1.3)) * 12;
+          ctx.beginPath();
+          ctx.arc(hopX, yT, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+        } else if (isFilled) {
+          ctx.beginPath();
+          ctx.arc(xSemi0 - rungLen * 0.45, yT, 2.3, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+        }
+      }
+
+      // 6. Surface Carriers Visual (e- in accumulation, + donors in depletion, h+ in inversion)
+      const yEcS = Math.max(yTop + 8, Math.min(yBot - 16, eToY(EcSurf)));
+      const yEvS = Math.max(yTop + 16, Math.min(yBot - 8, eToY(EvSurf)));
+      if (psiS > 0.03) {
+        // Accumulation electrons pooling near Ec(0)
+        const nDots = Math.min(7, Math.max(2, Math.round(psiS * 25)));
+        for (let i = 0; i < nDots; i++) {
+          const dx = 10 + (i % 4) * 11;
+          const dy = -8 - Math.floor(i / 4) * 9;
+          ctx.beginPath();
+          ctx.arc(xSemi0 + dx, Math.max(yTop + 8, yEcS + dy), 3.3, 0, Math.PI * 2);
+          ctx.fillStyle = "#1D4ED8";
+          ctx.fill();
+        }
+      } else if (psiS < -0.05) {
+        // Exposed ionized donors (+) in depletion region
+        ctx.font = '800 11px sans-serif';
+        ctx.fillStyle = "rgba(29, 78, 216, 0.55)";
+        ctx.textAlign = "center";
+        const nPlus = Math.min(5, Math.max(1, Math.round(Math.abs(psiS) * 4)));
+        for (let i = 0; i < nPlus; i++) {
+          ctx.fillText("+", xSemi0 + 18 + i * 19, Math.min(yBot - 10, yEcS + 18 + i * 2));
+        }
+        // Minority holes if Si inversion
+        if (p.mat.hasInversion && psiS < -p.phiB - 0.12) {
+          const nHoles = Math.min(6, Math.max(2, Math.round((-psiS - p.phiB) * 14)));
+          for (let i = 0; i < nHoles; i++) {
+            ctx.beginPath();
+            ctx.arc(xSemi0 + 10 + (i % 3) * 10, Math.min(yBot - 8, yEvS + 8 + Math.floor(i / 3) * 9), 3.3, 0, Math.PI * 2);
+            ctx.fillStyle = "#DC2626";
+            ctx.fill();
+          }
+        }
+      }
+
+      // 7. Right-side Energy Labels (Ec, EF, Ei, Ev) - auto-separate Ec & EF on wide-bandgap / high-doping scale
+      const yEcLblBase = Math.max(yTop + 10, eToY(EcBulk) - 8);
+      const yEfLbl = (yEF - yEcLblBase < 18) ? (yEF + 9) : (yEF - 8);
+      drawMathText(ctx, "E_{c}", xSemi1 - 4, yEcLblBase, 11, "#1D4ED8", "right", "700", "middle");
+      drawMathText(ctx, "E_{F}", xSemi1 - 4, yEfLbl, 11, "#0F172A", "right", "700", "middle");
+      drawMathText(ctx, "E_{i}", xSemi1 - 4, Math.min(yBot - 22, eToY(EiBulk) - 7), 11, "#64748B", "right", "700", "middle");
+      drawMathText(ctx, "E_{v}", xSemi1 - 4, Math.min(yBot - 8, eToY(EvBulk) + 9), 11, "#0F172A", "right", "700", "middle");
+
+      // 8. Band bending q*psi_s arrow indicator
+      const yEcB = Math.max(yTop + 8, Math.min(yBot - 16, eToY(EcBulk)));
+      if (Math.abs(yEcS - yEcB) > 10) {
+        const ax = xSemi0 + semiW * 0.54;
+        ctx.save();
+        ctx.strokeStyle = psiS >= 0 ? "#059669" : "#D97706";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(ax, yEcB);
+        ctx.lineTo(ax, yEcS);
+        ctx.stroke();
+        ctx.setLineDash([2, 2]);
+        ctx.beginPath();
+        ctx.moveTo(xSemi0 + 4, yEcS);
+        ctx.lineTo(ax, yEcS);
+        ctx.stroke();
+        ctx.restore();
+        const txt = `ψ_{s} = ${psiS >= 0 ? "+" : ""}${psiS.toFixed(2)} V`;
+        drawBadge(
+          ctx, txt, ax + 5, (yEcB + yEcS) / 2 - 9,
+          psiS >= 0 ? "#ECFDF5" : "#FFFBEB",
+          psiS >= 0 ? "#A7F3D0" : "#FDE68A",
+          psiS >= 0 ? "#059669" : "#B45309", "left"
+        );
+      }
+
+      // 9. Bottom status note for interface x=0
+      ctx.font = '600 10.5px "Microsoft JhengHei", sans-serif';
+      ctx.fillStyle = "#B45309";
+      ctx.textAlign = "center";
+      ctx.fillText("x = 0", xSemi0, h - 7);
+    }
+
+    // ===== PANEL B: High-Low C_LF vs C_HF (3 Y-Modes: pF / uF/cm^2 / C/Cox + Fixed/Auto Scale) =====
+    const geomB = { padL: 58, padR: 16, padT: 14, padB: 33 };
+
+    function niceTickStep(maxVal, targetTicks = 5) {
+      const raw = maxVal / Math.max(2, targetTicks);
+      const pow10 = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1e-6))));
+      const f = raw / pow10;
+      const mult = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10;
+      return mult * pow10;
+    }
+
+    function drawPanelB(sim) {
+      const { ctx, w, h } = setupCanvas(document.getElementById("cv-hl"));
+      const { p, pts, cur, vgMin, vgMax } = sim;
+      const { padL, padR, padT, padB } = geomB;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+
+      const areaScale = p.areaCm2 / 4e-6; // 1.0 at 20x20 um^2
+      const toDisp = (cFcm2) => {
+        if (state.yMode === "pf") return cFcm2 * p.areaCm2 * 1e12;
+        if (state.yMode === "ufcm2") return cFcm2 * 1e6;
+        return cFcm2 / p.CoxTrue;
+      };
+
+      const coxTrueDisp = toDisp(p.CoxTrue);
+      const coxEstDisp = toDisp(p.CoxEst);
+      let dataMax = Math.max(coxTrueDisp, coxEstDisp);
+      for (const pt of pts) {
+        const v = toDisp(pt.cLFApp);
+        if (v > dataMax) dataMax = v;
+      }
+
+      let yMax;
+      if (state.yMode === "norm") {
+        yMax = Math.max(1.18, Math.min(2.35, dataMax * 1.08));
+      } else if (state.yScaleLock) {
+        // Fixed reference ceiling anchored to EOT=0.5 nm (27.63 pF -> 30 pF at 20x20 um^2; 6.91 -> 7.5 uF/cm^2)
+        const refMax = state.yMode === "pf" ? (30.0 * areaScale) : 7.5;
+        yMax = Math.max(refMax, dataMax * 1.06);
+      } else {
+        yMax = dataMax * 1.15;
+      }
+
+      const xOf = (vg) => padL + ((vg - vgMin) / (vgMax - vgMin)) * pw;
+      const yOf = (val) => padT + ph - (val / yMax) * ph;
+
+      // Grid & Axes
+      ctx.strokeStyle = "#F1F5F9";
+      ctx.lineWidth = 1;
+      const yStep = state.yMode === "norm" ? (yMax > 1.5 ? 0.5 : 0.25) : niceTickStep(yMax, 4);
+      const decs = yStep < 0.1 ? 2 : yStep < 1 ? 1 : 0;
+      for (let v = 0; v <= yMax + yStep * 0.01; v += yStep) {
+        if (v > yMax * 1.01) break;
+        const y = yOf(v);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.font = '600 10px "Microsoft JhengHei", sans-serif';
+        ctx.fillStyle = "#64748B";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        const lbl = state.yMode === "norm" ? v.toFixed(v % 0.5 === 0 ? 1 : 2) : v.toFixed(decs);
+        ctx.fillText(lbl, padL - 6, y);
+      }
+      for (let i = 0; i <= 6; i++) {
+        const vg = vgMin + (vgMax - vgMin) * (i / 6);
+        const x = xOf(vg);
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+        ctx.font = '600 10px "Microsoft JhengHei", sans-serif';
+        ctx.fillStyle = "#64748B";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(vg.toFixed(1), x, padT + ph + 4);
+      }
+
+      // Axis labels
+      const isEn = state.lang === "en";
+      ctx.save();
+      ctx.translate(13, padT + ph / 2);
+      ctx.rotate(-Math.PI / 2);
+      const yAxisTitle = state.yMode === "pf"
+        ? (isEn ? `Cap. C (pF) [${state.areaSideUm}×${state.areaSideUm}μm^{2}]` : `電容 C (pF) [${state.areaSideUm}×${state.areaSideUm}μm^{2}]`)
+        : state.yMode === "ufcm2"
+        ? (isEn ? "Area Cap. (μF/cm^{2})" : "單位面積電容 (μF/cm^{2})")
+        : (isEn ? "Norm. C / C_{ox,true}" : "歸一化電容 C / C_{ox,true}");
+      drawMathText(ctx, yAxisTitle, 0, 0, 10.5, "#334155", "center", "700", "middle");
+      ctx.restore();
+      drawMathText(ctx, isEn ? "Gate Voltage V_{g} (V)" : "閘極電壓 V_{g} (V)", padL + pw / 2, h - 7, 10.8, "#334155", "center", "700", "middle");
+
+      // Reference line C_ox,true
+      const yCoxTrue = yOf(coxTrueDisp);
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "#94A3B8";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(padL, yCoxTrue); ctx.lineTo(w - padR, yCoxTrue); ctx.stroke();
+      ctx.restore();
+      const coxLbl = state.yMode === "pf"
+        ? `C_{ox} = ${coxTrueDisp.toFixed(coxTrueDisp >= 10 ? 2 : 3)} pF`
+        : state.yMode === "ufcm2"
+        ? `C_{ox} = ${coxTrueDisp.toFixed(3)} μF/cm^{2}`
+        : "C_{ox,true} = 1.00";
+      const coxBadgeY = Math.max(padT + 2, Math.min(padT + ph - 22, yCoxTrue - 21));
+      drawBadge(ctx, coxLbl, w - padR - 4, coxBadgeY, "#F8FAFC", "#CBD5E1", "#475569", "right");
+
+      // Reference line C_ox,est (if error != 0)
+      if (Math.abs(state.coxErrPct) > 0.05) {
+        const yCoxEst = yOf(coxEstDisp);
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = "#DC2626";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(padL, yCoxEst); ctx.lineTo(w - padR, yCoxEst); ctx.stroke();
+        ctx.restore();
+        drawBadge(ctx, `C_{ox,est} (${state.coxErrPct > 0 ? "+" : ""}${state.coxErrPct.toFixed(1)}%)`, w - padR - 4, Math.min(padT + ph - 20, yCoxEst + 4), "#FEF2F2", "#FECACA", "#DC2626", "right");
+      }
+
+      // Shaded region between C_LF and C_HF
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const x = xOf(pts[i].Vg);
+        const y = yOf(Math.min(yMax, toDisp(pts[i].cLFApp)));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      for (let i = pts.length - 1; i >= 0; i--) {
+        const x = xOf(pts[i].Vg);
+        const y = yOf(Math.min(yMax, toDisp(pts[i].cHF)));
+        ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = "rgba(217, 119, 6, 0.18)";
+      ctx.fill();
+
+      // Highlight leakage overflow (C_LF,app > C_ox,true) in translucent red
+      if (sim.summary.anyLeakBad) {
+        ctx.beginPath();
+        let active = false;
+        for (let i = 0; i < pts.length; i++) {
+          const v = toDisp(pts[i].cLFApp);
+          const x = xOf(pts[i].Vg);
+          if (v > coxTrueDisp) {
+            const y = yOf(Math.min(yMax, v));
+            if (!active) {
+              ctx.moveTo(x, yCoxTrue);
+              ctx.lineTo(x, y);
+              active = true;
+            } else {
+              ctx.lineTo(x, y);
+            }
+          } else if (active) {
+            ctx.lineTo(x, yCoxTrue);
+            ctx.closePath();
+            active = false;
+          }
+        }
+        if (active) {
+          ctx.lineTo(xOf(pts[pts.length - 1].Vg), yCoxTrue);
+          ctx.closePath();
+        }
+        ctx.fillStyle = "rgba(220, 38, 38, 0.22)";
+        ctx.fill();
+      }
+
+      // Plot C_HF curve (Cold Blue)
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const x = xOf(pts[i].Vg);
+        const y = yOf(Math.min(yMax, toDisp(pts[i].cHF)));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "#1D4ED8";
+      ctx.lineWidth = 2.3;
+      ctx.stroke();
+
+      // Plot C_LF curve (Warm Amber, switching to Red where > Cox_est or leakage polluted)
+      for (let i = 1; i < pts.length; i++) {
+        const p0 = pts[i - 1], p1 = pts[i];
+        ctx.beginPath();
+        ctx.moveTo(xOf(p0.Vg), yOf(Math.min(yMax, toDisp(p0.cLFApp))));
+        ctx.lineTo(xOf(p1.Vg), yOf(Math.min(yMax, toDisp(p1.cLFApp))));
+        const bad = p1.cLFApp >= p.CoxEst * 0.995 || p1.isLeakPolluted;
+        ctx.strokeStyle = bad ? "#DC2626" : "#D97706";
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+      }
+
+      // Contextual smart non-overlapping callouts
+      if (sim.summary.anyLeakBad) {
+        drawBadge(ctx, isEn ? "DC Leakage Curl (C_{LF} > C_{ox}!)" : "DC 漏電上翹（C_{LF} 衝破 C_{ox}！）", padL + 8, padT + 5, "#FEF2F2", "#FECACA", "#DC2626", "left");
+      } else if (sim.summary.maxDeplMod < 0.18) {
+        drawBadge(ctx, isEn ? "Fermi Pinning: C_{LF} ≈ C_{ox}" : "高 D_{it} Pinning：C_{LF} 緊貼 C_{ox}", padL + 8, padT + 5, "#FFFBEB", "#FDE68A", "#B45309", "left");
+      } else if (state.material === "sic") {
+        drawBadge(ctx, isEn ? "4H-SiC Deep Depletion (No Inv.)" : "4H-SiC Deep Depletion（無反轉）", padL + 8, padT + ph - 24, "#EFF6FF", "#BFDBFE", "#1D4ED8", "left");
+      } else if (sim.summary.isNonQscvLF) {
+        drawBadge(ctx, isEn ? `${fmtFreq(p.fLF)} Suppresses Minority Inv.` : `${fmtFreq(p.fLF)} 避開少數載子 inversion 回升`, padL + 8, padT + 5, "#EFF6FF", "#BFDBFE", "#1D4ED8", "left");
+      } else if (sim.summary.anyMinSpike) {
+        drawBadge(ctx, isEn ? "Left: Minority-Carrier Inversion" : "左區：少數載子 inversion 回升", padL + 8, padT + 5, "#FEF2F2", "#FECACA", "#DC2626", "left");
+      }
+
+      // Frame border
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL, padT, pw, ph);
+
+      // Active Vg vertical cursor
+      const cx = xOf(cur.Vg);
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = "#0F172A";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ph); ctx.stroke();
+      ctx.restore();
+
+      // Cursor dots
+      const yCurLF = yOf(Math.min(yMax, toDisp(cur.cLFApp)));
+      const yCurHF = yOf(Math.min(yMax, toDisp(cur.cHF)));
+      ctx.beginPath(); ctx.arc(cx, yCurLF, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = cur.cLFApp > p.CoxEst ? "#DC2626" : "#D97706";
+      ctx.fill(); ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.5; ctx.stroke();
+
+      ctx.beginPath(); ctx.arc(cx, yCurHF, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#1D4ED8";
+      ctx.fill(); ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+
+    // ===== PANEL C: Berglund Integral (1 - C_LF/C_ox) & Shaded Area = Delta psi_s =====
+    const geomC = { padL: 58, padR: 16, padT: 14, padB: 35 };
+
+    function drawPanelC(sim) {
+      const { ctx, w, h } = setupCanvas(document.getElementById("cv-berg"));
+      const { p, pts, cur, vgMin, vgMax, vgAnchor, idxAnchor } = sim;
+      const { padL, padR, padT, padB } = geomC;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+
+      let yMin = 0;
+      for (const pt of pts) {
+        if (pt.bergIntegrand < yMin) yMin = pt.bergIntegrand;
+      }
+      yMin = yMin < -0.02 ? Math.max(-1.05, Math.floor((yMin - 0.1) * 5) / 5) : -0.05;
+      const yMax = 1.05;
+
+      const xOf = (vg) => padL + ((vg - vgMin) / (vgMax - vgMin)) * pw;
+      const yOf = (val) => padT + ph - ((val - yMin) / (yMax - yMin)) * ph;
+      const yZero = yOf(0);
+
+      // Grid
+      ctx.strokeStyle = "#F1F5F9";
+      ctx.lineWidth = 1;
+      const step = (yMax - yMin) > 1.5 ? 0.5 : 0.25;
+      for (let v = Math.ceil(yMin / step) * step; v <= 1.001; v += step) {
+        const y = yOf(v);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.font = '600 10.5px "Microsoft JhengHei", sans-serif';
+        ctx.fillStyle = v < -0.01 ? "#DC2626" : "#64748B";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillText(v.toFixed(2), padL - 7, y);
+      }
+      for (let i = 0; i <= 6; i++) {
+        const vg = vgMin + (vgMax - vgMin) * (i / 6);
+        const x = xOf(vg);
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+        ctx.font = '600 10.5px "Microsoft JhengHei", sans-serif';
+        ctx.fillStyle = "#64748B";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(vg.toFixed(1), x, padT + ph + 5);
+      }
+
+      // Zero line (critical boundary where C_LF == C_ox)
+      ctx.strokeStyle = yMin < -0.08 ? "#DC2626" : "#94A3B8";
+      ctx.lineWidth = yMin < -0.08 ? 1.5 : 1.1;
+      ctx.beginPath(); ctx.moveTo(padL, yZero); ctx.lineTo(w - padR, yZero); ctx.stroke();
+
+      // Shade integral area between anchor V_g0 and cursor V_g (positive=green, negative=red!)
+      const iStart = Math.min(idxAnchor, cur.idx);
+      const iEnd = Math.max(idxAnchor, cur.idx);
+      for (let i = iStart; i < iEnd; i++) {
+        const p0 = pts[i], p1 = pts[i + 1];
+        const x0 = xOf(p0.Vg), x1 = xOf(p1.Vg);
+        const y0 = yOf(Math.max(yMin, Math.min(yMax, p0.bergIntegrand)));
+        const y1 = yOf(Math.max(yMin, Math.min(yMax, p1.bergIntegrand)));
+        const avg = 0.5 * (p0.bergIntegrand + p1.bergIntegrand);
+        ctx.beginPath();
+        ctx.moveTo(x0, yZero);
+        ctx.lineTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.lineTo(x1, yZero);
+        ctx.closePath();
+        ctx.fillStyle = avg >= 0 ? "rgba(5, 150, 105, 0.24)" : "rgba(220, 38, 38, 0.30)";
+        ctx.fill();
+      }
+
+      // Draw 1 - C_LF/C_ox curve (Green when >=0, Red when <0)
+      for (let i = 1; i < pts.length; i++) {
+        const p0 = pts[i - 1], p1 = pts[i];
+        ctx.beginPath();
+        ctx.moveTo(xOf(p0.Vg), yOf(Math.max(yMin, Math.min(yMax, p0.bergIntegrand))));
+        ctx.lineTo(xOf(p1.Vg), yOf(Math.max(yMin, Math.min(yMax, p1.bergIntegrand))));
+        ctx.strokeStyle = (p0.bergIntegrand < 0 || p1.bergIntegrand < 0) ? "#DC2626" : "#059669";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+
+      // Pinning / Leakage / Non-QSCV guide badge
+      const isEn = state.lang === "en";
+      if (sim.summary.maxDeplMod < 0.22) {
+        drawBadge(ctx, isEn ? "Modulation Collapse → Fermi Pinning!" : "Modulation 塌陷 → Fermi Pinning！", padL + 8, padT + 6, "#FFFBEB", "#FDE68A", "#B45309", "left");
+      } else if (sim.summary.anyNegBerg) {
+        drawBadge(ctx, isEn ? "Below Zero: C_{LF} > C_{ox} Reversal!" : "跌破 0 軸：C_{LF} > C_{ox} 積分反走！", padL + 8, padT + ph - 26, "#FEF2F2", "#FECACA", "#DC2626", "left");
+      } else if (sim.summary.isNonQscvLF) {
+        drawBadge(ctx, isEn ? `${fmtFreq(p.fLF)} Non-QSCV: Inv. |Δψ_{s}| Overest.` : `${fmtFreq(p.fLF)} 非 QSCV：反轉區高估 |Δψ_{s}|`, padL + 8, padT + ph - 24, "#EFF6FF", "#BFDBFE", "#1D4ED8", "left");
+      }
+
+      // Anchor vertical reference line V_g0 (psi_s0)
+      const ax = xOf(vgAnchor);
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = "#D97706";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(ax, padT); ctx.lineTo(ax, padT + ph); ctx.stroke();
+      ctx.restore();
+      const anchorTag = Math.abs(state.anchorErr) > 0.005
+        ? (isEn ? `Anchor ψ_{s0} ${state.anchorErr > 0 ? "+" : ""}${state.anchorErr.toFixed(2)} V` : `錨點 ψ_{s0} 偏 ${state.anchorErr > 0 ? "+" : ""}${state.anchorErr.toFixed(2)} V`)
+        : (isEn ? "Anchor V_{g0} (ψ_{s0})" : "錨點 V_{g0} (ψ_{s0})");
+      drawBadge(
+        ctx, anchorTag,
+        Math.min(w - padR - 62, Math.max(padL + 115, ax)), padT + 6,
+        Math.abs(state.anchorErr) > 0.005 ? "#FFFBEB" : "#F8FAFC",
+        Math.abs(state.anchorErr) > 0.005 ? "#FDE68A" : "#CBD5E1",
+        Math.abs(state.anchorErr) > 0.005 ? "#B45309" : "#475569",
+        "center"
+      );
+
+      // Active cursor vertical line
+      const cx = xOf(cur.Vg);
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = "#0F172A";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ph); ctx.stroke();
+      ctx.restore();
+
+      const cy = yOf(Math.max(yMin, Math.min(yMax, cur.bergIntegrand)));
+      ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = cur.bergIntegrand < 0 ? "#DC2626" : "#059669";
+      ctx.fill(); ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.5; ctx.stroke();
+
+      // Axis labels & border
+      ctx.save();
+      ctx.translate(13, padT + ph / 2);
+      ctx.rotate(-Math.PI / 2);
+      drawMathText(ctx, "1 − C_{LF}/C_{ox} = dψ_{s}/dV_{g}", 0, 0, 10.8, "#334155", "center", "700", "middle");
+      ctx.restore();
+      drawMathText(ctx, isEn ? "Gate Voltage V_{g} (V)" : "閘極電壓 V_{g} (V)", padL + pw / 2, h - 8, 11, "#334155", "center", "700", "middle");
+
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL, padT, pw, ph);
+    }
+
+    // ===== PANEL D: Extracted vs True D_it(E) =====
+    function drawPanelD(sim) {
+      const { ctx, w, h } = setupCanvas(document.getElementById("cv-dit"));
+      const { p, pts, cur } = sim;
+      const Eg = p.mat.Eg;
+      const padL = 58, padR = 16, padT = 14, padB = 35;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+
+      const logMin = 9.5, logMax = 14.8;
+      const xOf = (E) => padL + (E / Eg) * pw;
+      const yOf = (logD) => padT + ph - ((logD - logMin) / (logMax - logMin)) * ph;
+
+      // Grid
+      ctx.strokeStyle = "#F1F5F9";
+      ctx.lineWidth = 1;
+      for (let lv = 10; lv <= 14; lv++) {
+        const y = yOf(lv);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        drawMathText(ctx, `10^{${lv}}`, padL - 6, y, 10.5, "#64748B", "right", "600", "middle");
+      }
+      const nX = state.material === "si" ? 4 : 6;
+      for (let i = 0; i <= nX; i++) {
+        const e = (Eg * i) / nX;
+        const x = xOf(e);
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+        ctx.font = '600 10.5px "Microsoft JhengHei", sans-serif';
+        ctx.fillStyle = "#64748B";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(e.toFixed(2), x, padT + ph + 4);
+      }
+
+      // Highlight LF freeze-out blind zone (both 4H-SiC deep traps AND Si when f_LF >= 100 Hz!)
+      const isEn = state.lang === "en";
+      if (state.material === "sic" || p.fLF >= 80) {
+        let freezeRight = 0;
+        let freezeLeft = Eg;
+        for (let e = 0.02; e < Eg - 0.02; e += 0.015) {
+          if (p.wLF * trapTauN(e, p) > 1.0) {
+            if (e < freezeLeft) freezeLeft = e;
+            if (e > freezeRight) freezeRight = e;
+          }
+        }
+        if (freezeRight > freezeLeft + 0.04) {
+          const xL = xOf(freezeLeft), xR = xOf(freezeRight);
+          ctx.fillStyle = "rgba(148, 163, 184, 0.16)";
+          ctx.fillRect(xL, padT, xR - xL, ph);
+          const lbl = state.material === "sic"
+            ? (isEn ? "300 K Freeze-Out (ω_{LF}·τ ≫ 1)" : "室溫熱凍結盲區（ω_{LF}·τ ≫ 1）")
+            : (isEn ? `${fmtFreq(p.fLF)} Freeze-Out (No Inv. Spike)` : `${fmtFreq(p.fLF)} 深態凍結區（無少數載子假峰）`);
+          drawBadge(ctx, lbl, (xL + xR) / 2, padT + 7, "#F1F5F9", "#CBD5E1", "#475569", "center");
+        }
+      }
+
+      // Midgap E_i vertical line
+      const xEi = xOf(p.EiFromEv);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "#94A3B8";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(xEi, padT); ctx.lineTo(xEi, padT + ph); ctx.stroke();
+      ctx.restore();
+      drawMathText(ctx, isEn ? "E_{i} (Midgap)" : "E_{i} (中能隙)", xEi, padT + ph - 10, 10, "#64748B", "center", "700", "middle");
+
+      // 1. True D_it(E) curve (Cold Blue dashed/thick)
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      const nE = 180;
+      for (let i = 0; i <= nE; i++) {
+        const e = 0.03 + (Eg - 0.06) * (i / nE);
+        const d = trueDitAtEnergy(e, p);
+        const ld = Math.max(logMin, Math.min(logMax, Math.log10(Math.max(d, 1e8))));
+        const x = xOf(e), y = yOf(ld);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "#1D4ED8";
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. Extracted D_it,ext(EfsExt) curve (Amber in clean zone, Red in artifact/divergent zone)
+      let prevValid = false;
+      let prevX = 0, prevY = 0;
+      let negCount = 0;
+      let divCount = 0;
+
+      for (let i = 0; i < pts.length; i++) {
+        const pt = pts[i];
+        const e = pt.EfsExt;
+        if (e < 0.01 || e > Eg - 0.01) {
+          prevValid = false;
+          continue;
+        }
+        const x = xOf(e);
+        if (pt.isDivergent) {
+          divCount++;
+          // Mark divergence spike near top edge
+          ctx.beginPath();
+          ctx.arc(x, padT + 7, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#DC2626";
+          ctx.fill();
+          prevValid = false;
+          continue;
+        }
+        if (pt.isNegative || !isFinite(pt.ditExt) || pt.ditExt <= 0) {
+          // Only mark genuine negative distortion (leakage / Cox error / hysteresis), not ~0 floating-point noise in thermally frozen blind zone
+          const isRealNeg = pt.isNegative && Math.abs(pt.cLFApp - pt.cHF) > p.CoxTrue * 1e-4;
+          if (isRealNeg) {
+            negCount++;
+            if (i % 3 === 0) {
+              ctx.fillStyle = "#DC2626";
+              ctx.fillRect(x - 1.5, padT + ph - 5, 3, 5);
+            }
+          }
+          prevValid = false;
+          continue;
+        }
+
+        const ld = Math.max(logMin, Math.min(logMax, Math.log10(pt.ditExt)));
+        const y = yOf(ld);
+        if (prevValid && Math.abs(x - prevX) < 35) {
+          ctx.beginPath();
+          ctx.moveTo(prevX, prevY);
+          ctx.lineTo(x, y);
+          ctx.strokeStyle = pt.isArtifact ? "#DC2626" : "#D97706";
+          ctx.lineWidth = pt.isArtifact ? 2.6 : 2.5;
+          ctx.stroke();
+        }
+        prevX = x; prevY = y; prevValid = true;
+      }
+
+      // 3. Active Cursor markers: true E_Fs (blue) vs mapped E_Fs,ext (amber)
+      const eT = Math.max(0.01, Math.min(Eg - 0.01, cur.EfsTrue));
+      const eE = Math.max(0.01, Math.min(Eg - 0.01, cur.EfsExt));
+      const xET = xOf(eT), xEE = xOf(eE);
+
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = "rgba(29, 78, 216, 0.55)";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(xET, padT); ctx.lineTo(xET, padT + ph); ctx.stroke();
+      ctx.restore();
+
+      const yTrueCur = yOf(Math.max(logMin, Math.min(logMax, Math.log10(Math.max(cur.ditTrue, 1e8)))));
+      ctx.beginPath(); ctx.arc(xET, yTrueCur, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#1D4ED8"; ctx.fill();
+      ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.5; ctx.stroke();
+
+      if (isFinite(cur.ditExt) && cur.ditExt > 0 && !cur.isDivergent) {
+        const yExtCur = yOf(Math.max(logMin, Math.min(logMax, Math.log10(cur.ditExt))));
+        ctx.beginPath(); ctx.arc(xEE, yExtCur, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = cur.isLeakPolluted || cur.isMinorityFake ? "#DC2626" : "#D97706";
+        ctx.fill();
+        ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+
+      // Draw anchor offset horizontal arrow when |anchorErr| >= 0.05 V
+      if (Math.abs(state.anchorErr) >= 0.05 && Math.abs(xEE - xET) > 12) {
+        const ay = padT + 28;
+        ctx.save();
+        ctx.strokeStyle = "#D97706";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(xET, ay); ctx.lineTo(xEE, ay); ctx.stroke();
+        const dir = xEE > xET ? 1 : -1;
+        ctx.beginPath();
+        ctx.moveTo(xEE, ay);
+        ctx.lineTo(xEE - dir * 6, ay - 4);
+        ctx.lineTo(xEE - dir * 6, ay + 4);
+        ctx.closePath();
+        ctx.fillStyle = "#D97706";
+        ctx.fill();
+        ctx.restore();
+        drawBadge(
+          ctx, isEn ? `Anchor Shift ${state.anchorErr > 0 ? "+" : ""}${state.anchorErr.toFixed(2)} eV` : `錨點平移 ${state.anchorErr > 0 ? "+" : ""}${state.anchorErr.toFixed(2)} eV`,
+          (xET + xEE) / 2, ay - 22, "#FFFBEB", "#FDE68A", "#B45309", "center"
+        );
+      }
+
+      // Contextual callout badges
+      const hasHardDivergence = sim.summary.anyLeakBad || sim.summary.anyCoxBad || Math.abs(state.hystMv) >= 15;
+      if (hasHardDivergence && (divCount > 0 || negCount > 2)) {
+        drawBadge(ctx, isEn ? "Divergence / Negative (Red)" : "發散／負值失真（紅點標記）", padL + 8, padT + 6, "#FEF2F2", "#FECACA", "#DC2626", "left");
+      } else if (state.material === "si" && sim.summary.anyMinSpike) {
+        drawBadge(ctx, isEn ? "Left Red Spike: Minority Inv." : "左端紅峰：少數載子假尖峰", padL + 8, padT + 6, "#FEF2F2", "#FECACA", "#DC2626", "left");
+      }
+      if (state.material === "si" && !hasHardDivergence) {
+        drawBadge(ctx, isEn ? "Near-E_{c} Fast Roll-Off" : "近 E_{c} 快態低估", w - padR - 4, padT + ph - 24, "#EFF6FF", "#BFDBFE", "#1D4ED8", "right");
+      }
+
+      // Axis labels & border
+      ctx.save();
+      ctx.translate(13, padT + ph / 2);
+      ctx.rotate(-Math.PI / 2);
+      drawMathText(ctx, "D_{it} (cm^{-2} eV^{-1})", 0, 0, 11, "#334155", "center", "700", "middle");
+      ctx.restore();
+
+      drawMathText(ctx, isEn ? `Bandgap Energy E − E_{v} (eV)  [0 = E_{v}, ${Eg.toFixed(2)} = E_{c}]` : `禁帶能量 E − E_{v} (eV)　[0 = E_{v}，${Eg.toFixed(2)} = E_{c}]`, padL + pw / 2, h - 8, 10.8, "#334155", "center", "700", "middle");
+
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL, padT, pw, ph);
+    }
+
+    // ===== Update Readouts, Badges & 6-Point Assumption Diagnosis =====
+    function updateUI(sim) {
+      const { p, cur, summary } = sim;
+      const isEn = state.lang === "en";
+
+      // Sidebar readouts
+      document.getElementById("val-vg").textContent = `${cur.Vg >= 0 ? "+" : ""}${cur.Vg.toFixed(2)} V`;
+      document.getElementById("val-nd").innerHTML = `${fmtSci(p.ND, 1)} cm<sup>−3</sup>`;
+      document.getElementById("val-eot").textContent = `${state.eot.toFixed(1)} nm`;
+      document.getElementById("val-dit").innerHTML = `${fmtSci(p.ditMid, 1)} cm<sup>−2</sup>eV<sup>−1</sup>`;
+      document.getElementById("val-qf").innerHTML = `${state.qf11 >= 0 ? "+" : ""}${state.qf11.toFixed(1)}×10<sup>11</sup> cm<sup>−2</sup>`;
+      document.getElementById("val-flf").textContent = fmtFreq(p.fLF);
+      document.getElementById("val-fhf").textContent = fmtFreq(p.fHF);
+      document.getElementById("val-leak").textContent = state.leakLevel === 0
+        ? (isEn ? "Off (0)" : "關閉 (0)")
+        : (isEn ? `Level ${state.leakLevel.toFixed(1)} / 10` : `強度 ${state.leakLevel.toFixed(1)} / 10`);
+      document.getElementById("val-coxerr").textContent = `${state.coxErrPct > 0 ? "+" : ""}${state.coxErrPct.toFixed(1)} %`;
+      document.getElementById("val-anchor").textContent = `${state.anchorErr > 0 ? "+" : ""}${state.anchorErr.toFixed(2)} V`;
+      document.getElementById("val-hyst").textContent = `${state.hystMv > 0 ? "+" : ""}${state.hystMv.toFixed(0)} mV`;
+      document.getElementById("out-cox-mini").innerHTML =
+        `C<sub>ox</sub> = ${fmtCapPf(p.CoxTrue, p.areaCm2)} (${(p.CoxTrue * 1e6).toFixed(2)} μF/cm<sup>2</sup>)`;
+
+      // Play button label synced with language
+      const playBtnEl = document.getElementById("btn-play");
+      playBtnEl.textContent = state.playing
+        ? (isEn ? "⏸ Pause" : "⏸ 暫停掃描")
+        : (isEn ? "▶ Auto Sweep" : "▶ 自動掃描");
+
+      // Sync quick-jump chip active highlights
+      document.querySelectorAll("#eot-chips .q-chip").forEach(btn => {
+        btn.classList.toggle("active", Math.abs(parseFloat(btn.dataset.eot) - state.eot) < 0.05);
+      });
+      document.querySelectorAll("#flf-chips .q-chip").forEach(btn => {
+        btn.classList.toggle("active", Math.abs(parseFloat(btn.dataset.flf) - state.logFlf) < 0.08);
+      });
+      document.querySelectorAll("#ymode-group .seg-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.ymode === state.yMode);
+      });
+      document.querySelectorAll("#area-group .seg-btn").forEach(btn => {
+        btn.classList.toggle("active", parseInt(btn.dataset.side, 10) === state.areaSideUm);
+      });
+      const yLockBtn = document.getElementById("btn-ylock");
+      yLockBtn.classList.toggle("active", state.yScaleLock && state.yMode !== "norm");
+      yLockBtn.disabled = (state.yMode === "norm");
+      yLockBtn.style.opacity = (state.yMode === "norm") ? "0.45" : "1";
+      yLockBtn.textContent = (state.yScaleLock && state.yMode !== "norm")
+        ? (isEn ? "📏 Lock Y" : "📏 鎖尺標")
+        : (isEn ? "🔍 Auto Y" : "🔍 自動縮放");
+
+      const psiLockBtn = document.getElementById("btn-psilock");
+      psiLockBtn.classList.toggle("active", state.lockPsiOnEot);
+
+      // Panel B subtitle & footer synced with active Y mode and device area
+      const modeDesc = state.yMode === "pf"
+        ? (isEn ? `Total cap. pF (${state.areaSideUm}×${state.areaSideUm} μm<sup>2</sup> = ${p.areaUm2} μm<sup>2</sup>)` : `實際電容 pF（${state.areaSideUm}×${state.areaSideUm} μm<sup>2</sup> = ${p.areaUm2} μm<sup>2</sup>）`)
+        : state.yMode === "ufcm2"
+        ? (isEn ? "Area-normalized cap. μF/cm<sup>2</sup> (area-independent)" : "單位面積電容 μF/cm<sup>2</sup>（與面積無關）")
+        : (isEn ? "Normalized C / C<sub>ox,true</sub> (dilution vs series bottleneck)" : "歸一化 C / C<sub>ox,true</sub>（觀察分母稀釋 vs 串聯壓縮）");
+      document.getElementById("sub-b").innerHTML = isEn ? `${modeDesc}; drag cursor to probe` : `${modeDesc}；可拖曳游標對比 EOT`;
+
+      // Live metrics pills
+      document.getElementById("out-psis").textContent = `${cur.psiTrue.toFixed(2)} / ${cur.psiExt.toFixed(2)} V`;
+      const psiMismatch = Math.abs(cur.psiTrue - cur.psiExt);
+      setPillClass("pill-psis", psiMismatch > 0.12 ? "bad" : psiMismatch > 0.04 ? "warn" : "good");
+
+      const ecMinusEf = p.mat.Eg - cur.EfsTrue;
+      document.getElementById("out-ec").textContent = `${ecMinusEf.toFixed(2)} eV`;
+
+      document.getElementById("out-mod").textContent = cur.bergIntegrand.toFixed(3);
+      setPillClass("pill-mod", cur.bergIntegrand < 0 ? "bad" : (cur.bergIntegrand < 0.15 && cur.psiTrue < -0.05) ? "warn" : "good");
+
+      let regimeFull, regimeShort;
+      if (cur.psiTrue > 0.03) {
+        regimeFull = isEn ? "Accumulation" : "Accumulation（能帶向下）";
+        regimeShort = "Accumulation";
+      } else if (Math.abs(cur.psiTrue) <= 0.03) {
+        regimeFull = isEn ? "Flat-Band (V_FB)" : "Flat-band 附近";
+        regimeShort = "Flat-Band";
+      } else if (!p.mat.hasInversion) {
+        const isDeep = cur.psiTrue < -0.7;
+        regimeFull = isDeep ? (isEn ? "Deep Depletion" : "Deep Depletion（無反轉）") : (isEn ? "Depletion" : "Depletion 空乏區");
+        regimeShort = isDeep ? "Deep Depletion" : "Depletion";
+      } else if (cur.psiTrue < -2 * p.phiB + 0.08) {
+        regimeFull = isEn ? "Strong Inversion" : "Strong Inversion";
+        regimeShort = "Strong Inv.";
+      } else if (cur.psiTrue < -p.phiB) {
+        regimeFull = isEn ? "Weak Inversion" : "Weak Inversion";
+        regimeShort = "Weak Inv.";
+      } else {
+        regimeFull = isEn ? "Depletion" : "Depletion 空乏區";
+        regimeShort = "Depletion";
+      }
+      document.getElementById("out-regime").textContent = regimeFull;
+      document.getElementById("badge-a").textContent = regimeShort;
+
+      // Panel footers & status badges
+      const sep = isEn ? ", " : "，";
+      if (state.yMode === "pf") {
+        document.getElementById("foot-b").innerHTML =
+          `C<sub>LF</sub> = ${fmtCapPf(cur.cLFApp, p.areaCm2)}${sep}C<sub>HF</sub> = ${fmtCapPf(cur.cHF, p.areaCm2)}`;
+      } else if (state.yMode === "ufcm2") {
+        document.getElementById("foot-b").innerHTML =
+          `C<sub>LF</sub> = ${fmtCapUf(cur.cLFApp)}${sep}C<sub>HF</sub> = ${fmtCapUf(cur.cHF)}`;
+      } else {
+        document.getElementById("foot-b").innerHTML =
+          `C<sub>LF</sub>/C<sub>ox</sub> = ${(cur.cLFApp / p.CoxTrue).toFixed(3)}${sep}C<sub>HF</sub>/C<sub>ox</sub> = ${(cur.cHF / p.CoxTrue).toFixed(3)}`;
+      }
+      document.getElementById("foot-c").innerHTML =
+        `${isEn ? "Area" : "面積"} Δψ<sub>s</sub> = ${cur.deltaPsiBerg >= 0 ? "+" : ""}${cur.deltaPsiBerg.toFixed(2)} V`;
+
+      const ditExtStr = cur.isDivergent
+        ? (isEn ? "Diverges ∞" : "發散 ∞")
+        : cur.isNegative
+        ? (isEn ? "Negative (Invalid)" : "負值（無效）")
+        : (cur.isZeroSep || !isFinite(cur.ditExt) || cur.ditExt <= 0)
+        ? (isEn ? "≈ 0 (No Split / Frozen)" : "≈ 0（無分離／凍結）")
+        : fmtSci(cur.ditExt, 1);
+      document.getElementById("foot-d").innerHTML = isEn
+        ? `True ${fmtSci(cur.ditTrue, 1)} | Ext. ${ditExtStr}`
+        : `真值 ${fmtSci(cur.ditTrue, 1)} ｜ 提取 ${ditExtStr}`;
+
+      // ===== Update Series-vs-Dilution Analysis Panel =====
+      const dcMeas = cur.cLFApp - cur.cHF;
+      const dcNormMeas = dcMeas / p.CoxTrue;
+      const citRatio = cur.citTrue / p.CoxTrue;
+      const csRatio = cur.csTrue / p.CoxTrue;
+      const etaPct = cur.etaSeries * 100;
+
+      document.getElementById("series-area-badge").innerHTML = isEn
+        ? `Area ${state.areaSideUm}×${state.areaSideUm} μm<sup>2</sup> (${fmtSci(p.areaCm2, 1)} cm<sup>2</sup>) | Active ψ<sub>s</sub> = ${cur.psiTrue.toFixed(2)} V`
+        : `面積 ${state.areaSideUm}×${state.areaSideUm} μm<sup>2</sup>（${fmtSci(p.areaCm2, 1)} cm<sup>2</sup>）｜目前 ψ<sub>s</sub> = ${cur.psiTrue.toFixed(2)} V`;
+      document.getElementById("kpi-cit-pf").textContent = fmtCapPf(cur.citTrue, p.areaCm2);
+      document.getElementById("kpi-cit-area").innerHTML = `${fmtCapUf(cur.citTrue)} (C<sub>s</sub> = ${fmtCapPf(cur.csTrue, p.areaCm2)})`;
+      document.getElementById("kpi-cox-pf").textContent = fmtCapPf(p.CoxTrue, p.areaCm2);
+      document.getElementById("kpi-cox-area").innerHTML = `${fmtCapUf(p.CoxTrue)} | C<sub>it</sub>/C<sub>ox</sub> = ${citRatio.toFixed(3)}`;
+      document.getElementById("kpi-dc-pf").textContent = fmtCapPf(dcMeas, p.areaCm2);
+      document.getElementById("kpi-dc-area").innerHTML = isEn
+        ? `${fmtCapUf(dcMeas)} (Ideal ${fmtCapPf(cur.dCIdeal, p.areaCm2)})`
+        : `${fmtCapUf(dcMeas)}（理想 ${fmtCapPf(cur.dCIdeal, p.areaCm2)}）`;
+      document.getElementById("kpi-dnorm").textContent = `${(dcNormMeas * 100).toFixed(2)} %`;
+      document.getElementById("kpi-dnorm-sub").innerHTML = isEn
+        ? `Ideal (C<sub>it</sub>/C<sub>ox</sub>)·η = ${(cur.dCNormIdeal * 100).toFixed(2)} %`
+        : `理想 (C<sub>it</sub>/C<sub>ox</sub>)·η = ${(cur.dCNormIdeal * 100).toFixed(2)} %`;
+      document.getElementById("kpi-eta").textContent = `${cur.etaSeries.toFixed(3)} (${etaPct.toFixed(1)}%)`;
+      document.getElementById("kpi-eta-bar").style.width = `${Math.max(2, Math.min(100, etaPct)).toFixed(1)}%`;
+
+      const svEl = document.getElementById("series-verdict");
+      if (cur.etaSeries >= 0.65) {
+        svEl.className = "series-verdict regime-thin";
+        svEl.innerHTML = isEn
+          ? `<strong>[Thin-Oxide Regime: Denominator C<sub>ox</sub> Dilution Dominates (η<sub>series</sub> = ${cur.etaSeries.toFixed(2)} → 1)]</strong> ` +
+            `At EOT = ${state.eot.toFixed(1)} nm, C<sub>ox</sub> (${fmtCapPf(p.CoxTrue, p.areaCm2)}) ≫ C<sub>s</sub> + C<sub>it</sub> (C<sub>s</sub>/C<sub>ox</sub> = ${csRatio.toFixed(2)}, C<sub>it</sub>/C<sub>ox</sub> = ${citRatio.toFixed(2)}). ` +
+            `The ideal capacitance split ΔC<sub>ideal</sub> = ${fmtCapPf(cur.dCIdeal, p.areaCm2)} retains <strong>${etaPct.toFixed(0)}%</strong> of raw C<sub>it</sub> (${fmtCapPf(cur.citTrue, p.areaCm2)}) with minimal series compression. ` +
+            `Thinning EOT further (e.g. 1.0 → 0.5 nm) shrinks Δ(C/C<sub>ox</sub>) primarily through <strong>larger-denominator C<sub>ox</sub> dilution</strong> while narrowing voltage stretch-out ΔV<sub>g</sub> = −ΔQ<sub>it</sub>/C<sub>ox</sub>.`
+          : `<strong>【薄氧區：分母 C<sub>ox</sub> 放大稀釋主導（η<sub>series</sub> = ${cur.etaSeries.toFixed(2)} → 1）】</strong>` +
+            `目前 EOT = ${state.eot.toFixed(1)} nm，C<sub>ox</sub>（${fmtCapPf(p.CoxTrue, p.areaCm2)}）遠大於 C<sub>s</sub> + C<sub>it</sub>（C<sub>s</sub>/C<sub>ox</sub> = ${csRatio.toFixed(2)}、C<sub>it</sub>/C<sub>ox</sub> = ${citRatio.toFixed(2)}）。` +
+            `理想實際電容差 ΔC<sub>ideal</sub> = ${fmtCapPf(cur.dCIdeal, p.areaCm2)} 已達真實 C<sub>it</sub>（${fmtCapPf(cur.citTrue, p.areaCm2)}）的 <strong>${etaPct.toFixed(0)}%</strong>，幾乎不被氧化層串聯壓扁；` +
+            `此時把 EOT 再變薄（如 1.0 → 0.5 nm），歸一化縫隙 Δ(C/C<sub>ox</sub>) 變小主要是<strong>分母 C<sub>ox</sub> 變大所造成的比例稀釋</strong>，同時水平軸 stretch-out ΔV<sub>g</sub> = −ΔQ<sub>it</sub>/C<sub>ox</sub> 也同步縮窄！`;
+      } else if (cur.etaSeries >= 0.25) {
+        svEl.className = "series-verdict regime-mid";
+        svEl.innerHTML = isEn
+          ? `<strong>[Intermediate Regime: Series Competition &amp; Scaling Coexist (η<sub>series</sub> = ${cur.etaSeries.toFixed(2)})]</strong> ` +
+            `At EOT = ${state.eot.toFixed(1)} nm, C<sub>ox</sub> (${fmtCapPf(p.CoxTrue, p.areaCm2)}) competes directly with C<sub>s</sub> + C<sub>it</sub> (C<sub>it</sub>/C<sub>ox</sub> = ${citRatio.toFixed(2)}). ` +
+            `Series oxide impedance compresses ΔC<sub>ideal</sub> down to <strong>${etaPct.toFixed(0)}%</strong> of C<sub>it</sub>, yet dividing by smaller C<sub>ox</sub> often pushes normalized Δ(C/C<sub>ox</sub>) = ${(cur.dCNormIdeal * 100).toFixed(1)}% to its visual peak here.`
+          : `<strong>【中段過渡區：分母縮放與串聯競爭並存（η<sub>series</sub> = ${cur.etaSeries.toFixed(2)}）】</strong>` +
+            `目前 EOT = ${state.eot.toFixed(1)} nm，C<sub>ox</sub>（${fmtCapPf(p.CoxTrue, p.areaCm2)}）與 C<sub>s</sub> + C<sub>it</sub> 勢均力敵（C<sub>it</sub>/C<sub>ox</sub> = ${citRatio.toFixed(2)}）。` +
+            `氧化層開始吃掉部分實測電容差（ΔC<sub>ideal</sub> 被串聯壓縮剩 C<sub>it</sub> 的 <strong>${etaPct.toFixed(0)}%</strong>），但除以變小的 C<sub>ox</sub> 後，歸一化 Δ(C/C<sub>ox</sub>) = ${(cur.dCNormIdeal * 100).toFixed(1)}% 反而往往在此區間達到視覺高峰！`;
+      } else {
+        svEl.className = "series-verdict regime-thick";
+        svEl.innerHTML = isEn
+          ? `<strong>[Thick-Oxide Regime: True Series Bottleneck Dominates (η<sub>series</sub> = ${cur.etaSeries.toFixed(2)} ≪ 1)]</strong> ` +
+            `At EOT = ${state.eot.toFixed(1)} nm, C<sub>ox</sub> (${fmtCapPf(p.CoxTrue, p.areaCm2)}) ≤ C<sub>s</sub> + C<sub>it</sub> (C<sub>it</sub>/C<sub>ox</sub> = ${citRatio.toFixed(2)}). ` +
+            `<strong>This is far more than dividing by C<sub>ox</sub>!</strong> The oxide becomes a severe series bottleneck, crushing actual ΔC<sub>ideal</sub> to just <strong>${etaPct.toFixed(1)}%</strong> of raw C<sub>it</sub> (${fmtCapPf(cur.dCIdeal, p.areaCm2)} vs ${fmtCapPf(cur.citTrue, p.areaCm2)}), ` +
+            `while magnifying C/C<sub>ox</sub> contrast and widening gate-bias stretch-out. Click "0.5 / 1.0 / 10 nm" comparing Total (pF, Lock Y) vs Norm (C/C<sub>ox</sub>)!`
+          : `<strong>【厚氧區：真實 series 瓶頸主導（η<sub>series</sub> = ${cur.etaSeries.toFixed(2)} ≪ 1）】</strong>` +
+            `目前 EOT = ${state.eot.toFixed(1)} nm，C<sub>ox</sub>（${fmtCapPf(p.CoxTrue, p.areaCm2)}）已小於或逼近 C<sub>s</sub> + C<sub>it</sub>（C<sub>it</sub>/C<sub>ox</sub> = ${citRatio.toFixed(2)}）。` +
+            `<strong>這絕不只是除以 C<sub>ox</sub> 的數學縮放！</strong> 氧化層成為嚴重的串聯瓶頸，把實際 ΔC<sub>ideal</sub> 狠狠壓扁到只剩原始 C<sub>it</sub> 的 <strong>${etaPct.toFixed(1)}%</strong>（${fmtCapPf(cur.dCIdeal, p.areaCm2)} vs ${fmtCapPf(cur.citTrue, p.areaCm2)}），` +
+            `卻同時讓相同的 C<sub>it</sub> 在 C/C<sub>ox</sub> 中顯得比例放大並拉寬 stretch-out（甚至觸發 Fermi-level pinning）。建議點擊「0.5 / 1.0 / 10 nm」並對照「實際 (pF) 鎖尺標」與「歸一化 (C/C<sub>ox</sub>)」！`;
+      }
+
+      setStatusBadge("badge-b",
+        summary.anyLeakBad ? [isEn ? "Severe Leakage" : "漏電嚴重污染", "status-bad"] :
+        Math.abs(state.hystMv) >= 20 ? [isEn ? "Hysteresis Shift" : "遲滯不同步", "status-bad"] :
+        summary.maxDeplMod < 0.18 ? [isEn ? "C<sub>LF</sub> Pinned to C<sub>ox</sub>" : "高 D<sub>it</sub> 緊貼 C<sub>ox</sub>", "status-warn"] :
+        [isEn ? "Curves Healthy" : "雙曲線健康", "status-ok"]
+      );
+      setStatusBadge("badge-c",
+        summary.anyNegBerg ? [isEn ? "Integral Reversed!" : "積分反走崩壞！", "status-bad"] :
+        summary.maxDeplMod < 0.18 ? [isEn ? "Fermi Pinning!" : "Fermi Pinning！", "status-warn"] :
+        Math.abs(state.anchorErr) >= 0.05 ? [isEn ? "Anchor Offset" : "錨點偏移警示", "status-warn"] :
+        summary.isNonQscvLF ? [isEn ? "High f<sub>LF</sub> Non-QSCV" : "高 f<sub>LF</sub> 非 QSCV", "status-info"] :
+        [isEn ? "Divider Accurate" : "分壓積分準確", "status-ok"]
+      );
+      setStatusBadge("badge-d",
+        (summary.anyLeakBad || summary.anyCoxBad || Math.abs(state.hystMv) >= 25) ? [isEn ? "Divergence / Distorted" : "公式發散／嚴重失真", "status-bad"] :
+        (Math.abs(state.anchorErr) >= 0.05 || state.material === "sic" || summary.maxDeplMod < 0.18 || summary.isNonQscvLF) ? [isEn ? "Blind Zone / Shift" : "局部盲區／偏移", "status-warn"] :
+        [isEn ? "Accurate in Depl." : "空乏窗準確還原", "status-ok"]
+      );
+
+      // 6 Assumption Checks
+      const c1 = Math.abs(state.coxErrPct) < 0.5
+        ? { lv: "ok", t: isEn ? "True C<sub>ox</sub> Ref." : "真 C<sub>ox</sub> 基準", d: isEn ? "Zero error; stable denominator" : "無估算誤差，分母穩定" }
+        : state.coxErrPct < 0
+        ? { lv: "bad", t: isEn ? "C<sub>ox</sub> Underest." : "C<sub>ox</sub> 低估地雷", d: isEn ? `−${Math.abs(state.coxErrPct).toFixed(1)}% drives (C<sub>ox</sub>−C<sub>LF</sub>) → 0` : `低估 ${Math.abs(state.coxErrPct).toFixed(1)}% 致分母歸零發散` }
+        : { lv: "warn", t: isEn ? "C<sub>ox</sub> Overest." : "C<sub>ox</sub> 高估偏差", d: isEn ? `+${state.coxErrPct.toFixed(1)}% systematically lowers D<sub>it</sub>` : `高估 ${state.coxErrPct.toFixed(1)}% 系統性壓低 D<sub>it</sub>` };
+
+      const c2 = state.leakLevel === 0
+        ? { lv: "ok", t: isEn ? "DC Leakage" : "DC 漏電檢核", d: isEn ? "Clean QSCV displacement current" : "QSCV 位移電流乾淨" }
+        : summary.anyLeakBad
+        ? { lv: "bad", t: isEn ? "QSCV Destroyed" : "QSCV 漏電報廢", d: isEn ? "C<sub>LF</sub> > C<sub>ox</sub> reverses Berglund integral" : "C<sub>LF</sub> 上翹衝破 C<sub>ox</sub>、積分反走" }
+        : { lv: "warn", t: isEn ? "Mild Leakage" : "輕微漏電抬升", d: isEn ? "High-bias C<sub>LF</sub> starting to curl" : "高壓區已開始污染 C<sub>LF</sub>" };
+
+      const c3 = state.material === "sic"
+        ? { lv: "warn", t: isEn ? "Thermal Clock" : "熱時鐘視窗", d: isEn ? "4H-SiC frozen below E<sub>c</sub> − 0.8 eV" : "4H-SiC 深於 E<sub>c</sub>−0.8 eV 全面凍結" }
+        : summary.isNonQscvLF
+        ? { lv: "warn", t: isEn ? `${fmtFreq(p.fLF)} Freeze-Out` : `${fmtFreq(p.fLF)} 較早凍結`, d: isEn ? "Freezes deeper than E<sub>c</sub>−0.48 eV; try QSCV" : "深於 E<sub>c</sub>−0.48 eV 開始跟不上，切 QSCV 可展開" }
+        : p.fHF < 1e5
+        ? { lv: "warn", t: isEn ? "Low f<sub>HF</sub>" : "HF 頻率過低", d: isEn ? "Depletion traps unfrozen → underestimated" : "空乏陷阱未被凍結、嚴重低估" }
+        : { lv: "ok", t: isEn ? "Freq. Window" : "頻率視窗分離", d: isEn ? "Valid in mid-depletion; band-edge roll-off" : "空乏中段有效，近帶邊仍低估" };
+
+      const c4 = state.material === "sic"
+        ? { lv: "ok", t: isEn ? "Minority Carriers" : "少數載子干擾", d: isEn ? "Deep depletion avoids inversion spike" : "Deep depletion 無反轉，避開假尖峰" }
+        : summary.isNonQscvLF
+        ? { lv: "ok", t: isEn ? "Minority Carriers" : "少數載子干擾", d: isEn ? `${fmtFreq(p.fLF)} freezes holes → no red spike` : `${fmtFreq(p.fLF)} 凍結少數載子，避開紅尖峰` }
+        : { lv: "warn", t: isEn ? "Inversion Spike" : "弱反轉假尖峰", d: isEn ? "QSCV holes past E<sub>i</sub> create red artifact" : "QSCV 跨過 E<sub>i</sub> 後少數載子造紅峰" };
+
+      const c5 = Math.abs(state.hystMv) < 10
+        ? { lv: "ok", t: isEn ? "LF/HF Sync" : "LF/HF 同步性", d: isEn ? "Zero hysteresis; C<sub>s</sub> cancels exactly" : "零遲滯，C<sub>s</sub> 精確消去" }
+        : { lv: "bad", t: isEn ? "Hysteresis Error" : "遲滯破壞消去", d: isEn ? `${state.hystMv} mV shift breaks C<sub>s</sub> cancellation` : `錯位 ${state.hystMv} mV 造假峰或負值` };
+
+      const c6 = summary.maxDeplMod < 0.18
+        ? { lv: "bad", t: isEn ? "Berglund Eff." : "Berglund 調制", d: isEn ? `Max depletion eff. ${summary.maxDeplMod.toFixed(2)} (pinned)` : `空乏最大效率僅 ${summary.maxDeplMod.toFixed(2)}（釘札）` }
+        : Math.abs(state.anchorErr) >= 0.05
+        ? { lv: "warn", t: isEn ? "Berglund Anchor" : "Berglund 錨點", d: isEn ? `${state.anchorErr > 0 ? "+" : ""}${state.anchorErr.toFixed(2)} V error shifts D<sub>it</sub>(E)` : `起點偏 ${state.anchorErr > 0 ? "+" : ""}${state.anchorErr.toFixed(2)} V 致能譜橫移` }
+        : summary.isNonQscvLF
+        ? { lv: "warn", t: isEn ? "Non-QSCV Integral" : "Berglund 準靜態", d: isEn ? "1 kHz valid in shallow depl.; use QSCV in inv." : "1 kHz 僅空乏淺段準確，反轉區需改 0.5 Hz QSCV" }
+        : { lv: "ok", t: isEn ? "Berglund Map" : "Berglund 映射", d: isEn ? "Strong modulation & accurate ψ<sub>s0</sub>" : "調制良好且起點 ψ<sub>s0</sub> 準確" };
+
+      const checks = [c1, c2, c3, c4, c5, c6];
+      document.getElementById("checks-grid").innerHTML = checks.map(c => `
+        <div class="check-chip ${c.lv}">
+          <div class="ck-top"><span class="ck-dot"></span><span>${c.t}</span></div>
+          <div class="ck-desc">${c.d}</div>
+        </div>
+      `).join("");
+
+      // Narrative Verdict
+      const banner = document.getElementById("diag-banner");
+      let title = "", body = "", level = "level-ok", pill = isEn ? "Healthy" : "狀態良好", pillCls = "status-ok";
+
+      if (summary.anyLeakBad) {
+        level = "level-bad"; pill = isEn ? "QSCV Failed" : "QSCV 失效"; pillCls = "status-bad";
+        title = isEn
+          ? "Critical Failure: Ultrathin-Oxide DC Tunneling Leakage Destroys QSCV &amp; Berglund Integration!"
+          : "致命警報：超薄氧化層 DC 穿隧漏電已摧毀 QSCV（C<sub>LF</sub>）與 Berglund 積分！";
+        body = isEn
+          ? "When leakage current adds |I<sub>leak</sub>|/α so apparent C<sub>LF,app</sub> &gt; C<sub>ox</sub>, Panel B curls sharply above C<sub>ox</sub>, Panel C drops below zero (red zone) causing Berglund ψ<sub>s</sub> reversal, and Panel D blows up as (C<sub>ox</sub> − C<sub>LF</sub>) crosses zero. Switch to Conductance Method or RF C-V in practice."
+          : "當漏電流被斜坡速率除出虛高的表觀電容 C<sub>LF,app</sub> &gt; C<sub>ox</sub> 時，面板 B 出現劇烈上翹，面板 C 的 1 − C<sub>LF</sub>/C<sub>ox</sub> 跌破零軸（紅色區）使 Berglund 積分反走崩壞，面板 D 的 Castagné–Vapaille 分母 (C<sub>ox</sub> − C<sub>LF</sub>) 過零發散並翻負。實戰上必須放棄 QSCV，改用 Conductance Method 或 RF C-V。";
+      } else if (state.coxErrPct <= -2) {
+        level = "level-bad"; pill = isEn ? "Denominator Blow-Up" : "分母發散"; pillCls = "status-bad";
+        title = isEn
+          ? `C<sub>ox</sub> Underestimation (${state.coxErrPct.toFixed(1)}%): Minor C<sub>ox</sub> Error Triggers Formula Divergence!`
+          : `C<sub>ox</sub> 低估警報（${state.coxErrPct.toFixed(1)}%）：微小的 C<sub>ox</sub> 誤差立刻引爆 High-Low 公式發散！`;
+        body = isEn
+          ? "Quantum confinement and border-trap dispersion often cause C<sub>ox</sub> underestimation in thin High-κ stacks. Once C<sub>LF</sub> reaches the underestimated C<sub>ox,est</sub>, (C<sub>ox</sub> − C<sub>LF</sub>) → 0, triggering huge false spikes and negative D<sub>it</sub> in Panel D while flipping Panel C negative — a classic circular C<sub>ox</sub>–D<sub>it</sub> trap."
+          : "現代超薄 High-κ 元件常因量子侷限與 border traps 色散而低估真實 C<sub>ox</sub>。一旦 C<sub>LF</sub> 逼近或超過偏低的 C<sub>ox,est</sub>，公式分母 (C<sub>ox</sub> − C<sub>LF</sub>) 直接歸零，面板 D 噴出沖天假峰與負值，同時 Berglund 調制曲線也跌成負值——這正是經典的「想測陷阱先知真 C<sub>ox</sub>，想知真 C<sub>ox</sub> 先扣陷阱」循環困境。";
+      } else if (Math.abs(state.hystMv) >= 20) {
+        level = "level-bad"; pill = isEn ? "C_s Mismatch" : "消去失靈"; pillCls = "status-bad";
+        title = isEn
+          ? `LF / HF Hysteresis Misalignment (${state.hystMv > 0 ? "+" : ""}${state.hystMv} mV): Exact C<sub>s</sub> Cancellation Fails!`
+          : `LF / HF 掃描遲滯錯位（${state.hystMv > 0 ? "+" : ""}${state.hystMv} mV）：C<sub>s</sub> 精確消去魔術當場失靈！`;
+        body = isEn
+          ? "High-Low C-V cancels unknown substrate capacitance C<sub>s</sub> only if LF and HF share the exact same ψ<sub>s</sub> at every V<sub>g</sub>. Horizontal hysteresis shift mixes steep depletion-capacitance slope into C<sub>LF</sub> − C<sub>HF</sub>, producing severe false peaks or negative D<sub>it</sub> in Panel D."
+          : "High-Low 法不需知道摻雜 N<sub>D</sub> 的前提，是同一閘壓 V<sub>g</sub> 下 LF 與 HF 必須對應完全相同的表面位勢 ψ<sub>s</sub>。一旦慢態遲滯讓兩條曲線水平錯位，減出來的差值混入巨大的半導體電容斜率誤差，導致面板 D 出現嚴重假峰或無意義的負值。";
+      } else if (summary.maxDeplMod < 0.18) {
+        level = "level-warn"; pill = isEn ? "Fermi Pinning" : "Fermi Pinning"; pillCls = "status-warn";
+        title = isEn
+          ? "High-D<sub>it</sub> Fermi-Level Pinning: Berglund Modulation Collapse Exposes the Culprit!"
+          : "高 D<sub>it</sub> Fermi-Level Pinning：Berglund Modulation Efficiency 塌陷揪出元兇！";
+        body = isEn
+          ? `Here C<sub>it</sub> = qD<sub>it</sub> ≫ C<sub>ox</sub> (max depletion 1 − C<sub>LF</sub>/C<sub>ox</sub> is only ${summary.maxDeplMod.toFixed(2)}). Applied gate bias is absorbed by trap charging, freezing band bending in Panel A and flattening Panel C near zero — exposing pinning without knowing N<sub>D</sub>, while amplifying quantitative extraction noise.`
+          : `目前 C<sub>it</sub> = qD<sub>it</sub> 已遠大於 C<sub>ox</sub>（depletion 最大 1 − C<sub>LF</sub>/C<sub>ox</sub> 僅 ${summary.maxDeplMod.toFixed(2)}）。外加閘壓幾乎全被介面陷阱吃掉並造成嚴重 stretch-out，面板 A 的能帶幾乎彎不動、面板 C 綠色曲線緊貼零軸——不需知道摻雜 N<sub>D</sub> 就能定性判定 Fermi-level pinning；但此時 C<sub>LF</sub> 極度逼近 C<sub>ox</sub>，任何微小的量測雜訊都會讓定量 ψ<sub>s</sub> 與 D<sub>it</sub> 誤差急遽放大。`;
+      } else if (state.material === "sic") {
+        level = "level-warn"; pill = isEn ? "WBG Freeze-Out" : "寬能隙熱凍結"; pillCls = "status-warn";
+        title = isEn
+          ? "4H-SiC Wide-Bandgap Reality: Room-Temperature Deep Depletion &amp; Thermal Freeze-Out Below E<sub>c</sub> − 0.8 eV!"
+          : "4H-SiC 寬能隙物理實況：室溫 Deep Depletion ＋ 距帶邊深於 ~0.8 eV 全面熱凍結盲區！";
+        body = isEn
+          ? "Because 4H-SiC has n<sub>i</sub> ~ 10<sup>−8</sup> cm<sup>−3</sup> at 300 K, thermal inversion cannot form in dark (Panel B enters deep depletion). While this avoids Si's minority-carrier spike, Panel A &amp; D show traps deeper than E<sub>c</sub> − 0.8 eV freeze out even at 0.2 Hz QSCV, exposing only shallow near-E<sub>c</sub> NITs. High-T or sub-bandgap optical C-V is required for deep traps."
+          : "因 4H-SiC 本徵濃度僅 ~10<sup>−8</sup> cm<sup>−3</sup>，室溫下無法形成熱平衡 inversion 層（面板 B 持續滑入 deep depletion）。雖然避開了 Si 的少數載子假尖峰，但面板 A 清楚顯示深於 E<sub>c</sub> − 0.8 eV 的陷阱熱發射時鐘長達數小時以上，連 0.2 Hz QSCV 都徹底凍結（灰色），面板 D 只能撈出靠導帶邊的淺層 NITs；想看深能階必須高溫量測或改用 sub-bandgap optical C-V。";
+      } else if (Math.abs(state.anchorErr) >= 0.05) {
+        level = "level-warn"; pill = isEn ? "Anchor Shift" : "錨點錯位"; pillCls = "status-warn";
+        title = isEn
+          ? `Berglund Anchor Offset (Δψ<sub>s0</sub> = ${state.anchorErr > 0 ? "+" : ""}${state.anchorErr.toFixed(2)} V): Shape Intact, Energy Axis Shifted!`
+          : `Berglund 錨點誤差（Δψ<sub>s0</sub> = ${state.anchorErr > 0 ? "+" : ""}${state.anchorErr.toFixed(2)} V）：形狀沒錯，能階座標全歪！`;
+        body = isEn
+          ? "Compare Panels B, C, and D: both C-V curves and Berglund area Δψ<sub>s</sub> are spotless, and peak D<sub>it</sub> height is unchanged — yet shifting the starting anchor ψ<sub>s0</sub> rigidly translates the entire D<sub>it</sub>(E) spectrum horizontally! Try sliding Fixed Charge Q<sub>f</sub> too: Q<sub>f</sub> leaves Panel D completely invariant."
+          : "仔細對比面板 B、C 與 D：兩條 C-V 曲線與 Berglund 積分面積 Δψ<sub>s</sub> 完全無誤，D<sub>it</sub> 峰值高度也沒變；但因起點海拔 ψ<sub>s0</sub> 偏了，整張提取 D<sub>it</sub>(E) 曲線沿橫軸整體剛性平移，導致把中能隙／P<sub>b</sub> 中心張冠李戴到錯誤能量位置！試著同時滑動「Fixed Charge Q<sub>f</sub>」，你會發現 Q<sub>f</sub> 反而完全不影響面板 D。";
+      } else if (summary.isNonQscvLF) {
+        level = "level-ok"; pill = "1 kHz vs QSCV"; pillCls = "status-info";
+        title = isEn
+          ? `Practical ${fmtFreq(p.fLF)} Low-Frequency Trade-Off: Earlier Deep-Trap Freeze-Out (> E<sub>c</sub> − 0.48 eV), Zero Minority Spike!`
+          : `實戰低頻 ${fmtFreq(p.fLF)} 物理對照：較早凍結深態（深於 E<sub>c</sub> − 0.48 eV），卻完美避開少數載子假尖峰！`;
+        body = isEn
+          ? `At f<sub>LF</sub> = ${fmtFreq(p.fLF)}, f<sub>HF</sub> = ${fmtFreq(p.fHF)}, EOT = ${state.eot.toFixed(1)} nm (C<sub>ox</sub> = ${fmtCapPf(p.CoxTrue, p.areaCm2)}), traps deeper than ~0.48 eV and minority holes (f<sub>min</sub> ≈ 20 Hz) cannot follow ${fmtFreq(p.fLF)}. Panels A/D show midgap freeze-out (gray), while Panel B avoids inversion upturn and Panel D has no red minority spike! Click <strong>0.5 Hz (QSCV)</strong> on the left to watch midgap wake up alongside the inversion artifact.`
+          : `目前 f<sub>LF</sub> = ${fmtFreq(p.fLF)}、f<sub>HF</sub> = ${fmtFreq(p.fHF)}、EOT = ${state.eot.toFixed(1)} nm（C<sub>ox</sub> = ${fmtCapPf(p.CoxTrue, p.areaCm2)}）。因室溫 Si 深於 ~0.48 eV 的陷阱與少數載子 inversion（f<sub>min</sub> ≈ 20 Hz）都跟不上 ${fmtFreq(p.fLF)}，面板 A/D 在中能隙提前凍結（灰區）、面板 B 左側不會反轉上翹、也避開了 QSCV 的少數載子紅假峰！點選左側「<strong>0.5 Hz (QSCV)</strong>」按鈕即可立刻見證中能隙甦醒與 inversion 假峰同步浮現！`;
+      } else {
+        level = "level-ok"; pill = isEn ? "Golden Window" : "黃金視窗有效"; pillCls = "status-ok";
+        title = isEn
+          ? "Classic Si/SiO<sub>2</sub> QSCV Golden Window Verified — Alongside Its Intrinsic Physical Limits!"
+          : "經典 Si/SiO<sub>2</sub> QSCV 黃金探測窗驗證成功——同時親眼見證三大本質邊界！";
+        body = isEn
+          ? "In mid-depletion (E<sub>i</sub> to E<sub>c</sub> − 0.25 eV), extracted D<sub>it</sub> (amber) matches true D<sub>it</sub> (blue dashed), and dragging Fixed Charge Q<sub>f</sub> shifts both C-V curves identically while leaving Panel D invariant. Yet observe both edges: ① near E<sub>c</sub>, fast traps follow 1 MHz (blue, underestimated); ② past midgap E<sub>i</sub>, minority holes follow QSCV but freeze at 1 MHz, producing an unavoidable red false spike."
+          : "在 depletion 中段（E<sub>i</sub> 至 E<sub>c</sub> − 0.25 eV），提取曲線（橘）與真實 D<sub>it</sub>（藍虛線）高度重合，且拖動「Fixed Charge Q<sub>f</sub>」滑桿時兩條 C-V 同步平移、面板 D 紋絲不動（自動消去 Q<sub>f</sub>）。但請看左右兩端：① 右側近 E<sub>c</sub> 快態連 1 MHz 都凍不住（藍點，低估）；② 左側跨過中能隙 E<sub>i</sub> 後少數載子跟上 QSCV 卻凍於 1 MHz，爆出無法避免的紅色假尖峰！";
+      }
+
+      banner.className = `diag-banner ${level}`;
+      document.getElementById("diag-title").innerHTML = title;
+      document.getElementById("diag-body").innerHTML = body;
+      setStatusBadge("diag-pill", [pill, pillCls]);
+    }
+
+    function setLang(lang) {
+      const l = (lang === "en") ? "en" : "zh";
+      state.lang = l;
+      try { localStorage.setItem(LANG_KEY, l); } catch (_) {}
+      document.documentElement.lang = (l === "en") ? "en" : "zh-Hant";
+      const dict = I18N[l];
+      document.title = dict.pageTitle;
+      const topNav = document.getElementById("top-nav");
+      if (topNav) topNav.setAttribute("aria-label", dict.navAria);
+
+      document.getElementById("lang-zh").classList.toggle("active", l === "zh");
+      document.getElementById("lang-en").classList.toggle("active", l === "en");
+
+      // Sync all 5 cross-page nav links with ?lang=zh|en
+      document.querySelectorAll(".nav-links a[data-base-href]").forEach(a => {
+        a.setAttribute("href", `${a.dataset.baseHref}?lang=${l}`);
+      });
+
+      // Apply all static data-i18n labels
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (dict[key] !== undefined) el.innerHTML = dict[key];
+      });
+      document.getElementById("btn-psilock").title = dict.btnPsiLockTitle;
+      document.getElementById("btn-ylock").title = dict.btnYLockTitle;
+
+      renderAll();
+    }
+
+    function setPillClass(id, cls) {
+      const el = document.getElementById(id);
+      el.className = `metric-pill ${cls}`;
+    }
+
+    function setStatusBadge(id, [text, cls]) {
+      const el = document.getElementById(id);
+      el.innerHTML = text;
+      el.className = `panel-status ${cls}`;
+    }
+
+    // ===== Render Orchestration =====
+    let lastSim = null;
+
+    function renderAll() {
+      lastSim = runSimulation();
+      drawPanelA(lastSim);
+      drawPanelB(lastSim);
+      drawPanelC(lastSim);
+      drawPanelD(lastSim);
+      updateUI(lastSim);
+    }
+
+    function syncSlidersFromState() {
+      const { vgMin, vgMax } = getVgRange();
+      const slVg = document.getElementById("sl-vg");
+      slVg.min = vgMin;
+      slVg.max = vgMax;
+      state.vg = Math.max(vgMin, Math.min(vgMax, state.vg));
+      slVg.value = state.vg;
+
+      document.getElementById("sl-nd").value = state.logNd;
+      document.getElementById("sl-eot").value = state.eot;
+      document.getElementById("sl-dit").value = state.logDit;
+      document.getElementById("sl-qf").value = state.qf11;
+      document.getElementById("sl-flf").value = state.logFlf;
+      document.getElementById("sl-fhf").value = state.logFhf;
+      document.getElementById("sl-leak").value = state.leakLevel;
+      document.getElementById("sl-coxerr").value = state.coxErrPct;
+      document.getElementById("sl-anchor").value = state.anchorErr;
+      document.getElementById("sl-hyst").value = state.hystMv;
+
+      document.getElementById("mat-si").classList.toggle("active", state.material === "si");
+      document.getElementById("mat-sic").classList.toggle("active", state.material === "sic");
+    }
+
+    function setEotWithOptionalPsiLock(newEot) {
+      const targetPsi = (state.lockPsiOnEot && lastSim) ? lastSim.cur.psiTrue : null;
+      state.eot = Math.max(0.5, Math.min(30, newEot));
+      clearPresetHighlight();
+      if (targetPsi !== null) {
+        const tmp = runSimulation();
+        state.vg = tmp.vgAtPsi(targetPsi);
+      }
+      syncSlidersFromState();
+      renderAll();
+    }
+
+    function applyPreset(key) {
+      const cfg = PRESETS[key];
+      if (!cfg) return;
+      Object.assign(state, cfg, { preset: key });
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.preset === key);
+      });
+      syncSlidersFromState();
+      renderAll();
+    }
+
+    function clearPresetHighlight() {
+      state.preset = null;
+      document.querySelectorAll(".preset-btn").forEach(btn => btn.classList.remove("active"));
+    }
+
+    // ===== Event Bindings =====
+    const sliderBindings = [
+      ["sl-vg", "vg", false],
+      ["sl-nd", "logNd", true],
+      ["sl-dit", "logDit", true],
+      ["sl-qf", "qf11", true],
+      ["sl-flf", "logFlf", true],
+      ["sl-fhf", "logFhf", true],
+      ["sl-leak", "leakLevel", true],
+      ["sl-coxerr", "coxErrPct", true],
+      ["sl-anchor", "anchorErr", true],
+      ["sl-hyst", "hystMv", true]
+    ];
+
+    for (const [id, prop, clearPre] of sliderBindings) {
+      document.getElementById(id).addEventListener("input", (e) => {
+        state[prop] = parseFloat(e.target.value);
+        if (clearPre) clearPresetHighlight();
+        renderAll();
+      });
+    }
+
+    // EOT slider uses optional psi_s lock + adaptive Vg range
+    document.getElementById("sl-eot").addEventListener("input", (e) => {
+      setEotWithOptionalPsiLock(parseFloat(e.target.value));
+    });
+
+    // EOT quick-jump chips
+    document.querySelectorAll("#eot-chips .q-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        setEotWithOptionalPsiLock(parseFloat(btn.dataset.eot));
+      });
+    });
+
+    // f_LF quick-jump chips (1 kHz vs 0.5 Hz QSCV)
+    document.querySelectorAll("#flf-chips .q-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.logFlf = parseFloat(btn.dataset.flf);
+        document.getElementById("sl-flf").value = state.logFlf;
+        clearPresetHighlight();
+        renderAll();
+      });
+    });
+
+    // Panel B Y-axis mode switcher (pF / uF/cm^2 / C/Cox)
+    document.querySelectorAll("#ymode-group .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.yMode = btn.dataset.ymode;
+        renderAll();
+      });
+    });
+
+    // Device Area side switcher (20 / 50 / 100 um)
+    document.querySelectorAll("#area-group .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.areaSideUm = parseInt(btn.dataset.side, 10);
+        renderAll();
+      });
+    });
+
+    // Fixed Y-scale vs Auto-scale toggle
+    document.getElementById("btn-ylock").addEventListener("click", () => {
+      if (state.yMode === "norm") return;
+      state.yScaleLock = !state.yScaleLock;
+      renderAll();
+    });
+
+    // Psi_s lock when dragging EOT
+    document.getElementById("btn-psilock").addEventListener("click", () => {
+      state.lockPsiOnEot = !state.lockPsiOnEot;
+      renderAll();
+    });
+
+    document.getElementById("mat-si").addEventListener("click", () => {
+      if (state.material === "si") return;
+      state.material = "si";
+      state.eot = 1.0;
+      state.logNd = 17.3;
+      state.logDit = 12.0;
+      state.vg = -0.58;
+      clearPresetHighlight();
+      syncSlidersFromState();
+      renderAll();
+    });
+
+    document.getElementById("mat-sic").addEventListener("click", () => {
+      if (state.material === "sic") return;
+      state.material = "sic";
+      state.eot = Math.max(state.eot, 25);
+      state.logNd = 16.0;
+      state.vg = -2.60;
+      state.yScaleLock = false;
+      clearPresetHighlight();
+      syncSlidersFromState();
+      renderAll();
+    });
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+    });
+
+    // Direct canvas scrubbing on Panels B and C
+    function bindScrub(wrapId, geom) {
+      const wrap = document.getElementById(wrapId);
+      let dragging = false;
+      function updateFromClientX(clientX) {
+        if (!lastSim) return;
+        const rect = wrap.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const pw = rect.width - geom.padL - geom.padR;
+        const frac = Math.max(0, Math.min(1, (x - geom.padL) / Math.max(1, pw)));
+        state.vg = lastSim.vgMin + frac * (lastSim.vgMax - lastSim.vgMin);
+        document.getElementById("sl-vg").value = state.vg;
+        renderAll();
+      }
+      wrap.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        wrap.setPointerCapture(e.pointerId);
+        updateFromClientX(e.clientX);
+      });
+      wrap.addEventListener("pointermove", (e) => {
+        if (dragging) updateFromClientX(e.clientX);
+      });
+      wrap.addEventListener("pointerup", () => { dragging = false; });
+      wrap.addEventListener("pointercancel", () => { dragging = false; });
+    }
+    bindScrub("wrap-cv", geomB);
+    bindScrub("wrap-berg", geomC);
+
+    // Auto-sweep playback for Panel A/B/C/D animation
+    let rafId = null;
+    let sweepDir = -1;
+    const playBtn = document.getElementById("btn-play");
+
+    function animTick() {
+      if (!state.playing) return;
+      const { vgMin, vgMax } = getVgRange();
+      const span = vgMax - vgMin;
+      state.vg += sweepDir * span * 0.0045;
+      if (state.vg <= vgMin + 0.05) {
+        state.vg = vgMin + 0.05;
+        sweepDir = 1;
+      } else if (state.vg >= vgMax - 0.05) {
+        state.vg = vgMax - 0.05;
+        sweepDir = -1;
+      }
+      state.animPhase += 0.14;
+      document.getElementById("sl-vg").value = state.vg;
+      renderAll();
+      rafId = requestAnimationFrame(animTick);
+    }
+
+    playBtn.addEventListener("click", () => {
+      state.playing = !state.playing;
+      playBtn.classList.toggle("playing", state.playing);
+      playBtn.textContent = state.playing
+        ? (state.lang === "en" ? "⏸ Pause" : "⏸ 暫停掃描")
+        : (state.lang === "en" ? "▶ Auto Sweep" : "▶ 自動掃描");
+      if (state.playing) {
+        rafId = requestAnimationFrame(animTick);
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+      }
+    });
+
+    // Bilingual switcher buttons
+    document.getElementById("lang-zh").addEventListener("click", () => setLang("zh"));
+    document.getElementById("lang-en").addEventListener("click", () => setLang("en"));
+
+    window.addEventListener("resize", () => renderAll());
+
+    // Initial boot (supports optional ?lang=, ?preset=, ?eot=, ?ymode=, ?locky=, ?flf= query params)
+    const params = new URLSearchParams(window.location.search);
+    const initPreset = params.get("preset");
+    if (initPreset && PRESETS[initPreset]) {
+      applyPreset(initPreset);
+    } else {
+      applyPreset("clean");
+    }
+    if (params.has("ymode") && ["pf", "ufcm2", "norm"].includes(params.get("ymode"))) {
+      state.yMode = params.get("ymode");
+    }
+    if (params.has("locky")) {
+      state.yScaleLock = params.get("locky") === "1";
+    }
+    if (params.has("flf")) {
+      const f = parseFloat(params.get("flf"));
+      if (isFinite(f) && f > 0) state.logFlf = Math.log10(f);
+    }
+    if (params.has("eot")) {
+      const e = parseFloat(params.get("eot"));
+      if (isFinite(e) && e >= 0.5 && e <= 30) {
+        setEotWithOptionalPsiLock(e);
+      }
+    }
+    syncSlidersFromState();
+    setLang(state.lang);
+  })();
+  </script>
+</body>
+</html>
