@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lab 01｜High-Low C-V 與 Berglund 積分互動物理實驗室</title>
+  <title>Lab 01｜High-Low C-V 與 Berglund 積分分析實驗室</title>
   <style>
     :root {
       --bg: #F8FAFC;
@@ -914,32 +914,85 @@
     .series-verdict.regime-mid { border-left-color: var(--amber); background: #FFFBEB; }
     .series-verdict.regime-thick { border-left-color: var(--red); background: #FEF2F2; }
 
+    /* ===== Model Assumptions & Scope Note ===== */
+    .assumptions-section {
+      margin-top: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+    }
+    .assumptions-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .assumptions-header h2 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .assumptions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .assumption-item {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      background: #F8FAFC;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .assumption-item strong {
+      color: var(--text);
+    }
+    .assumption-item code {
+      font-family: "Consolas", "Segoe UI", sans-serif;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-weight: 700;
+      color: var(--blue);
+      font-size: 11.5px;
+    }
+
     @media (max-width: 1180px) {
       .workspace { grid-template-columns: 1fr; }
       .pillars-grid { grid-template-columns: repeat(2, 1fr); }
       .checks-grid { grid-template-columns: repeat(3, 1fr); }
       .series-kpis { grid-template-columns: repeat(2, 1fr); }
+      .assumptions-grid { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 780px) {
       .panels-grid { grid-template-columns: 1fr; }
       .pillars-grid { grid-template-columns: 1fr; }
       .checks-grid { grid-template-columns: repeat(2, 1fr); }
       .series-kpis { grid-template-columns: 1fr; }
+      .assumptions-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
   <!-- Shared 5-Page Navigation Bar -->
-  <nav class="top-nav" id="top-nav" aria-label="MOSCAP 互動物理實驗室導覽">
+  <nav class="top-nav" id="top-nav" aria-label="MOSCAP Trap 物理實驗室導覽">
     <div class="top-nav-inner">
       <div class="brand">
         <span class="brand-badge">M</span>
-        <span data-i18n="brand">MOSCAP Trap 互動物理實驗室</span>
+        <span data-i18n="brand">MOSCAP Trap 元件分析實驗室</span>
       </div>
       <div class="nav-right">
         <div class="nav-links">
-          <a href="MOSCAP_Interactive_Labs_Hub.html" data-base-href="MOSCAP_Interactive_Labs_Hub.html" data-i18n="navHub">總入口 Hub</a>
+          <a href="MOSCAP_Interactive_Labs_Hub.html" data-base-href="MOSCAP_Interactive_Labs_Hub.html" data-i18n="navHub">總覽 Hub</a>
           <a href="01_lab_high_low_berglund.html" data-base-href="01_lab_high_low_berglund.html" class="active" data-i18n="nav01">01｜High-Low &amp; Berglund</a>
           <a href="02_lab_conductance_method.html" data-base-href="02_lab_conductance_method.html" data-i18n="nav02">02｜Conductance Method</a>
           <a href="03_lab_terman_method.html" data-base-href="03_lab_terman_method.html" data-i18n="nav03">03｜Terman's Method</a>
@@ -959,8 +1012,8 @@
     <section class="header-card">
       <div class="header-top">
         <div class="header-title">
-          <h1 data-i18n="h1">Lab 01｜High-Low Frequency C-V 與 Berglund 積分互動物理實驗室</h1>
-          <p data-i18n="h1Sub">真實 1D Poisson–Boltzmann ＋ 連續態 SRH 時鐘數值引擎（單位面積歸一化、C<sub>it</sub> = qD<sub>it</sub>、ψ<sub>s</sub> &gt; 0 為 n-type 能帶向下彎曲 accumulation）</p>
+          <h1 data-i18n="h1">Lab 01｜High-Low Frequency C-V 與 Berglund 積分分析實驗室</h1>
+          <p data-i18n="h1Sub">1D Poisson–Boltzmann 與連續態 SRH 響應時間數值求解器（單位面積歸一化、C<sub>it</sub> = qD<sub>it</sub>、ψ<sub>s</sub> &gt; 0 對應 n-type 能帶向下彎曲與 accumulation）</p>
         </div>
         <div class="material-toggle" role="group" aria-label="Semiconductor material">
           <button type="button" id="mat-si" class="active">Si (E<sub>g</sub> = 1.12 eV)</button>
@@ -969,13 +1022,13 @@
       </div>
 
       <div class="preset-row">
-        <span class="preset-label" data-i18n="presetLabel">一鍵教學情境：</span>
-        <button type="button" class="preset-btn" data-preset="clean" data-i18n="preClean">① 理想乾淨 Si（1 nm｜1 MHz / 1 kHz）</button>
-        <button type="button" class="preset-btn amber-preset" data-preset="pinning" data-i18n="prePinning">② 高 D<sub>it</sub> Fermi-Level Pinning</button>
-        <button type="button" class="preset-btn warn-preset" data-preset="leakage" data-i18n="preLeak">③ 超薄 1 nm 高漏電（QSCV 報廢）</button>
-        <button type="button" class="preset-btn warn-preset" data-preset="cox_err" data-i18n="preCox">④ C<sub>ox</sub> 低估 8% 觸發發散</button>
-        <button type="button" class="preset-btn amber-preset" data-preset="anchor_err" data-i18n="preAnchor">⑤ Berglund 錨點 ψ<sub>s0</sub> 偏 +0.25 V</button>
-        <button type="button" class="preset-btn" data-preset="sic_freeze" data-i18n="preSic">⑥ 寬能隙 4H-SiC 深態熱凍結</button>
+        <span class="preset-label" data-i18n="presetLabel">標準分析情境：</span>
+        <button type="button" class="preset-btn" data-preset="clean" data-i18n="preClean">(1) 理想 Si（1 nm｜1 MHz / 1 kHz）</button>
+        <button type="button" class="preset-btn amber-preset" data-preset="pinning" data-i18n="prePinning">(2) 高 D<sub>it</sub> Fermi-Level Pinning</button>
+        <button type="button" class="preset-btn warn-preset" data-preset="leakage" data-i18n="preLeak">(3) 超薄 1 nm 高漏電（QSCV 失效）</button>
+        <button type="button" class="preset-btn warn-preset" data-preset="cox_err" data-i18n="preCox">(4) C<sub>ox</sub> 低估 8% 導致發散</button>
+        <button type="button" class="preset-btn amber-preset" data-preset="anchor_err" data-i18n="preAnchor">(5) Berglund 錨點 ψ<sub>s0</sub> 偏移 +0.25 V</button>
+        <button type="button" class="preset-btn" data-preset="sic_freeze" data-i18n="preSic">(6) 4H-SiC 深能階熱凍結</button>
       </div>
     </section>
 
@@ -986,8 +1039,8 @@
         <!-- Vg Probe Box -->
         <div class="vg-box">
           <div class="vg-header">
-            <span class="vg-title" data-i18n="vgTitle">探測閘壓 V<sub>g</sub>（可拖圖 B/C）</span>
-            <button type="button" id="btn-play" class="play-btn">▶ 自動掃描</button>
+            <span class="vg-title" data-i18n="vgTitle">閘極偏壓 V<sub>g</sub>（可拖曳圖 B/C）</span>
+            <button type="button" id="btn-play" class="play-btn">自動掃描</button>
           </div>
           <div class="ctrl-label-row">
             <label for="sl-vg" data-i18n="lblVg">閘極電壓 V<sub>g</sub></label>
@@ -996,19 +1049,19 @@
           <input type="range" id="sl-vg" min="-3.0" max="2.5" step="0.01" value="-0.34" />
           <div class="live-metrics">
             <div class="metric-pill" id="pill-psis">
-              <span class="k" data-i18n="mPsis">真實 ψ<sub>s</sub> / 估算 ψ<sub>s</sub></span>
+              <span class="k" data-i18n="mPsis">真實 ψ<sub>s</sub> / 萃取 ψ<sub>s</sub></span>
               <span class="v" id="out-psis">-0.19 / -0.19 V</span>
             </div>
             <div class="metric-pill" id="pill-ec">
-              <span class="k" data-i18n="mEc">介面能階 E<sub>c</sub> − E<sub>Fs</sub></span>
+              <span class="k" data-i18n="mEc">表面能階差 E<sub>c</sub> − E<sub>Fs</sub></span>
               <span class="v" id="out-ec">0.31 eV</span>
             </div>
             <div class="metric-pill" id="pill-mod">
-              <span class="k" data-i18n="mMod">Berglund 調制效率</span>
+              <span class="k" data-i18n="mMod">Berglund 調制係數</span>
               <span class="v" id="out-mod">0.80</span>
             </div>
             <div class="metric-pill" id="pill-regime">
-              <span class="k" data-i18n="mRegime">目前表面工作區</span>
+              <span class="k" data-i18n="mRegime">表面載子工作區</span>
               <span class="v" id="out-regime">Depletion</span>
             </div>
           </div>
@@ -1017,7 +1070,7 @@
         <!-- Device & Trap Controls -->
         <div class="ctrl-section">
           <div class="ctrl-section-title">
-            <span data-i18n="secDevice">元件結構與真實缺陷</span>
+            <span data-i18n="secDevice">元件結構與介面陷阱參數</span>
             <span id="out-cox-mini" style="color:var(--blue);font-weight:700;">C<sub>ox</sub> = 13.81 pF</span>
           </div>
 
@@ -1046,7 +1099,7 @@
 
           <div class="ctrl-item">
             <div class="ctrl-label-row">
-              <label for="sl-dit" data-i18n="lblDit">真實介面陷阱強度 D<sub>it,mid</sub></label>
+              <label for="sl-dit" data-i18n="lblDit">中能隙介面陷阱密度 D<sub>it,mid</sub></label>
               <span class="ctrl-val amber" id="val-dit">1.0×10<sup>12</sup> cm<sup>−2</sup>eV<sup>−1</sup></span>
             </div>
             <input type="range" id="sl-dit" class="amber-range" min="10" max="13.5" step="0.05" value="12.0" />
@@ -1054,7 +1107,7 @@
 
           <div class="ctrl-item">
             <div class="ctrl-label-row">
-              <label for="sl-qf" data-i18n="lblQf">Fixed Charge Q<sub>f</sub>/q <span class="tag-mini tag-green">相減消去</span></label>
+              <label for="sl-qf" data-i18n="lblQf">固定電荷 Q<sub>f</sub>/q <span class="tag-mini tag-green">差分消去</span></label>
               <span class="ctrl-val green" id="val-qf">0.0×10<sup>11</sup> cm<sup>−2</sup></span>
             </div>
             <input type="range" id="sl-qf" class="green-range" min="-20" max="25" step="0.5" value="0" />
@@ -1064,7 +1117,7 @@
         <!-- Measurement Frequencies & Non-Ideal Artifacts -->
         <div class="ctrl-section">
           <div class="ctrl-section-title">
-            <span data-i18n="secFreq">量測頻率與誤差地雷注入</span>
+            <span data-i18n="secFreq">量測頻率與系統誤差源設定</span>
           </div>
 
           <div class="ctrl-item">
@@ -1090,7 +1143,7 @@
 
           <div class="ctrl-item">
             <div class="ctrl-label-row">
-              <label for="sl-leak" data-i18n="lblLeak">DC 漏電污染 G<sub>leak</sub> <span class="tag-mini tag-red">毀 QSCV</span></label>
+              <label for="sl-leak" data-i18n="lblLeak">DC 穿隧漏電 I<sub>g</sub>(V<sub>ox</sub>) <span class="tag-mini tag-red">QSCV 失效</span></label>
               <span class="ctrl-val red" id="val-leak">關閉 (0)</span>
             </div>
             <input type="range" id="sl-leak" class="red-range" min="0" max="10" step="0.1" value="0" />
@@ -1098,7 +1151,7 @@
 
           <div class="ctrl-item">
             <div class="ctrl-label-row">
-              <label for="sl-coxerr" data-i18n="lblCoxErr">C<sub>ox</sub> 估算誤差 δC<sub>ox</sub></label>
+              <label for="sl-coxerr" data-i18n="lblCoxErr">C<sub>ox</sub> 估算偏差 δC<sub>ox</sub></label>
               <span class="ctrl-val red" id="val-coxerr">0.0 %</span>
             </div>
             <input type="range" id="sl-coxerr" class="red-range" min="-12" max="12" step="0.5" value="0" />
@@ -1106,7 +1159,7 @@
 
           <div class="ctrl-item">
             <div class="ctrl-label-row">
-              <label for="sl-anchor" data-i18n="lblAnchor">Berglund 錨點誤差 Δψ<sub>s0</sub></label>
+              <label for="sl-anchor" data-i18n="lblAnchor">Berglund 錨點偏差 Δψ<sub>s0</sub></label>
               <span class="ctrl-val amber" id="val-anchor">0.00 V</span>
             </div>
             <input type="range" id="sl-anchor" class="amber-range" min="-0.35" max="0.35" step="0.01" value="0" />
@@ -1114,7 +1167,7 @@
 
           <div class="ctrl-item">
             <div class="ctrl-label-row">
-              <label for="sl-hyst" data-i18n="lblHyst">LF / HF 掃描遲滯錯位 ΔV<sub>hyst</sub></label>
+              <label for="sl-hyst" data-i18n="lblHyst">LF / HF 遲滯電壓偏移 ΔV<sub>hyst</sub></label>
               <span class="ctrl-val red" id="val-hyst">0 mV</span>
             </div>
             <input type="range" id="sl-hyst" class="red-range" min="-250" max="250" step="5" value="0" />
@@ -1128,8 +1181,8 @@
         <article class="panel-card">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title"><span class="panel-badge badge-a">A</span><span data-i18n="panATitle">即時能帶彎曲 ＋ 介面陷阱 capture/emission 時鐘圖</span></h2>
-              <p class="panel-sub" data-i18n="panASub">觀察 E<sub>F</sub> 掃過禁帶時，哪些陷阱跟上 LF、被 HF 凍結或徹底熱凍結</p>
+              <h2 class="panel-title"><span class="panel-badge badge-a">A</span><span data-i18n="panATitle">能帶彎曲與介面陷阱 SRH 響應狀態</span></h2>
+              <p class="panel-sub" data-i18n="panASub">依 E<sub>F</sub> 位置與 ωτ 判準區分雙頻響應態、高頻凍結態及熱凍結態</p>
             </div>
             <span class="panel-status status-info" id="badge-a">Depletion</span>
           </div>
@@ -1138,9 +1191,9 @@
           </div>
           <div class="panel-foot">
             <div class="legend-inline">
-              <span class="leg-item"><span class="leg-dot" style="background:#2563EB"></span><span data-i18n="legAFast">雙頻皆跟上（HF 凍不住）</span></span>
-              <span class="leg-item"><span class="leg-dot" style="background:#059669"></span><span data-i18n="legAGold">LF 跟上／HF 凍結（黃金窗）</span></span>
-              <span class="leg-item"><span class="leg-dot" style="background:#94A3B8"></span><span data-i18n="legAFrozen">LF 亦凍結（深態盲區）</span></span>
+              <span class="leg-item"><span class="leg-dot" style="background:#2563EB"></span><span data-i18n="legAFast">雙頻響應（ω<sub>HF</sub>τ ≤ 1）</span></span>
+              <span class="leg-item"><span class="leg-dot" style="background:#059669"></span><span data-i18n="legAGold">LF 響應／HF 凍結（有效提取窗）</span></span>
+              <span class="leg-item"><span class="leg-dot" style="background:#94A3B8"></span><span data-i18n="legAFrozen">雙頻凍結（ω<sub>LF</sub>τ &gt; 1）</span></span>
             </div>
           </div>
         </article>
@@ -1149,15 +1202,15 @@
         <article class="panel-card">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title"><span class="panel-badge badge-b">B</span><span data-i18n="panBTitle">High-Low C<sub>LF</sub>(V<sub>g</sub>) vs C<sub>HF</sub>(V<sub>g</sub>) 曲線</span></h2>
+              <h2 class="panel-title"><span class="panel-badge badge-b">B</span><span data-i18n="panBTitle">High-Low C<sub>LF</sub>(V<sub>g</sub>) 與 C<sub>HF</sub>(V<sub>g</sub>) 特性曲線</span></h2>
               <p class="panel-sub" id="sub-b">面積 20×20 μm<sup>2</sup>（400 μm<sup>2</sup>）實際電容；可切換單位與鎖定 Y 軸尺標</p>
             </div>
-            <span class="panel-status status-ok" id="badge-b">雙曲線健康</span>
+            <span class="panel-status status-ok" id="badge-b">曲線正常</span>
           </div>
           <div class="panel-b-toolbar">
             <div class="seg-group" id="ymode-group" role="group" aria-label="Panel B Y-axis unit">
               <button type="button" class="seg-btn" data-ymode="pf" data-i18n="btnPf">實際 (pF)</button>
-              <button type="button" class="seg-btn" data-ymode="ufcm2" data-i18n="btnUf">單位 (μF/cm<sup>2</sup>)</button>
+              <button type="button" class="seg-btn" data-ymode="ufcm2" data-i18n="btnUf">單位面積 (μF/cm<sup>2</sup>)</button>
               <button type="button" class="seg-btn" data-ymode="norm" data-i18n="btnNorm">歸一化 (C/C<sub>ox</sub>)</button>
             </div>
             <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
@@ -1166,7 +1219,7 @@
                 <button type="button" class="seg-btn amber-seg" data-side="50">50μm</button>
                 <button type="button" class="seg-btn amber-seg" data-side="100">100μm</button>
               </div>
-              <button type="button" class="lock-toggle" id="btn-ylock">📏 鎖尺標</button>
+              <button type="button" class="lock-toggle" id="btn-ylock">[LOCK] 固定尺標</button>
             </div>
           </div>
           <div class="canvas-wrap interactive tall-b" id="wrap-cv">
@@ -1186,18 +1239,18 @@
         <article class="panel-card">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title"><span class="panel-badge badge-c">C</span><span data-i18n="panCTitle">Berglund 積分直覺圖解：1 − C<sub>LF</sub> / C<sub>ox</sub></span></h2>
-              <p class="panel-sub" data-i18n="panCSub">縱軸＝Berglund modulation efficiency（分壓比 dψ<sub>s</sub>/dV<sub>g</sub>）；面積＝Δψ<sub>s</sub></p>
+              <h2 class="panel-title"><span class="panel-badge badge-c">C</span><span data-i18n="panCTitle">Berglund 積分解析：1 − C<sub>LF</sub> / C<sub>ox</sub></span></h2>
+              <p class="panel-sub" data-i18n="panCSub">縱軸為調制係數 dψ<sub>s</sub>/dV<sub>g</sub>；積分面積為表面位勢變化量 Δψ<sub>s</sub></p>
             </div>
-            <span class="panel-status status-ok" id="badge-c">分壓積分準確</span>
+            <span class="panel-status status-ok" id="badge-c">分壓積分有效</span>
           </div>
           <div class="canvas-wrap interactive" id="wrap-berg">
             <canvas id="cv-berg"></canvas>
           </div>
           <div class="panel-foot">
             <div class="legend-inline">
-              <span class="leg-item"><span class="leg-dot" style="background:#059669"></span><span data-i18n="legCOk">正常積分面積 Δψ<sub>s</sub></span></span>
-              <span class="leg-item"><span class="leg-dot" style="background:#DC2626"></span><span data-i18n="legCBad">負值反走崩壞（C<sub>LF</sub> &gt; C<sub>ox</sub>）</span></span>
+              <span class="leg-item"><span class="leg-dot" style="background:#059669"></span><span data-i18n="legCOk">正向積分面積 Δψ<sub>s</sub></span></span>
+              <span class="leg-item"><span class="leg-dot" style="background:#DC2626"></span><span data-i18n="legCBad">負值反轉區（C<sub>LF</sub> &gt; C<sub>ox</sub>）</span></span>
             </div>
             <span id="foot-c" style="font-weight:700;color:var(--green);"></span>
           </div>
@@ -1207,10 +1260,10 @@
         <article class="panel-card">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title"><span class="panel-badge badge-d">D</span><span data-i18n="panDTitle">提取 D<sub>it</sub>(E) vs 真實 D<sub>it</sub>(E) 全能隙比對</span></h2>
-              <p class="panel-sub" data-i18n="panDSub">Castagné–Vapaille 公式受 C<sub>ox</sub>、錨點、少數載子、漏電與帶邊快態之實況扭曲</p>
+              <h2 class="panel-title"><span class="panel-badge badge-d">D</span><span data-i18n="panDTitle">萃取 D<sub>it</sub>(E) 與真實 D<sub>it</sub>(E) 能隙分佈比對</span></h2>
+              <p class="panel-sub" data-i18n="panDSub">呈現 Castagné–Vapaille 萃取受 C<sub>ox</sub> 偏差、錨點偏移、少數載子與漏電之影響</p>
             </div>
-            <span class="panel-status status-ok" id="badge-d">空乏窗準確還原</span>
+            <span class="panel-status status-ok" id="badge-d">空乏區有效還原</span>
           </div>
           <div class="canvas-wrap">
             <canvas id="cv-dit"></canvas>
@@ -1218,8 +1271,8 @@
           <div class="panel-foot">
             <div class="legend-inline">
               <span class="leg-item"><span class="leg-line" style="background:#1D4ED8"></span><span data-i18n="legDTrue">真實 D<sub>it</sub>(E)</span></span>
-              <span class="leg-item"><span class="leg-line" style="background:#D97706"></span><span data-i18n="legDExt">提取 D<sub>it,ext</sub>（有效段）</span></span>
-              <span class="leg-item"><span class="leg-line" style="background:#DC2626"></span><span data-i18n="legDArt">假峰／發散失真段</span></span>
+              <span class="leg-item"><span class="leg-line" style="background:#D97706"></span><span data-i18n="legDExt">萃取 D<sub>it,ext</sub>（有效區間）</span></span>
+              <span class="leg-item"><span class="leg-line" style="background:#DC2626"></span><span data-i18n="legDArt">表觀偽峰／發散失真區間</span></span>
             </div>
             <span id="foot-d" style="font-weight:700;color:var(--text);"></span>
           </div>
@@ -1231,32 +1284,32 @@
     <section class="series-panel" id="series-panel">
       <div class="series-head">
         <div>
-          <h2 data-i18n="seriesTitle">C / C<sub>ox</sub> 變化解析面板：是「分母 C<sub>ox</sub> 縮放稀釋」，還是「真實 series voltage-divider 相對關係」？</h2>
+          <h2 data-i18n="seriesTitle">C / C<sub>ox</sub> 縮放機制解析：分母 C<sub>ox</sub> 稀釋效應 vs 串聯分壓壓縮</h2>
         </div>
         <div class="series-controls">
           <span class="panel-status status-info" id="series-area-badge">面積 20×20 μm<sup>2</sup>（4.0×10<sup>−6</sup> cm<sup>2</sup>）</span>
-          <button type="button" class="psi-lock-btn active" id="btn-psilock" data-i18n="btnPsiLock">📌 調 EOT 時鎖定 ψ<sub>s</sub> 對比</button>
+          <button type="button" class="psi-lock-btn active" id="btn-psilock" data-i18n="btnPsiLock">[LOCK] 調整 EOT 時鎖定 ψ<sub>s</sub></button>
         </div>
       </div>
 
       <div class="series-kpis">
         <div class="kpi-card hl-blue">
-          <div class="kpi-label" data-i18n="kpiCitLbl">固定介面陷阱電容 C<sub>it</sub> = qD<sub>it</sub></div>
+          <div class="kpi-label" data-i18n="kpiCitLbl">介面陷阱電容 C<sub>it</sub> = qD<sub>it</sub></div>
           <div class="kpi-main" id="kpi-cit-pf">-- pF</div>
           <div class="kpi-sub" id="kpi-cit-area">-- μF/cm<sup>2</sup></div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label" data-i18n="kpiCoxLbl">當前氧化層電容 C<sub>ox</sub>(EOT)</div>
+          <div class="kpi-label" data-i18n="kpiCoxLbl">氧化層電容 C<sub>ox</sub>(EOT)</div>
           <div class="kpi-main" id="kpi-cox-pf">-- pF</div>
           <div class="kpi-sub" id="kpi-cox-area">-- μF/cm<sup>2</sup> ｜ C<sub>it</sub>/C<sub>ox</sub> = --</div>
         </div>
         <div class="kpi-card hl-amber">
-          <div class="kpi-label" data-i18n="kpiDcLbl">實際總電容差 ΔC = C<sub>LF</sub> − C<sub>HF</sub></div>
+          <div class="kpi-label" data-i18n="kpiDcLbl">總電容差 ΔC = C<sub>LF</sub> − C<sub>HF</sub></div>
           <div class="kpi-main" id="kpi-dc-pf">-- pF</div>
           <div class="kpi-sub" id="kpi-dc-area">-- μF/cm<sup>2</sup></div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label" data-i18n="kpiDnormLbl">歸一化差值 Δ(C / C<sub>ox</sub>)</div>
+          <div class="kpi-label" data-i18n="kpiDnormLbl">歸一化電容差 Δ(C / C<sub>ox</sub>)</div>
           <div class="kpi-main" id="kpi-dnorm">--</div>
           <div class="kpi-sub" id="kpi-dnorm-sub">理想值 (C<sub>it</sub>/C<sub>ox</sub>)·η = --</div>
         </div>
@@ -1274,8 +1327,8 @@
     <!-- Live Physical Diagnosis Banner + 6 Assumption Health Checks -->
     <section class="diag-banner level-ok" id="diag-banner">
       <div class="diag-head">
-        <span class="diag-title" id="diag-title">動態物理診斷：載入中…</span>
-        <span class="panel-status status-info" id="diag-pill">即時監測</span>
+        <span class="diag-title" id="diag-title">物理診斷分析：載入中…</span>
+        <span class="panel-status status-info" id="diag-pill">即時診斷</span>
       </div>
       <p class="diag-body" id="diag-body"></p>
       <div class="checks-grid" id="checks-grid"></div>
@@ -1284,40 +1337,59 @@
     <!-- Berglund Integral 4 Core Physical Meanings -->
     <section class="edu-section">
       <div class="edu-header">
-        <h2 data-i18n="eduTitle">一次看透 Berglund 積分的四大物理意義（不靠死背公式）</h2>
+        <h2 data-i18n="eduTitle">Berglund 積分的四項核心物理意義</h2>
         <span class="formula-pill">ψ<sub>s</sub>(V<sub>g</sub>) = ψ<sub>s0</sub> + ∫ [ 1 − C<sub>LF</sub>(V′) / C<sub>ox</sub> ] dV′</span>
       </div>
       <div class="pillars-grid">
         <div class="pillar-card p-blue">
-          <div class="pillar-num" data-i18n="pil1Num">① Series Voltage-Divider 直覺</div>
-          <h3 data-i18n="pil1Head">沒被氧化層吃掉的電壓，才讓能帶彎曲</h3>
-          <p data-i18n="pil1Body">閘極總壓降分成兩截：dV<sub>g</sub> = dV<sub>ox</sub> + dψ<sub>s</sub>。因為 C<sub>LF</sub> = dQ<sub>G</sub>/dV<sub>g</sub> 而氧化層吃掉的電壓 dV<sub>ox</sub> = dQ<sub>G</sub>/C<sub>ox</sub>，所以氧化層分壓比正是 C<sub>LF</sub>/C<sub>ox</sub>；剩下的 <strong>1 − C<sub>LF</sub>/C<sub>ox</sub> = dψ<sub>s</sub>/dV<sub>g</sub></strong>，就是真正傳進半導體讓能帶彎曲的分壓比例！</p>
+          <div class="pillar-num" data-i18n="pil1Num">(1) 串聯分壓比例 (Series Voltage-Divider)</div>
+          <h3 data-i18n="pil1Head">半導體能帶彎曲僅由非氧化層分壓貢獻</h3>
+          <p data-i18n="pil1Body">閘極總偏壓增量分配為 dV<sub>g</sub> = dV<sub>ox</sub> + dψ<sub>s</sub>。由 C<sub>LF</sub> = dQ<sub>G</sub>/dV<sub>g</sub> 與氧化層分壓降 dV<sub>ox</sub> = dQ<sub>G</sub>/C<sub>ox</sub> 可知，氧化層分壓比為 C<sub>LF</sub>/C<sub>ox</sub>；剩餘比例 <strong>1 − C<sub>LF</sub>/C<sub>ox</sub> = dψ<sub>s</sub>/dV<sub>g</sub></strong> 即為驅動半導體表面位勢變化之有效分壓比。</p>
         </div>
         <div class="pillar-card p-amber">
-          <div class="pillar-num" data-i18n="pil2Num">② 相對海拔 vs 起點錨定</div>
-          <h3 data-i18n="pil2Head">積分只給爬升高度 Δψ<sub>s</sub>，不給起點海拔 ψ<sub>s0</sub></h3>
-          <p data-i18n="pil2Body">把每一步分壓 dψ<sub>s</sub> 沿著 V<sub>g</sub> 累加（面板 C 綠色陰影面積），只能告訴你「能帶比起點多彎了多少 V」。若起點海拔（例如 flat-band V<sub>FB</sub> 錨點 ψ<sub>s0</sub>）找歪了（點選預設 ⑤ 體驗），整張 D<sub>it</sub>(E) 能譜會原封不動沿能量軸整體橫移，完全誤判陷阱深淺！</p>
+          <div class="pillar-num" data-i18n="pil2Num">(2) 相對位勢增量與起點錨定</div>
+          <h3 data-i18n="pil2Head">積分僅給出相對變化量 Δψ<sub>s</sub>，不包含初始位勢 ψ<sub>s0</sub></h3>
+          <p data-i18n="pil2Body">沿 V<sub>g</sub> 積分 dψ<sub>s</sub>（面板 C 綠色陰影面積）僅決定相對於起始偏壓的表面位勢差值。若起點錨定條件（例如 flat-band 電壓 V<sub>FB</sub> 對應之 ψ<sub>s0</sub>）存在誤差（參考情境 (5)），萃取所得 D<sub>it</sub>(E) 能譜將沿能量軸整體平移，導致能階位置誤判。</p>
         </div>
         <div class="pillar-card">
-          <div class="pillar-num" data-i18n="pil3Num">③ 免摻雜揪出 Fermi-Level Pinning</div>
-          <h3 data-i18n="pil3Head">Berglund Modulation Efficiency → 0 就是釘札警訊</h3>
-          <p data-i18n="pil3Body">當介面陷阱密度太高（C<sub>it</sub> ≫ C<sub>ox</sub>，點選預設 ②），外加閘壓幾乎全耗在對陷阱充放電並拉出嚴重 stretch-out，C<sub>LF</sub> 緊貼 C<sub>ox</sub> 不放，導致 <strong>1 − C<sub>LF</sub>/C<sub>ox</sub> 趨近於零</strong>！即使完全不知道半導體摻雜 N<sub>D</sub>，光看這條曲線貼地爬行就能當場揪出 Fermi-level pinning。</p>
+          <div class="pillar-num" data-i18n="pil3Num">(3) 免摻雜濃度之 Fermi-Level Pinning 判據</div>
+          <h3 data-i18n="pil3Head">Berglund 調制係數趨近於零表徵費米能階釘扎</h3>
+          <p data-i18n="pil3Body">當介面陷阱電容顯著高於氧化層電容（C<sub>it</sub> ≫ C<sub>ox</sub>，參考情境 (2)）時，外加閘壓增量主要消耗於介面態充放電並引發顯著 stretch-out，使 C<sub>LF</sub> 趨近 C<sub>ox</sub>，導致 <strong>1 − C<sub>LF</sub>/C<sub>ox</sub> → 0</strong>。此判據無須預知半導體摻雜濃度 N<sub>D</sub>，即可直接鑑別 Fermi-level pinning。</p>
         </div>
         <div class="pillar-card p-red">
-          <div class="pillar-num" data-i18n="pil4Num">④ 漏電與 C<sub>ox</sub> 誤差的致命反走</div>
-          <h3 data-i18n="pil4Head">一旦 C<sub>LF</sub> &gt; C<sub>ox</sub>，積分面積變負、能帶算反！</h3>
-          <p data-i18n="pil4Body">QSCV 只要遇上 DC 穿隧漏電（預設 ③），表觀電容 C<sub>LF,app</sub> = C<sub>LF,true</sub> + |I<sub>leak</sub>|/α 就會衝破 C<sub>ox</sub>；或者把 C<sub>ox</sub> 估小（預設 ④）。兩者都會讓 1 − C<sub>LF</sub>/C<sub>ox</sub> 跌破零軸（面板 C 紅色區塊），積分算出「加正壓能帶反而往上彎」的荒謬倒車，同時令 High-Low 分母歸零發散！</p>
+          <div class="pillar-num" data-i18n="pil4Num">(4) 漏電流與 C<sub>ox</sub> 低估引起之積分反轉</div>
+          <h3 data-i18n="pil4Head">當表觀 C<sub>LF</sub> &gt; C<sub>ox</sub> 時，積分符號反轉並產生非物理映射</h3>
+          <p data-i18n="pil4Body">在 QSCV 量測中，若存在 DC 穿隧漏電（情境 (3)），表觀電容 C<sub>LF,app</sub> = C<sub>LF,true</sub> + |I<sub>g</sub>(V<sub>ox</sub>)| / (dV<sub>g</sub>/dt)（恆定斜坡速率 r<sub>ramp</sub> = 0.1 V/s）將超過真實 C<sub>ox</sub>；若 C<sub>ox</sub> 遭到低估（情境 (4)），亦會發生相同效應。兩者皆使 1 − C<sub>LF</sub>/C<sub>ox</sub> 轉為負值（面板 C 紅色區間），導致 ψ<sub>s</sub>(V<sub>g</sub>) 積分方向反轉，並使 Castagné–Vapaille 公式分母趨近零而發散。</p>
         </div>
       </div>
 
       <div class="formula-strip">
         <div data-i18n="formLeft">
-          <strong>核心提取式（Castagné–Vapaille 1971）：</strong>
+          <strong>核心萃取式（Castagné–Vapaille 1971）：</strong>
           <code>D<sub>it</sub>(V<sub>g</sub>) = C<sub>ox</sub><sup>2</sup> (C<sub>LF</sub> − C<sub>HF</sub>) / [ q (C<sub>ox</sub> − C<sub>LF</sub>)(C<sub>ox</sub> − C<sub>HF</sub>) ]</code>
         </div>
         <div data-i18n="formRight">
-          <strong>不變數與盲點：</strong>
-          Fixed charge <code>Q<sub>f</sub></code> 使兩曲線同移 → 相減自動消去；但對 <strong>Donor (+/0) vs Acceptor (0/−)</strong> 天生全盲（僅測 ΔQ = −q 一階導數）。
+          <strong>不變數與方法學邊界：</strong>
+          固定電荷 <code>Q<sub>f</sub></code> 使兩條曲線產生等量電壓平移，相減後自動消去；惟單純電容差分法僅量測 ΔQ = −q 之一階導數，無法區分 <strong>Donor (+/0) 與 Acceptor (0/−)</strong> 極性。
+        </div>
+      </div>
+    </section>
+
+    <!-- Model Assumptions & Scope Note -->
+    <section class="assumptions-section" id="assumptions-section">
+      <div class="assumptions-header">
+        <h2 data-i18n="assumpTitle">物理模型假設與適用範圍</h2>
+        <span class="panel-status status-info" data-i18n="assumpBadge">1D 半經典近似</span>
+      </div>
+      <div class="assumptions-grid">
+        <div class="assumption-item" data-i18n-html="assump1">
+          <strong>(a) 1D 古典靜電與高頻電容模型：</strong>採用一維 Maxwell–Boltzmann 統計之 Poisson–Boltzmann 靜電求解與精確 Brews–Lindner 高頻電容模型；未計入 EOT ≤ 2 nm 區間之量子力學載子質心偏移（約 0.3–0.5 nm CET 增量）及強累積／強反轉區之 Fermi–Dirac 簡併效應。
+        </div>
+        <div class="assumption-item" data-i18n-html="assump2">
+          <strong>(b) 橫向均勻介面參數：</strong>假設氧化層固定電荷 <code>Q<sub>f</sub></code> 於介面橫向均勻分佈（無表面位勢擾動 σ<sub>ψs</sub> 展寬），且介面陷阱採用單一均勻有效捕獲截面積 <code>σ</code>（未區分能階相依或雙極性截面積差異）。
+        </div>
+        <div class="assumption-item" data-i18n-html="assump3">
+          <strong>(c) QSCV 漏電表觀電容模型：</strong>直流穿隧漏電引起的準靜態電容增量建模為 <code>|I<sub>g</sub>(V<sub>ox</sub>)| / (dV<sub>g</sub>/dt)</code>（恆定斜坡速率 <code>r<sub>ramp</sub> = 0.1 V/s</code>），並於極端高偏壓區設定 <code>8 C<sub>ox</sub></code> 數值顯示上限保護。
         </div>
       </div>
     </section>
@@ -1383,110 +1455,115 @@
 
     const I18N = {
       zh: {
-        pageTitle: "Lab 01｜High-Low C-V 與 Berglund 積分互動物理實驗室",
-        navAria: "MOSCAP 互動物理實驗室導覽",
-        brand: "MOSCAP Trap 互動物理實驗室",
-        navHub: "總入口 Hub",
+        pageTitle: "Lab 01｜High-Low C-V 與 Berglund 積分分析實驗室",
+        navAria: "MOSCAP Trap 物理實驗室導覽",
+        brand: "MOSCAP Trap 元件分析實驗室",
+        navHub: "總覽 Hub",
         nav01: "01｜High-Low &amp; Berglund",
         nav02: "02｜Conductance Method",
         nav03: "03｜Terman's Method",
         nav04: "04｜C-V Frequency Dispersion",
         nav05: "05｜雙頻校正",
-        h1: "Lab 01｜High-Low Frequency C-V 與 Berglund 積分互動物理實驗室",
-        h1Sub: "真實 1D Poisson–Boltzmann ＋ 連續態 SRH 時鐘數值引擎（單位面積歸一化、C<sub>it</sub> = qD<sub>it</sub>、ψ<sub>s</sub> &gt; 0 為 n-type 能帶向下彎曲 accumulation）",
-        presetLabel: "一鍵教學情境：",
-        preClean: "① 理想乾淨 Si（1 nm｜1 MHz / 1 kHz）",
-        prePinning: "② 高 D<sub>it</sub> Fermi-Level Pinning",
-        preLeak: "③ 超薄 1 nm 高漏電（QSCV 報廢）",
-        preCox: "④ C<sub>ox</sub> 低估 8% 觸發發散",
-        preAnchor: "⑤ Berglund 錨點 ψ<sub>s0</sub> 偏 +0.25 V",
-        preSic: "⑥ 寬能隙 4H-SiC 深態熱凍結",
-        vgTitle: "探測閘壓 V<sub>g</sub>（可拖圖 B/C）",
+        h1: "Lab 01｜High-Low Frequency C-V 與 Berglund 積分分析實驗室",
+        h1Sub: "1D Poisson–Boltzmann 與連續態 SRH 響應時間數值求解器（單位面積歸一化、C<sub>it</sub> = qD<sub>it</sub>、ψ<sub>s</sub> &gt; 0 對應 n-type 能帶向下彎曲與 accumulation）",
+        presetLabel: "標準分析情境：",
+        preClean: "(1) 理想 Si（1 nm｜1 MHz / 1 kHz）",
+        prePinning: "(2) 高 D<sub>it</sub> Fermi-Level Pinning",
+        preLeak: "(3) 超薄 1 nm 高漏電（QSCV 失效）",
+        preCox: "(4) C<sub>ox</sub> 低估 8% 導致發散",
+        preAnchor: "(5) Berglund 錨點 ψ<sub>s0</sub> 偏移 +0.25 V",
+        preSic: "(6) 4H-SiC 深能階熱凍結",
+        vgTitle: "閘極偏壓 V<sub>g</sub>（可拖曳圖 B/C）",
         lblVg: "閘極電壓 V<sub>g</sub>",
-        mPsis: "真實 ψ<sub>s</sub> / 估算 ψ<sub>s</sub>",
-        mEc: "介面能階 E<sub>c</sub> − E<sub>Fs</sub>",
-        mMod: "Berglund 調制效率",
-        mRegime: "目前表面工作區",
-        secDevice: "元件結構與真實缺陷",
+        mPsis: "真實 ψ<sub>s</sub> / 萃取 ψ<sub>s</sub>",
+        mEc: "表面能階差 E<sub>c</sub> − E<sub>Fs</sub>",
+        mMod: "Berglund 調制係數",
+        mRegime: "表面載子工作區",
+        secDevice: "元件結構與介面陷阱參數",
         lblNd: "n-type 摻雜濃度 N<sub>D</sub>",
         lblEot: "等效氧化層厚度 EOT",
-        lblDit: "真實介面陷阱強度 D<sub>it,mid</sub>",
-        lblQf: 'Fixed Charge Q<sub>f</sub>/q <span class="tag-mini tag-green">相減消去</span>',
-        secFreq: "量測頻率與誤差地雷注入",
+        lblDit: "中能隙介面陷阱密度 D<sub>it,mid</sub>",
+        lblQf: '固定電荷 Q<sub>f</sub>/q <span class="tag-mini tag-green">差分消去</span>',
+        secFreq: "量測頻率與系統誤差源設定",
         lblFlf: "低頻／QSCV 頻率 f<sub>LF</sub>",
         chip1k: "1.0 kHz（預設）",
         chipQscv: "0.5 Hz (QSCV)",
         lblFhf: "高頻頻率 f<sub>HF</sub>",
-        lblLeak: 'DC 漏電污染 G<sub>leak</sub> <span class="tag-mini tag-red">毀 QSCV</span>',
-        lblCoxErr: "C<sub>ox</sub> 估算誤差 δC<sub>ox</sub>",
-        lblAnchor: "Berglund 錨點誤差 Δψ<sub>s0</sub>",
-        lblHyst: "LF / HF 掃描遲滯錯位 ΔV<sub>hyst</sub>",
-        panATitle: "即時能帶彎曲 ＋ 介面陷阱 capture/emission 時鐘圖",
-        panASub: "觀察 E<sub>F</sub> 掃過禁帶時，哪些陷阱跟上 LF、被 HF 凍結或徹底熱凍結",
-        legAFast: "雙頻皆跟上（HF 凍不住）",
-        legAGold: "LF 跟上／HF 凍結（黃金窗）",
-        legAFrozen: "LF 亦凍結（深態盲區）",
-        panBTitle: "High-Low C<sub>LF</sub>(V<sub>g</sub>) vs C<sub>HF</sub>(V<sub>g</sub>) 曲線",
+        lblLeak: 'DC 穿隧漏電 I<sub>g</sub>(V<sub>ox</sub>) <span class="tag-mini tag-red">QSCV 失效</span>',
+        lblCoxErr: "C<sub>ox</sub> 估算偏差 δC<sub>ox</sub>",
+        lblAnchor: "Berglund 錨點偏差 Δψ<sub>s0</sub>",
+        lblHyst: "LF / HF 遲滯電壓偏移 ΔV<sub>hyst</sub>",
+        panATitle: "能帶彎曲與介面陷阱 SRH 響應狀態",
+        panASub: "依 E<sub>F</sub> 位置與 ωτ 判準區分雙頻響應態、高頻凍結態及熱凍結態",
+        legAFast: "雙頻響應（ω<sub>HF</sub>τ ≤ 1）",
+        legAGold: "LF 響應／HF 凍結（有效提取窗）",
+        legAFrozen: "雙頻凍結（ω<sub>LF</sub>τ &gt; 1）",
+        panBTitle: "High-Low C<sub>LF</sub>(V<sub>g</sub>) 與 C<sub>HF</sub>(V<sub>g</sub>) 特性曲線",
         btnPf: "實際 (pF)",
-        btnUf: "單位 (μF/cm<sup>2</sup>)",
+        btnUf: "單位面積 (μF/cm<sup>2</sup>)",
         btnNorm: "歸一化 (C/C<sub>ox</sub>)",
         legBLeak: "漏電／C<sub>ox,est</sub>",
-        panCTitle: "Berglund 積分直覺圖解：1 − C<sub>LF</sub> / C<sub>ox</sub>",
-        panCSub: "縱軸＝Berglund modulation efficiency（分壓比 dψ<sub>s</sub>/dV<sub>g</sub>）；面積＝Δψ<sub>s</sub>",
-        legCOk: "正常積分面積 Δψ<sub>s</sub>",
-        legCBad: "負值反走崩壞（C<sub>LF</sub> &gt; C<sub>ox</sub>）",
-        panDTitle: "提取 D<sub>it</sub>(E) vs 真實 D<sub>it</sub>(E) 全能隙比對",
-        panDSub: "Castagné–Vapaille 公式受 C<sub>ox</sub>、錨點、少數載子、漏電與帶邊快態之實況扭曲",
+        panCTitle: "Berglund 積分解析：1 − C<sub>LF</sub> / C<sub>ox</sub>",
+        panCSub: "縱軸為調制係數 dψ<sub>s</sub>/dV<sub>g</sub>；積分面積為表面位勢變化量 Δψ<sub>s</sub>",
+        legCOk: "正向積分面積 Δψ<sub>s</sub>",
+        legCBad: "負值反轉區（C<sub>LF</sub> &gt; C<sub>ox</sub>）",
+        panDTitle: "萃取 D<sub>it</sub>(E) 與真實 D<sub>it</sub>(E) 能隙分佈比對",
+        panDSub: "呈現 Castagné–Vapaille 萃取受 C<sub>ox</sub> 偏差、錨點偏移、少數載子與漏電之影響",
         legDTrue: "真實 D<sub>it</sub>(E)",
-        legDExt: "提取 D<sub>it,ext</sub>（有效段）",
-        legDArt: "假峰／發散失真段",
-        seriesTitle: "C / C<sub>ox</sub> 變化解析面板：是「分母 C<sub>ox</sub> 縮放稀釋」，還是「真實 series voltage-divider 相對關係」？",
-        btnPsiLock: "📌 調 EOT 時鎖定 ψ<sub>s</sub> 對比",
-        btnPsiLockTitle: "拖動 EOT 時自動調整 Vg，鎖定同一介面位勢 ψs 與同一 C_it 進行純粹對比",
-        btnYLockTitle: "固定 Y 軸參考尺標以觀察拖動 EOT 時真實電容大小變化",
-        kpiCitLbl: "固定介面陷阱電容 C<sub>it</sub> = qD<sub>it</sub>",
-        kpiCoxLbl: "當前氧化層電容 C<sub>ox</sub>(EOT)",
-        kpiDcLbl: "實際總電容差 ΔC = C<sub>LF</sub> − C<sub>HF</sub>",
-        kpiDnormLbl: "歸一化差值 Δ(C / C<sub>ox</sub>)",
+        legDExt: "萃取 D<sub>it,ext</sub>（有效區間）",
+        legDArt: "表觀偽峰／發散失真區間",
+        seriesTitle: "C / C<sub>ox</sub> 縮放機制解析：分母 C<sub>ox</sub> 稀釋效應 vs 串聯分壓壓縮",
+        btnPsiLock: "[LOCK] 調整 EOT 時鎖定 ψ<sub>s</sub>",
+        btnPsiLockTitle: "調整 EOT 時自動補償 Vg，使介面位勢 ψs 與 C_it 維持恆定以利對照",
+        btnYLockTitle: "固定 Y 軸參考尺標以觀察調整 EOT 時之實際電容變化",
+        kpiCitLbl: "介面陷阱電容 C<sub>it</sub> = qD<sub>it</sub>",
+        kpiCoxLbl: "氧化層電容 C<sub>ox</sub>(EOT)",
+        kpiDcLbl: "總電容差 ΔC = C<sub>LF</sub> − C<sub>HF</sub>",
+        kpiDnormLbl: "歸一化電容差 Δ(C / C<sub>ox</sub>)",
         kpiEtaLbl: "串聯壓縮係數 η<sub>series</sub> = ΔC<sub>ideal</sub> / C<sub>it</sub>",
-        eduTitle: "一次看透 Berglund 積分的四大物理意義（不靠死背公式）",
-        pil1Num: "① Series Voltage-Divider 直覺",
-        pil1Head: "沒被氧化層吃掉的電壓，才讓能帶彎曲",
-        pil1Body: "閘極總壓降分成兩截：dV<sub>g</sub> = dV<sub>ox</sub> + dψ<sub>s</sub>。因為 C<sub>LF</sub> = dQ<sub>G</sub>/dV<sub>g</sub> 而氧化層吃掉的電壓 dV<sub>ox</sub> = dQ<sub>G</sub>/C<sub>ox</sub>，所以氧化層分壓比正是 C<sub>LF</sub>/C<sub>ox</sub>；剩下的 <strong>1 − C<sub>LF</sub>/C<sub>ox</sub> = dψ<sub>s</sub>/dV<sub>g</sub></strong>，就是真正傳進半導體讓能帶彎曲的分壓比例！",
-        pil2Num: "② 相對海拔 vs 起點錨定",
-        pil2Head: "積分只給爬升高度 Δψ<sub>s</sub>，不給起點海拔 ψ<sub>s0</sub>",
-        pil2Body: "把每一步分壓 dψ<sub>s</sub> 沿著 V<sub>g</sub> 累加（面板 C 綠色陰影面積），只能告訴你「能帶比起點多彎了多少 V」。若起點海拔（例如 flat-band V<sub>FB</sub> 錨點 ψ<sub>s0</sub>）找歪了（點選預設 ⑤ 體驗），整張 D<sub>it</sub>(E) 能譜會原封不動沿能量軸整體橫移，完全誤判陷阱深淺！",
-        pil3Num: "③ 免摻雜揪出 Fermi-Level Pinning",
-        pil3Head: "Berglund Modulation Efficiency → 0 就是釘札警訊",
-        pil3Body: "當介面陷阱密度太高（C<sub>it</sub> ≫ C<sub>ox</sub>，點選預設 ②），外加閘壓幾乎全耗在對陷阱充放電並拉出嚴重 stretch-out，C<sub>LF</sub> 緊貼 C<sub>ox</sub> 不放，導致 <strong>1 − C<sub>LF</sub>/C<sub>ox</sub> 趨近於零</strong>！即使完全不知道半導體摻雜 N<sub>D</sub>，光看這條曲線貼地爬行就能當場揪出 Fermi-level pinning。",
-        pil4Num: "④ 漏電與 C<sub>ox</sub> 誤差的致命反走",
-        pil4Head: "一旦 C<sub>LF</sub> &gt; C<sub>ox</sub>，積分面積變負、能帶算反！",
-        pil4Body: "QSCV 只要遇上 DC 穿隧漏電（預設 ③），表觀電容 C<sub>LF,app</sub> = C<sub>LF,true</sub> + |I<sub>leak</sub>|/α 就會衝破 C<sub>ox</sub>；或者把 C<sub>ox</sub> 估小（預設 ④）。兩者都會讓 1 − C<sub>LF</sub>/C<sub>ox</sub> 跌破零軸（面板 C 紅色區塊），積分算出「加正壓能帶反而往上彎」的荒謬倒車，同時令 High-Low 分母歸零發散！",
-        formLeft: '<strong>核心提取式（Castagné–Vapaille 1971）：</strong><code>D<sub>it</sub>(V<sub>g</sub>) = C<sub>ox</sub><sup>2</sup> (C<sub>LF</sub> − C<sub>HF</sub>) / [ q (C<sub>ox</sub> − C<sub>LF</sub>)(C<sub>ox</sub> − C<sub>HF</sub>) ]</code>',
-        formRight: '<strong>不變數與盲點：</strong>Fixed charge <code>Q<sub>f</sub></code> 使兩曲線同移 → 相減自動消去；但對 <strong>Donor (+/0) vs Acceptor (0/−)</strong> 天生全盲（僅測 ΔQ = −q 一階導數）。'
+        eduTitle: "Berglund 積分的四項核心物理意義",
+        pil1Num: "(1) 串聯分壓比例 (Series Voltage-Divider)",
+        pil1Head: "半導體能帶彎曲僅由非氧化層分壓貢獻",
+        pil1Body: "閘極總偏壓增量分配為 dV<sub>g</sub> = dV<sub>ox</sub> + dψ<sub>s</sub>。由 C<sub>LF</sub> = dQ<sub>G</sub>/dV<sub>g</sub> 與氧化層分壓降 dV<sub>ox</sub> = dQ<sub>G</sub>/C<sub>ox</sub> 可知，氧化層分壓比為 C<sub>LF</sub>/C<sub>ox</sub>；剩餘比例 <strong>1 − C<sub>LF</sub>/C<sub>ox</sub> = dψ<sub>s</sub>/dV<sub>g</sub></strong> 即為驅動半導體表面位勢變化之有效分壓比。",
+        pil2Num: "(2) 相對位勢增量與起點錨定",
+        pil2Head: "積分僅給出相對變化量 Δψ<sub>s</sub>，不包含初始位勢 ψ<sub>s0</sub>",
+        pil2Body: "沿 V<sub>g</sub> 積分 dψ<sub>s</sub>（面板 C 綠色陰影面積）僅決定相對於起始偏壓的表面位勢差值。若起點錨定條件（例如 flat-band 電壓 V<sub>FB</sub> 對應之 ψ<sub>s0</sub>）存在誤差（參考情境 (5)），萃取所得 D<sub>it</sub>(E) 能譜將沿能量軸整體平移，導致能階位置誤判。",
+        pil3Num: "(3) 免摻雜濃度之 Fermi-Level Pinning 判據",
+        pil3Head: "Berglund 調制係數趨近於零表徵費米能階釘扎",
+        pil3Body: "當介面陷阱電容顯著高於氧化層電容（C<sub>it</sub> ≫ C<sub>ox</sub>，參考情境 (2)）時，外加閘壓增量主要消耗於介面態充放電並引發顯著 stretch-out，使 C<sub>LF</sub> 趨近 C<sub>ox</sub>，導致 <strong>1 − C<sub>LF</sub>/C<sub>ox</sub> → 0</strong>。此判據無須預知半導體摻雜濃度 N<sub>D</sub>，即可直接鑑別 Fermi-level pinning。",
+        pil4Num: "(4) 漏電流與 C<sub>ox</sub> 低估引起之積分反轉",
+        pil4Head: "當表觀 C<sub>LF</sub> &gt; C<sub>ox</sub> 時，積分符號反轉並產生非物理映射",
+        pil4Body: "在 QSCV 量測中，若存在 DC 穿隧漏電（情境 (3)），表觀電容 C<sub>LF,app</sub> = C<sub>LF,true</sub> + |I<sub>g</sub>(V<sub>ox</sub>)| / (dV<sub>g</sub>/dt)（恆定斜坡速率 r<sub>ramp</sub> = 0.1 V/s）將超過真實 C<sub>ox</sub>；若 C<sub>ox</sub> 遭到低估（情境 (4)），亦會發生相同效應。兩者皆使 1 − C<sub>LF</sub>/C<sub>ox</sub> 轉為負值（面板 C 紅色區間），導致 ψ<sub>s</sub>(V<sub>g</sub>) 積分方向反轉，並使 Castagné–Vapaille 公式分母趨近零而發散。",
+        formLeft: '<strong>核心萃取式（Castagné–Vapaille 1971）：</strong><code>D<sub>it</sub>(V<sub>g</sub>) = C<sub>ox</sub><sup>2</sup> (C<sub>LF</sub> − C<sub>HF</sub>) / [ q (C<sub>ox</sub> − C<sub>LF</sub>)(C<sub>ox</sub> − C<sub>HF</sub>) ]</code>',
+        formRight: '<strong>不變數與方法學邊界：</strong>固定電荷 <code>Q<sub>f</sub></code> 使兩條曲線產生等量電壓平移，相減後自動消去；惟單純電容差分法僅量測 ΔQ = −q 之一階導數，無法區分 <strong>Donor (+/0) 與 Acceptor (0/−)</strong> 極性。',
+        assumpTitle: "物理模型假設與適用範圍",
+        assumpBadge: "1D 半經典近似",
+        assump1: "<strong>(a) 1D 古典靜電與高頻電容模型：</strong>採用一維 Maxwell–Boltzmann 統計之 Poisson–Boltzmann 靜電求解與精確 Brews–Lindner 高頻電容模型；未計入 EOT ≤ 2 nm 區間之量子力學載子質心偏移（約 0.3–0.5 nm CET 增量）及強累積／強反轉區之 Fermi–Dirac 簡併效應。",
+        assump2: "<strong>(b) 橫向均勻介面參數：</strong>假設氧化層固定電荷 <code>Q<sub>f</sub></code> 於介面橫向均勻分佈（無表面位勢擾動 σ<sub>ψs</sub> 展寬），且介面陷阱採用單一均勻有效捕獲截面積 <code>σ</code>（未區分能階相依或雙極性截面積差異）。",
+        assump3: "<strong>(c) QSCV 漏電表觀電容模型：</strong>直流穿隧漏電引起的準靜態電容增量建模為 <code>|I<sub>g</sub>(V<sub>ox</sub>)| / (dV<sub>g</sub>/dt)</code>（恆定斜坡速率 <code>r<sub>ramp</sub> = 0.1 V/s</code>），並於極端高偏壓區設定 <code>8 C<sub>ox</sub></code> 數值顯示上限保護。"
       },
       en: {
-        pageTitle: "Lab 01 | High-Low Frequency C-V & Berglund Integral Lab",
-        navAria: "MOSCAP Interactive Labs Navigation",
-        brand: "MOSCAP Trap Interactive Labs",
+        pageTitle: "Lab 01 | High-Low C-V & Berglund Integral Analysis Lab",
+        navAria: "MOSCAP Trap Physical Analysis Labs Navigation",
+        brand: "MOSCAP Trap Analysis Labs",
         navHub: "Hub",
         nav01: "01 | High-Low &amp; Berglund",
         nav02: "02 | Conductance",
         nav03: "03 | Terman's Method",
         nav04: "04 | Freq. Dispersion",
         nav05: "05 | Two-Freq Cal",
-        h1: "Lab 01 | High-Low Frequency C-V &amp; Berglund Integral Interactive Lab",
-        h1Sub: "Exact 1D Poisson–Boltzmann + continuum SRH trap clock engine (area-normalized, C<sub>it</sub> = qD<sub>it</sub>, ψ<sub>s</sub> &gt; 0 = downward bending / n-type accumulation)",
-        presetLabel: "Presets:",
-        preClean: "① Clean Si (1 nm | 1 MHz/1 kHz)",
-        prePinning: "② High-D<sub>it</sub> Fermi Pinning",
-        preLeak: "③ 1 nm Leakage (QSCV Fail)",
-        preCox: "④ −8% C<sub>ox</sub> Divergence",
-        preAnchor: "⑤ Anchor ψ<sub>s0</sub> +0.25 V Offset",
-        preSic: "⑥ 4H-SiC Deep Freeze-Out",
+        h1: "Lab 01 | High-Low Frequency C-V &amp; Berglund Integral Analysis Lab",
+        h1Sub: "1D Poisson–Boltzmann + continuum SRH time-constant solver (area-normalized, C<sub>it</sub> = qD<sub>it</sub>, ψ<sub>s</sub> &gt; 0 corresponds to downward band bending / n-type accumulation)",
+        presetLabel: "Scenarios:",
+        preClean: "(1) Clean Si (1 nm | 1 MHz/1 kHz)",
+        prePinning: "(2) High-D<sub>it</sub> Fermi Pinning",
+        preLeak: "(3) 1 nm Leakage (QSCV Invalid)",
+        preCox: "(4) −8% C<sub>ox</sub> Divergence",
+        preAnchor: "(5) Anchor ψ<sub>s0</sub> +0.25 V Offset",
+        preSic: "(6) 4H-SiC Deep Freeze-Out",
         vgTitle: "Gate Bias V<sub>g</sub> (Drag B/C)",
         lblVg: "Gate Voltage V<sub>g</sub>",
-        mPsis: "True ψ<sub>s</sub> / Est. ψ<sub>s</sub>",
+        mPsis: "True ψ<sub>s</sub> / Ext. ψ<sub>s</sub>",
         mEc: "Surface E<sub>c</sub> − E<sub>Fs</sub>",
         mMod: "Berglund Efficiency",
         mRegime: "Surface Regime",
@@ -1495,27 +1572,27 @@
         lblEot: "Equivalent Oxide EOT",
         lblDit: "Midgap Trap Density D<sub>it,mid</sub>",
         lblQf: 'Fixed Charge Q<sub>f</sub>/q <span class="tag-mini tag-green">Cancels</span>',
-        secFreq: "Frequencies &amp; Artifacts",
+        secFreq: "Frequencies &amp; Error Sources",
         lblFlf: "Low / QSCV Freq. f<sub>LF</sub>",
         chip1k: "1.0 kHz (Def.)",
         chipQscv: "0.5 Hz (QSCV)",
         lblFhf: "High Frequency f<sub>HF</sub>",
-        lblLeak: 'DC Leakage G<sub>leak</sub> <span class="tag-mini tag-red">Kills QSCV</span>',
+        lblLeak: 'DC Tunneling I<sub>g</sub>(V<sub>ox</sub>) <span class="tag-mini tag-red">QSCV Fail</span>',
         lblCoxErr: "C<sub>ox</sub> Est. Error δC<sub>ox</sub>",
         lblAnchor: "Berglund Anchor Δψ<sub>s0</sub>",
         lblHyst: "LF/HF Hysteresis ΔV<sub>hyst</sub>",
         panATitle: "Live Band Bending &amp; Trap Capture/Emission Clock",
-        panASub: "Track which traps follow LF, freeze at HF, or thermally freeze out as E<sub>F</sub> sweeps",
+        panASub: "Classify traps into dual-frequency, LF-only, or thermally frozen regimes as E<sub>F</sub> sweeps",
         legAFast: "Both Follow (Unfrozen)",
         legAGold: "LF Only / HF Frozen",
-        legAFrozen: "Both Frozen (Blind)",
+        legAFrozen: "Both Frozen (ω<sub>LF</sub>τ &gt; 1)",
         panBTitle: "High-Low C<sub>LF</sub>(V<sub>g</sub>) vs C<sub>HF</sub>(V<sub>g</sub>)",
         btnPf: "Total (pF)",
         btnUf: "Area (μF/cm<sup>2</sup>)",
         btnNorm: "Norm (C/C<sub>ox</sub>)",
         legBLeak: "Leakage / C<sub>ox,est</sub>",
-        panCTitle: "Berglund Integral Intuition: 1 − C<sub>LF</sub> / C<sub>ox</sub>",
-        panCSub: "Y-axis = voltage-divider ratio dψ<sub>s</sub>/dV<sub>g</sub>; shaded area = Δψ<sub>s</sub>",
+        panCTitle: "Berglund Integral Analysis: 1 − C<sub>LF</sub> / C<sub>ox</sub>",
+        panCSub: "Y-axis = modulation ratio dψ<sub>s</sub>/dV<sub>g</sub>; shaded area = Δψ<sub>s</sub>",
         legCOk: "Valid Integral Area Δψ<sub>s</sub>",
         legCBad: "Negative Reversal (C<sub>LF</sub> &gt; C<sub>ox</sub>)",
         panDTitle: "Extracted vs True D<sub>it</sub>(E) Across Bandgap",
@@ -1523,30 +1600,35 @@
         legDTrue: "True D<sub>it</sub>(E)",
         legDExt: "Extracted D<sub>it,ext</sub> (Valid)",
         legDArt: "Artifact / Divergence",
-        seriesTitle: "C / C<sub>ox</sub> Scaling Breakdown: Denominator Dilution vs True Series Voltage-Divider Bottleneck",
-        btnPsiLock: "📌 Lock ψ<sub>s</sub> When Sweeping EOT",
-        btnPsiLockTitle: "Automatically adjust Vg while dragging EOT to hold ψs and C_it strictly constant",
-        btnYLockTitle: "Lock Y-axis reference scale to visualize true capacitance amplitude vs EOT",
-        kpiCitLbl: "Fixed Interface Trap Cap. C<sub>it</sub> = qD<sub>it</sub>",
+        seriesTitle: "C / C<sub>ox</sub> Scaling Breakdown: Denominator Dilution vs Series Voltage-Divider Compression",
+        btnPsiLock: "[LOCK] Lock ψ<sub>s</sub> Across EOT",
+        btnPsiLockTitle: "Automatically adjust Vg while varying EOT to hold ψs and C_it constant",
+        btnYLockTitle: "Lock Y-axis reference scale to observe true capacitance amplitude vs EOT",
+        kpiCitLbl: "Interface Trap Cap. C<sub>it</sub> = qD<sub>it</sub>",
         kpiCoxLbl: "Oxide Capacitance C<sub>ox</sub>(EOT)",
         kpiDcLbl: "Measured Cap. Split ΔC = C<sub>LF</sub> − C<sub>HF</sub>",
         kpiDnormLbl: "Normalized Split Δ(C / C<sub>ox</sub>)",
         kpiEtaLbl: "Series Compression η<sub>series</sub> = ΔC<sub>ideal</sub> / C<sub>it</sub>",
-        eduTitle: "Four Core Physical Meanings of the Berglund Integral (Beyond Formula Memorization)",
-        pil1Num: "① Series Voltage-Divider Ratio",
-        pil1Head: "Only voltage not dropped across oxide bends the bands",
-        pil1Body: "Total gate bias splits as dV<sub>g</sub> = dV<sub>ox</sub> + dψ<sub>s</sub>. Since C<sub>LF</sub> = dQ<sub>G</sub>/dV<sub>g</sub> and dV<sub>ox</sub> = dQ<sub>G</sub>/C<sub>ox</sub>, the oxide takes fraction C<sub>LF</sub>/C<sub>ox</sub>; the remainder <strong>1 − C<sub>LF</sub>/C<sub>ox</sub> = dψ<sub>s</sub>/dV<sub>g</sub></strong> is the exact fraction driving semiconductor band bending.",
-        pil2Num: "② Relative Elevation vs Anchor",
-        pil2Head: "Integration yields Δψ<sub>s</sub> only — not the starting ψ<sub>s0</sub>",
-        pil2Body: "Summing dψ<sub>s</sub> across V<sub>g</sub> (Panel C emerald area) gives only the relative change from the anchor. Any error in the starting flat-band anchor ψ<sub>s0</sub> (try Preset ⑤) rigidly shifts the entire extracted D<sub>it</sub>(E) spectrum along energy, misassigning trap depth.",
-        pil3Num: "③ Doping-Free Pinning Detector",
-        pil3Head: "Berglund modulation efficiency → 0 exposes Fermi-level pinning",
-        pil3Body: "When trap capacitance overwhelms the oxide (C<sub>it</sub> ≫ C<sub>ox</sub>, Preset ②), gate bias goes into charging traps (severe stretch-out), clamping C<sub>LF</sub> ≈ C<sub>ox</sub> and collapsing <strong>1 − C<sub>LF</sub>/C<sub>ox</sub> → 0</strong>. Pinning is revealed immediately even without knowing substrate doping N<sub>D</sub>.",
-        pil4Num: "④ Leakage &amp; C<sub>ox</sub> Reversal",
-        pil4Head: "When C<sub>LF</sub> &gt; C<sub>ox</sub>, the integral runs backward!",
-        pil4Body: "DC tunneling leakage in QSCV (Preset ③) adds |I<sub>leak</sub>|/α so apparent C<sub>LF,app</sub> exceeds C<sub>ox</sub>; underestimating C<sub>ox</sub> (Preset ④) does the same. Both push 1 − C<sub>LF</sub>/C<sub>ox</sub> negative (Panel C red), reversing ψ<sub>s</sub>(V<sub>g</sub>) and blowing up the High-Low denominator.",
+        eduTitle: "Four Core Physical Meanings of the Berglund Integral",
+        pil1Num: "(1) Series Voltage-Divider Ratio",
+        pil1Head: "Band bending is driven solely by the non-oxide voltage fraction",
+        pil1Body: "Total gate bias splits as dV<sub>g</sub> = dV<sub>ox</sub> + dψ<sub>s</sub>. Since C<sub>LF</sub> = dQ<sub>G</sub>/dV<sub>g</sub> and dV<sub>ox</sub> = dQ<sub>G</sub>/C<sub>ox</sub>, the oxide voltage fraction is C<sub>LF</sub>/C<sub>ox</sub>; the remaining fraction <strong>1 − C<sub>LF</sub>/C<sub>ox</sub> = dψ<sub>s</sub>/dV<sub>g</sub></strong> drives semiconductor band bending.",
+        pil2Num: "(2) Relative Potential vs Initial Anchor",
+        pil2Head: "Integration yields Δψ<sub>s</sub> only — not the initial potential ψ<sub>s0</sub>",
+        pil2Body: "Integrating dψ<sub>s</sub> across V<sub>g</sub> (Panel C green area) yields only the potential change relative to the anchor. Any offset in the flat-band anchor ψ<sub>s0</sub> (Scenario (5)) rigidly shifts the entire extracted D<sub>it</sub>(E) spectrum along energy, misassigning trap energy depth.",
+        pil3Num: "(3) Doping-Independent Pinning Criterion",
+        pil3Head: "Berglund modulation efficiency → 0 indicates Fermi-level pinning",
+        pil3Body: "When trap capacitance dominates over the oxide (C<sub>it</sub> ≫ C<sub>ox</sub>, Scenario (2)), gate bias goes into trap charging (severe stretch-out), clamping C<sub>LF</sub> ≈ C<sub>ox</sub> and driving <strong>1 − C<sub>LF</sub>/C<sub>ox</sub> → 0</strong>. Fermi-level pinning is identified directly without knowing substrate doping N<sub>D</sub>.",
+        pil4Num: "(4) Leakage &amp; C<sub>ox</sub> Underestimation Reversal",
+        pil4Head: "When C<sub>LF</sub> &gt; C<sub>ox</sub>, the integral reverses sign",
+        pil4Body: "DC tunneling leakage in QSCV (Scenario (3)) adds |I<sub>g</sub>(V<sub>ox</sub>)| / (dV<sub>g</sub>/dt) at constant ramp rate r<sub>ramp</sub> = 0.1 V/s so apparent C<sub>LF,app</sub> exceeds C<sub>ox</sub>; underestimating C<sub>ox</sub> (Scenario (4)) has the same effect. Both drive 1 − C<sub>LF</sub>/C<sub>ox</sub> negative (Panel C red), reversing the extracted ψ<sub>s</sub>(V<sub>g</sub>) trajectory and causing the Castagné–Vapaille denominator to diverge.",
         formLeft: '<strong>Extraction Formula (Castagné–Vapaille 1971):</strong> <code>D<sub>it</sub>(V<sub>g</sub>) = C<sub>ox</sub><sup>2</sup> (C<sub>LF</sub> − C<sub>HF</sub>) / [ q (C<sub>ox</sub> − C<sub>LF</sub>)(C<sub>ox</sub> − C<sub>HF</sub>) ]</code>',
-        formRight: '<strong>Invariance &amp; Blind Spot:</strong> Fixed charge <code>Q<sub>f</sub></code> shifts both curves equally and cancels out; however, differential C-V (ΔQ = −q) is strictly blind to <strong>Donor (+/0) vs Acceptor (0/−)</strong> polarity.'
+        formRight: '<strong>Invariance &amp; Observability Limit:</strong> Fixed charge <code>Q<sub>f</sub></code> shifts both curves equally and cancels out; however, differential C-V (ΔQ = −q) cannot distinguish <strong>Donor (+/0) vs Acceptor (0/−)</strong> polarity.',
+        assumpTitle: "Model Assumptions &amp; Scope",
+        assumpBadge: "1D Semiclassical Scope",
+        assump1: "<strong>(a) 1D Classical Electrostatics &amp; HF Capacitance:</strong> Uses 1D Maxwell–Boltzmann Poisson–Boltzmann electrostatics with the exact Brews–Lindner high-frequency capacitance model; omits quantum-mechanical carrier centroid offset (~0.3–0.5 nm CET shift) and Fermi–Dirac degeneracy at EOT ≤ 2 nm.",
+        assump2: "<strong>(b) Laterally Uniform Interface Parameters:</strong> Assumes laterally uniform fixed oxide charge <code>Q<sub>f</sub></code> (neglecting surface-potential fluctuation broadening) and a uniform effective trap capture cross-section <code>σ</code> across the bandgap.",
+        assump3: "<strong>(c) QSCV Leakage Overhead Model:</strong> Quasi-static apparent capacitance overhead from DC tunneling is modeled as <code>|I<sub>g</sub>(V<sub>ox</sub>)| / (dV<sub>g</sub>/dt)</code> at constant ramp rate <code>r<sub>ramp</sub> = 0.1 V/s</code>, bounded by an <code>8 C<sub>ox</sub></code> numerical display guard."
       }
     };
 
@@ -1827,15 +1909,17 @@
       return X / (R * R + X * X);
     }
 
-    // Realistic QSCV DC tunneling leakage apparent capacitance overhead [F/cm^2]
+    // Physical DC tunneling leakage apparent capacitance overhead in QSCV: |I_g(V_ox)| / r_ramp [F/cm^2]
     function leakageCapDelta(Vg, psiS, p) {
       if (state.leakLevel <= 0) return 0;
+      const rRamp = 0.1; // Constant QSCV voltage ramp rate dVg/dt [V/s]
       const Vox = Vg - p.VfbTrue - psiS;
-      const eotFactor = Math.exp((2.0 - Math.min(state.eot, 12.0)) * 0.55);
-      const baseStrength = 1.2e-8 * Math.pow(10, state.leakLevel * 0.36) * eotFactor;
-      const V0 = Math.max(0.22, 0.14 * Math.min(state.eot, 8.0));
-      const mag = baseStrength * Math.abs(Math.sinh(Math.max(-8, Math.min(8, Vox / V0)))) * V0;
-      return Math.min(mag, p.CoxTrue * 1.35);
+      const eotFactor = Math.exp((1.0 - Math.min(state.eot, 15.0)) * 1.65);
+      const J0 = 3.0e-12 * Math.pow(10, state.leakLevel * 0.55) * eotFactor;
+      const V0 = 0.16 + 0.04 * Math.min(state.eot, 10.0);
+      const Jleak = J0 * (Math.exp(Math.min(18, Math.abs(Vox) / V0)) - 1);
+      const dC = Jleak / rRamp;
+      return Math.min(dC, p.CoxTrue * 8.0);
     }
 
     // Build full simulation curve data across uniform adaptive Vg grid
@@ -2499,15 +2583,16 @@
         if (v > dataMax) dataMax = v;
       }
 
+      const visMax = Math.min(dataMax, coxTrueDisp * 2.35);
       let yMax;
       if (state.yMode === "norm") {
         yMax = Math.max(1.18, Math.min(2.35, dataMax * 1.08));
       } else if (state.yScaleLock) {
         // Fixed reference ceiling anchored to EOT=0.5 nm (27.63 pF -> 30 pF at 20x20 um^2; 6.91 -> 7.5 uF/cm^2)
         const refMax = state.yMode === "pf" ? (30.0 * areaScale) : 7.5;
-        yMax = Math.max(refMax, dataMax * 1.06);
+        yMax = Math.max(refMax, visMax * 1.06);
       } else {
-        yMax = dataMax * 1.15;
+        yMax = visMax * 1.15;
       }
 
       const xOf = (vg) => padL + ((vg - vgMin) / (vgMax - vgMin)) * pw;
@@ -2653,15 +2738,15 @@
 
       // Contextual smart non-overlapping callouts
       if (sim.summary.anyLeakBad) {
-        drawBadge(ctx, isEn ? "DC Leakage Curl (C_{LF} > C_{ox}!)" : "DC 漏電上翹（C_{LF} 衝破 C_{ox}！）", padL + 8, padT + 5, "#FEF2F2", "#FECACA", "#DC2626", "left");
+        drawBadge(ctx, isEn ? "DC Leakage: C_{LF} > C_{ox}" : "DC 漏電：C_{LF} > C_{ox}", padL + 8, padT + 5, "#FEF2F2", "#FECACA", "#DC2626", "left");
       } else if (sim.summary.maxDeplMod < 0.18) {
-        drawBadge(ctx, isEn ? "Fermi Pinning: C_{LF} ≈ C_{ox}" : "高 D_{it} Pinning：C_{LF} 緊貼 C_{ox}", padL + 8, padT + 5, "#FFFBEB", "#FDE68A", "#B45309", "left");
+        drawBadge(ctx, isEn ? "Fermi Pinning: C_{LF} ≈ C_{ox}" : "高 D_{it} 釘扎：C_{LF} ≈ C_{ox}", padL + 8, padT + 5, "#FFFBEB", "#FDE68A", "#B45309", "left");
       } else if (state.material === "sic") {
         drawBadge(ctx, isEn ? "4H-SiC Deep Depletion (No Inv.)" : "4H-SiC Deep Depletion（無反轉）", padL + 8, padT + ph - 24, "#EFF6FF", "#BFDBFE", "#1D4ED8", "left");
       } else if (sim.summary.isNonQscvLF) {
-        drawBadge(ctx, isEn ? `${fmtFreq(p.fLF)} Suppresses Minority Inv.` : `${fmtFreq(p.fLF)} 避開少數載子 inversion 回升`, padL + 8, padT + 5, "#EFF6FF", "#BFDBFE", "#1D4ED8", "left");
+        drawBadge(ctx, isEn ? `${fmtFreq(p.fLF)} Suppresses Minority Inv.` : `${fmtFreq(p.fLF)} 抑制少數載子 inversion`, padL + 8, padT + 5, "#EFF6FF", "#BFDBFE", "#1D4ED8", "left");
       } else if (sim.summary.anyMinSpike) {
-        drawBadge(ctx, isEn ? "Left: Minority-Carrier Inversion" : "左區：少數載子 inversion 回升", padL + 8, padT + 5, "#FEF2F2", "#FECACA", "#DC2626", "left");
+        drawBadge(ctx, isEn ? "Left: Minority-Carrier Inversion" : "左區：少數載子 inversion 響應", padL + 8, padT + 5, "#FEF2F2", "#FECACA", "#DC2626", "left");
       }
 
       // Frame border
@@ -2773,9 +2858,9 @@
       // Pinning / Leakage / Non-QSCV guide badge
       const isEn = state.lang === "en";
       if (sim.summary.maxDeplMod < 0.22) {
-        drawBadge(ctx, isEn ? "Modulation Collapse → Fermi Pinning!" : "Modulation 塌陷 → Fermi Pinning！", padL + 8, padT + 6, "#FFFBEB", "#FDE68A", "#B45309", "left");
+        drawBadge(ctx, isEn ? "Modulation → 0: Fermi Pinning" : "調制係數趨近零：Fermi Pinning", padL + 8, padT + 6, "#FFFBEB", "#FDE68A", "#B45309", "left");
       } else if (sim.summary.anyNegBerg) {
-        drawBadge(ctx, isEn ? "Below Zero: C_{LF} > C_{ox} Reversal!" : "跌破 0 軸：C_{LF} > C_{ox} 積分反走！", padL + 8, padT + ph - 26, "#FEF2F2", "#FECACA", "#DC2626", "left");
+        drawBadge(ctx, isEn ? "Negative Regime: C_{LF} > C_{ox}" : "負值區：C_{LF} > C_{ox} 積分反轉", padL + 8, padT + ph - 26, "#FEF2F2", "#FECACA", "#DC2626", "left");
       } else if (sim.summary.isNonQscvLF) {
         drawBadge(ctx, isEn ? `${fmtFreq(p.fLF)} Non-QSCV: Inv. |Δψ_{s}| Overest.` : `${fmtFreq(p.fLF)} 非 QSCV：反轉區高估 |Δψ_{s}|`, padL + 8, padT + ph - 24, "#EFF6FF", "#BFDBFE", "#1D4ED8", "left");
       }
@@ -2876,8 +2961,8 @@
           ctx.fillStyle = "rgba(148, 163, 184, 0.16)";
           ctx.fillRect(xL, padT, xR - xL, ph);
           const lbl = state.material === "sic"
-            ? (isEn ? "300 K Freeze-Out (ω_{LF}·τ ≫ 1)" : "室溫熱凍結盲區（ω_{LF}·τ ≫ 1）")
-            : (isEn ? `${fmtFreq(p.fLF)} Freeze-Out (No Inv. Spike)` : `${fmtFreq(p.fLF)} 深態凍結區（無少數載子假峰）`);
+            ? (isEn ? "300 K Freeze-Out (ω_{LF}·τ ≫ 1)" : "室溫熱凍結非響應區（ω_{LF}·τ ≫ 1）")
+            : (isEn ? `${fmtFreq(p.fLF)} Freeze-Out (No Inv. Artifact)` : `${fmtFreq(p.fLF)} 深態凍結區（無少數載子偽峰）`);
           drawBadge(ctx, lbl, (xL + xR) / 2, padT + 7, "#F1F5F9", "#CBD5E1", "#475569", "center");
         }
       }
@@ -3010,9 +3095,9 @@
       // Contextual callout badges
       const hasHardDivergence = sim.summary.anyLeakBad || sim.summary.anyCoxBad || Math.abs(state.hystMv) >= 15;
       if (hasHardDivergence && (divCount > 0 || negCount > 2)) {
-        drawBadge(ctx, isEn ? "Divergence / Negative (Red)" : "發散／負值失真（紅點標記）", padL + 8, padT + 6, "#FEF2F2", "#FECACA", "#DC2626", "left");
+        drawBadge(ctx, isEn ? "Divergence / Negative (Red)" : "發散／負值失真（紅色標記）", padL + 8, padT + 6, "#FEF2F2", "#FECACA", "#DC2626", "left");
       } else if (state.material === "si" && sim.summary.anyMinSpike) {
-        drawBadge(ctx, isEn ? "Left Red Spike: Minority Inv." : "左端紅峰：少數載子假尖峰", padL + 8, padT + 6, "#FEF2F2", "#FECACA", "#DC2626", "left");
+        drawBadge(ctx, isEn ? "Left Artifact: Minority Inv." : "左端偽峰：少數載子響應", padL + 8, padT + 6, "#FEF2F2", "#FECACA", "#DC2626", "left");
       }
       if (state.material === "si" && !hasHardDivergence) {
         drawBadge(ctx, isEn ? "Near-E_{c} Fast Roll-Off" : "近 E_{c} 快態低估", w - padR - 4, padT + ph - 24, "#EFF6FF", "#BFDBFE", "#1D4ED8", "right");
@@ -3057,8 +3142,8 @@
       // Play button label synced with language
       const playBtnEl = document.getElementById("btn-play");
       playBtnEl.textContent = state.playing
-        ? (isEn ? "⏸ Pause" : "⏸ 暫停掃描")
-        : (isEn ? "▶ Auto Sweep" : "▶ 自動掃描");
+        ? (isEn ? "Pause" : "暫停掃描")
+        : (isEn ? "Auto Sweep" : "自動掃描");
 
       // Sync quick-jump chip active highlights
       document.querySelectorAll("#eot-chips .q-chip").forEach(btn => {
@@ -3078,8 +3163,8 @@
       yLockBtn.disabled = (state.yMode === "norm");
       yLockBtn.style.opacity = (state.yMode === "norm") ? "0.45" : "1";
       yLockBtn.textContent = (state.yScaleLock && state.yMode !== "norm")
-        ? (isEn ? "📏 Lock Y" : "📏 鎖尺標")
-        : (isEn ? "🔍 Auto Y" : "🔍 自動縮放");
+        ? (isEn ? "[LOCK] Fixed Y" : "[LOCK] 固定尺標")
+        : (isEn ? "[AUTO] Fit Y" : "[AUTO] 自動縮放");
 
       const psiLockBtn = document.getElementById("btn-psilock");
       psiLockBtn.classList.toggle("active", state.lockPsiOnEot);
@@ -3089,8 +3174,8 @@
         ? (isEn ? `Total cap. pF (${state.areaSideUm}×${state.areaSideUm} μm<sup>2</sup> = ${p.areaUm2} μm<sup>2</sup>)` : `實際電容 pF（${state.areaSideUm}×${state.areaSideUm} μm<sup>2</sup> = ${p.areaUm2} μm<sup>2</sup>）`)
         : state.yMode === "ufcm2"
         ? (isEn ? "Area-normalized cap. μF/cm<sup>2</sup> (area-independent)" : "單位面積電容 μF/cm<sup>2</sup>（與面積無關）")
-        : (isEn ? "Normalized C / C<sub>ox,true</sub> (dilution vs series bottleneck)" : "歸一化 C / C<sub>ox,true</sub>（觀察分母稀釋 vs 串聯壓縮）");
-      document.getElementById("sub-b").innerHTML = isEn ? `${modeDesc}; drag cursor to probe` : `${modeDesc}；可拖曳游標對比 EOT`;
+        : (isEn ? "Normalized C / C<sub>ox,true</sub> (dilution vs series compression)" : "歸一化 C / C<sub>ox,true</sub>（觀察分母稀釋與串聯壓縮效應）");
+      document.getElementById("sub-b").innerHTML = isEn ? `${modeDesc}; drag cursor to probe` : `${modeDesc}；可拖曳游標讀取各偏壓數值`;
 
       // Live metrics pills
       document.getElementById("out-psis").textContent = `${cur.psiTrue.toFixed(2)} / ${cur.psiExt.toFixed(2)} V`;
@@ -3184,91 +3269,91 @@
         svEl.innerHTML = isEn
           ? `<strong>[Thin-Oxide Regime: Denominator C<sub>ox</sub> Dilution Dominates (η<sub>series</sub> = ${cur.etaSeries.toFixed(2)} → 1)]</strong> ` +
             `At EOT = ${state.eot.toFixed(1)} nm, C<sub>ox</sub> (${fmtCapPf(p.CoxTrue, p.areaCm2)}) ≫ C<sub>s</sub> + C<sub>it</sub> (C<sub>s</sub>/C<sub>ox</sub> = ${csRatio.toFixed(2)}, C<sub>it</sub>/C<sub>ox</sub> = ${citRatio.toFixed(2)}). ` +
-            `The ideal capacitance split ΔC<sub>ideal</sub> = ${fmtCapPf(cur.dCIdeal, p.areaCm2)} retains <strong>${etaPct.toFixed(0)}%</strong> of raw C<sub>it</sub> (${fmtCapPf(cur.citTrue, p.areaCm2)}) with minimal series compression. ` +
-            `Thinning EOT further (e.g. 1.0 → 0.5 nm) shrinks Δ(C/C<sub>ox</sub>) primarily through <strong>larger-denominator C<sub>ox</sub> dilution</strong> while narrowing voltage stretch-out ΔV<sub>g</sub> = −ΔQ<sub>it</sub>/C<sub>ox</sub>.`
-          : `<strong>【薄氧區：分母 C<sub>ox</sub> 放大稀釋主導（η<sub>series</sub> = ${cur.etaSeries.toFixed(2)} → 1）】</strong>` +
+            `The ideal capacitance split ΔC<sub>ideal</sub> = ${fmtCapPf(cur.dCIdeal, p.areaCm2)} retains <strong>${etaPct.toFixed(0)}%</strong> of C<sub>it</sub> (${fmtCapPf(cur.citTrue, p.areaCm2)}) with minimal series compression. ` +
+            `Further EOT reduction (e.g., 1.0 → 0.5 nm) shrinks Δ(C/C<sub>ox</sub>) primarily through <strong>larger-denominator C<sub>ox</sub> dilution</strong> while narrowing voltage stretch-out ΔV<sub>g</sub> = −ΔQ<sub>it</sub>/C<sub>ox</sub>.`
+          : `<strong>【薄氧化層區間：分母 C<sub>ox</sub> 稀釋效應主導（η<sub>series</sub> = ${cur.etaSeries.toFixed(2)} → 1）】</strong>` +
             `目前 EOT = ${state.eot.toFixed(1)} nm，C<sub>ox</sub>（${fmtCapPf(p.CoxTrue, p.areaCm2)}）遠大於 C<sub>s</sub> + C<sub>it</sub>（C<sub>s</sub>/C<sub>ox</sub> = ${csRatio.toFixed(2)}、C<sub>it</sub>/C<sub>ox</sub> = ${citRatio.toFixed(2)}）。` +
-            `理想實際電容差 ΔC<sub>ideal</sub> = ${fmtCapPf(cur.dCIdeal, p.areaCm2)} 已達真實 C<sub>it</sub>（${fmtCapPf(cur.citTrue, p.areaCm2)}）的 <strong>${etaPct.toFixed(0)}%</strong>，幾乎不被氧化層串聯壓扁；` +
-            `此時把 EOT 再變薄（如 1.0 → 0.5 nm），歸一化縫隙 Δ(C/C<sub>ox</sub>) 變小主要是<strong>分母 C<sub>ox</sub> 變大所造成的比例稀釋</strong>，同時水平軸 stretch-out ΔV<sub>g</sub> = −ΔQ<sub>it</sub>/C<sub>ox</sub> 也同步縮窄！`;
+            `理想電容差 ΔC<sub>ideal</sub> = ${fmtCapPf(cur.dCIdeal, p.areaCm2)} 保留了真實 C<sub>it</sub>（${fmtCapPf(cur.citTrue, p.areaCm2)}）的 <strong>${etaPct.toFixed(0)}%</strong>，串聯衰減極小；` +
+            `進一步減薄 EOT（如 1.0 → 0.5 nm）時，歸一化差值 Δ(C/C<sub>ox</sub>) 減小主要由<strong>分母 C<sub>ox</sub> 增大之比例稀釋</strong>所致，且閘壓軸 stretch-out ΔV<sub>g</sub> = −ΔQ<sub>it</sub>/C<sub>ox</sub> 同步收窄。`;
       } else if (cur.etaSeries >= 0.25) {
         svEl.className = "series-verdict regime-mid";
         svEl.innerHTML = isEn
           ? `<strong>[Intermediate Regime: Series Competition &amp; Scaling Coexist (η<sub>series</sub> = ${cur.etaSeries.toFixed(2)})]</strong> ` +
-            `At EOT = ${state.eot.toFixed(1)} nm, C<sub>ox</sub> (${fmtCapPf(p.CoxTrue, p.areaCm2)}) competes directly with C<sub>s</sub> + C<sub>it</sub> (C<sub>it</sub>/C<sub>ox</sub> = ${citRatio.toFixed(2)}). ` +
-            `Series oxide impedance compresses ΔC<sub>ideal</sub> down to <strong>${etaPct.toFixed(0)}%</strong> of C<sub>it</sub>, yet dividing by smaller C<sub>ox</sub> often pushes normalized Δ(C/C<sub>ox</sub>) = ${(cur.dCNormIdeal * 100).toFixed(1)}% to its visual peak here.`
-          : `<strong>【中段過渡區：分母縮放與串聯競爭並存（η<sub>series</sub> = ${cur.etaSeries.toFixed(2)}）】</strong>` +
-            `目前 EOT = ${state.eot.toFixed(1)} nm，C<sub>ox</sub>（${fmtCapPf(p.CoxTrue, p.areaCm2)}）與 C<sub>s</sub> + C<sub>it</sub> 勢均力敵（C<sub>it</sub>/C<sub>ox</sub> = ${citRatio.toFixed(2)}）。` +
-            `氧化層開始吃掉部分實測電容差（ΔC<sub>ideal</sub> 被串聯壓縮剩 C<sub>it</sub> 的 <strong>${etaPct.toFixed(0)}%</strong>），但除以變小的 C<sub>ox</sub> 後，歸一化 Δ(C/C<sub>ox</sub>) = ${(cur.dCNormIdeal * 100).toFixed(1)}% 反而往往在此區間達到視覺高峰！`;
+            `At EOT = ${state.eot.toFixed(1)} nm, C<sub>ox</sub> (${fmtCapPf(p.CoxTrue, p.areaCm2)}) is comparable to C<sub>s</sub> + C<sub>it</sub> (C<sub>it</sub>/C<sub>ox</sub> = ${citRatio.toFixed(2)}). ` +
+            `Series oxide impedance compresses ΔC<sub>ideal</sub> to <strong>${etaPct.toFixed(0)}%</strong> of C<sub>it</sub>, while normalizing by smaller C<sub>ox</sub> often yields a local maximum in Δ(C/C<sub>ox</sub>) = ${(cur.dCNormIdeal * 100).toFixed(1)}%.`
+          : `<strong>【中段過渡區間：分母縮放與串聯競爭並存（η<sub>series</sub> = ${cur.etaSeries.toFixed(2)}）】</strong>` +
+            `目前 EOT = ${state.eot.toFixed(1)} nm，C<sub>ox</sub>（${fmtCapPf(p.CoxTrue, p.areaCm2)}）與 C<sub>s</sub> + C<sub>it</sub> 量級相當（C<sub>it</sub>/C<sub>ox</sub> = ${citRatio.toFixed(2)}）。` +
+            `氧化層串聯阻抗使 ΔC<sub>ideal</sub> 衰減至 C<sub>it</sub> 的 <strong>${etaPct.toFixed(0)}%</strong>；惟歸一化分母 C<sub>ox</sub> 同步減小，使 Δ(C/C<sub>ox</sub>) = ${(cur.dCNormIdeal * 100).toFixed(1)}% 常於此區間出現極大值。`;
       } else {
         svEl.className = "series-verdict regime-thick";
         svEl.innerHTML = isEn
-          ? `<strong>[Thick-Oxide Regime: True Series Bottleneck Dominates (η<sub>series</sub> = ${cur.etaSeries.toFixed(2)} ≪ 1)]</strong> ` +
+          ? `<strong>[Thick-Oxide Regime: Series Voltage-Divider Compression Dominates (η<sub>series</sub> = ${cur.etaSeries.toFixed(2)} ≪ 1)]</strong> ` +
             `At EOT = ${state.eot.toFixed(1)} nm, C<sub>ox</sub> (${fmtCapPf(p.CoxTrue, p.areaCm2)}) ≤ C<sub>s</sub> + C<sub>it</sub> (C<sub>it</sub>/C<sub>ox</sub> = ${citRatio.toFixed(2)}). ` +
-            `<strong>This is far more than dividing by C<sub>ox</sub>!</strong> The oxide becomes a severe series bottleneck, crushing actual ΔC<sub>ideal</sub> to just <strong>${etaPct.toFixed(1)}%</strong> of raw C<sub>it</sub> (${fmtCapPf(cur.dCIdeal, p.areaCm2)} vs ${fmtCapPf(cur.citTrue, p.areaCm2)}), ` +
-            `while magnifying C/C<sub>ox</sub> contrast and widening gate-bias stretch-out. Click "0.5 / 1.0 / 10 nm" comparing Total (pF, Lock Y) vs Norm (C/C<sub>ox</sub>)!`
-          : `<strong>【厚氧區：真實 series 瓶頸主導（η<sub>series</sub> = ${cur.etaSeries.toFixed(2)} ≪ 1）】</strong>` +
-            `目前 EOT = ${state.eot.toFixed(1)} nm，C<sub>ox</sub>（${fmtCapPf(p.CoxTrue, p.areaCm2)}）已小於或逼近 C<sub>s</sub> + C<sub>it</sub>（C<sub>it</sub>/C<sub>ox</sub> = ${citRatio.toFixed(2)}）。` +
-            `<strong>這絕不只是除以 C<sub>ox</sub> 的數學縮放！</strong> 氧化層成為嚴重的串聯瓶頸，把實際 ΔC<sub>ideal</sub> 狠狠壓扁到只剩原始 C<sub>it</sub> 的 <strong>${etaPct.toFixed(1)}%</strong>（${fmtCapPf(cur.dCIdeal, p.areaCm2)} vs ${fmtCapPf(cur.citTrue, p.areaCm2)}），` +
-            `卻同時讓相同的 C<sub>it</sub> 在 C/C<sub>ox</sub> 中顯得比例放大並拉寬 stretch-out（甚至觸發 Fermi-level pinning）。建議點擊「0.5 / 1.0 / 10 nm」並對照「實際 (pF) 鎖尺標」與「歸一化 (C/C<sub>ox</sub>)」！`;
+            `Beyond simple C<sub>ox</sub> normalization, the oxide acts as a series impedance bottleneck that attenuates ΔC<sub>ideal</sub> to <strong>${etaPct.toFixed(1)}%</strong> of C<sub>it</sub> (${fmtCapPf(cur.dCIdeal, p.areaCm2)} vs ${fmtCapPf(cur.citTrue, p.areaCm2)}), ` +
+            `while increasing C/C<sub>ox</sub> contrast and widening gate-bias stretch-out. Compare Total (pF, Fixed Y) against Norm (C/C<sub>ox</sub>) across 0.5 / 1.0 / 10 nm.`
+          : `<strong>【厚氧化層區間：串聯分壓壓縮效應主導（η<sub>series</sub> = ${cur.etaSeries.toFixed(2)} ≪ 1）】</strong>` +
+            `目前 EOT = ${state.eot.toFixed(1)} nm，C<sub>ox</sub>（${fmtCapPf(p.CoxTrue, p.areaCm2)}）已小於或接近 C<sub>s</sub> + C<sub>it</sub>（C<sub>it</sub>/C<sub>ox</sub> = ${citRatio.toFixed(2)}）。` +
+            `此現象不僅為除以 C<sub>ox</sub> 之數學縮放：氧化層構成顯著串聯阻抗瓶頸，使實測 ΔC<sub>ideal</sub> 衰減至原始 C<sub>it</sub> 的 <strong>${etaPct.toFixed(1)}%</strong>（${fmtCapPf(cur.dCIdeal, p.areaCm2)} vs ${fmtCapPf(cur.citTrue, p.areaCm2)}），` +
+            `同時放大 C/C<sub>ox</sub> 對比度並展寬 stretch-out（高密度下可引發 Fermi-level pinning）。可於 0.5 / 1.0 / 10 nm 切換對照「實際 (pF) 固定尺標」與「歸一化 (C/C<sub>ox</sub>)」。`;
       }
 
       setStatusBadge("badge-b",
-        summary.anyLeakBad ? [isEn ? "Severe Leakage" : "漏電嚴重污染", "status-bad"] :
-        Math.abs(state.hystMv) >= 20 ? [isEn ? "Hysteresis Shift" : "遲滯不同步", "status-bad"] :
-        summary.maxDeplMod < 0.18 ? [isEn ? "C<sub>LF</sub> Pinned to C<sub>ox</sub>" : "高 D<sub>it</sub> 緊貼 C<sub>ox</sub>", "status-warn"] :
-        [isEn ? "Curves Healthy" : "雙曲線健康", "status-ok"]
+        summary.anyLeakBad ? [isEn ? "Severe Leakage" : "漏電污染", "status-bad"] :
+        Math.abs(state.hystMv) >= 20 ? [isEn ? "Hysteresis Shift" : "遲滯偏移", "status-bad"] :
+        summary.maxDeplMod < 0.18 ? [isEn ? "C<sub>LF</sub> Pinned to C<sub>ox</sub>" : "高 D<sub>it</sub> 釘扎", "status-warn"] :
+        [isEn ? "Curves Nominal" : "曲線正常", "status-ok"]
       );
       setStatusBadge("badge-c",
-        summary.anyNegBerg ? [isEn ? "Integral Reversed!" : "積分反走崩壞！", "status-bad"] :
-        summary.maxDeplMod < 0.18 ? [isEn ? "Fermi Pinning!" : "Fermi Pinning！", "status-warn"] :
-        Math.abs(state.anchorErr) >= 0.05 ? [isEn ? "Anchor Offset" : "錨點偏移警示", "status-warn"] :
+        summary.anyNegBerg ? [isEn ? "Integral Reversed" : "積分符號反轉", "status-bad"] :
+        summary.maxDeplMod < 0.18 ? [isEn ? "Fermi Pinning" : "Fermi Pinning", "status-warn"] :
+        Math.abs(state.anchorErr) >= 0.05 ? [isEn ? "Anchor Offset" : "錨點偏移", "status-warn"] :
         summary.isNonQscvLF ? [isEn ? "High f<sub>LF</sub> Non-QSCV" : "高 f<sub>LF</sub> 非 QSCV", "status-info"] :
-        [isEn ? "Divider Accurate" : "分壓積分準確", "status-ok"]
+        [isEn ? "Divider Valid" : "分壓積分有效", "status-ok"]
       );
       setStatusBadge("badge-d",
-        (summary.anyLeakBad || summary.anyCoxBad || Math.abs(state.hystMv) >= 25) ? [isEn ? "Divergence / Distorted" : "公式發散／嚴重失真", "status-bad"] :
-        (Math.abs(state.anchorErr) >= 0.05 || state.material === "sic" || summary.maxDeplMod < 0.18 || summary.isNonQscvLF) ? [isEn ? "Blind Zone / Shift" : "局部盲區／偏移", "status-warn"] :
-        [isEn ? "Accurate in Depl." : "空乏窗準確還原", "status-ok"]
+        (summary.anyLeakBad || summary.anyCoxBad || Math.abs(state.hystMv) >= 25) ? [isEn ? "Divergence / Distorted" : "公式發散／失真", "status-bad"] :
+        (Math.abs(state.anchorErr) >= 0.05 || state.material === "sic" || summary.maxDeplMod < 0.18 || summary.isNonQscvLF) ? [isEn ? "Limited / Shifted" : "局部非響應／偏移", "status-warn"] :
+        [isEn ? "Valid in Depletion" : "空乏區有效還原", "status-ok"]
       );
 
       // 6 Assumption Checks
       const c1 = Math.abs(state.coxErrPct) < 0.5
-        ? { lv: "ok", t: isEn ? "True C<sub>ox</sub> Ref." : "真 C<sub>ox</sub> 基準", d: isEn ? "Zero error; stable denominator" : "無估算誤差，分母穩定" }
+        ? { lv: "ok", t: isEn ? "True C<sub>ox</sub> Ref." : "真 C<sub>ox</sub> 基準", d: isEn ? "Zero error; stable denominator" : "無估算偏差，分母穩定" }
         : state.coxErrPct < 0
-        ? { lv: "bad", t: isEn ? "C<sub>ox</sub> Underest." : "C<sub>ox</sub> 低估地雷", d: isEn ? `−${Math.abs(state.coxErrPct).toFixed(1)}% drives (C<sub>ox</sub>−C<sub>LF</sub>) → 0` : `低估 ${Math.abs(state.coxErrPct).toFixed(1)}% 致分母歸零發散` }
-        : { lv: "warn", t: isEn ? "C<sub>ox</sub> Overest." : "C<sub>ox</sub> 高估偏差", d: isEn ? `+${state.coxErrPct.toFixed(1)}% systematically lowers D<sub>it</sub>` : `高估 ${state.coxErrPct.toFixed(1)}% 系統性壓低 D<sub>it</sub>` };
+        ? { lv: "bad", t: isEn ? "C<sub>ox</sub> Underest." : "C<sub>ox</sub> 低估誤差", d: isEn ? `−${Math.abs(state.coxErrPct).toFixed(1)}% drives (C<sub>ox</sub>−C<sub>LF</sub>) → 0` : `低估 ${Math.abs(state.coxErrPct).toFixed(1)}% 致分母趨零發散` }
+        : { lv: "warn", t: isEn ? "C<sub>ox</sub> Overest." : "C<sub>ox</sub> 高估偏差", d: isEn ? `+${state.coxErrPct.toFixed(1)}% systematically lowers D<sub>it</sub>` : `高估 ${state.coxErrPct.toFixed(1)}% 系統性低估 D<sub>it</sub>` };
 
       const c2 = state.leakLevel === 0
-        ? { lv: "ok", t: isEn ? "DC Leakage" : "DC 漏電檢核", d: isEn ? "Clean QSCV displacement current" : "QSCV 位移電流乾淨" }
+        ? { lv: "ok", t: isEn ? "DC Leakage" : "DC 漏電檢核", d: isEn ? "Clean QSCV displacement current" : "QSCV 位移電流無漏電干擾" }
         : summary.anyLeakBad
-        ? { lv: "bad", t: isEn ? "QSCV Destroyed" : "QSCV 漏電報廢", d: isEn ? "C<sub>LF</sub> > C<sub>ox</sub> reverses Berglund integral" : "C<sub>LF</sub> 上翹衝破 C<sub>ox</sub>、積分反走" }
-        : { lv: "warn", t: isEn ? "Mild Leakage" : "輕微漏電抬升", d: isEn ? "High-bias C<sub>LF</sub> starting to curl" : "高壓區已開始污染 C<sub>LF</sub>" };
+        ? { lv: "bad", t: isEn ? "QSCV Invalidated" : "QSCV 漏電失效", d: isEn ? "C<sub>LF</sub> > C<sub>ox</sub> reverses Berglund integral" : "C<sub>LF</sub> 超過 C<sub>ox</sub> 致積分反轉" }
+        : { lv: "warn", t: isEn ? "Mild Leakage" : "輕微漏電抬升", d: isEn ? "High-bias C<sub>LF</sub> shows leakage rise" : "高偏壓區 C<sub>LF</sub> 受漏電抬升" };
 
       const c3 = state.material === "sic"
-        ? { lv: "warn", t: isEn ? "Thermal Clock" : "熱時鐘視窗", d: isEn ? "4H-SiC frozen below E<sub>c</sub> − 0.8 eV" : "4H-SiC 深於 E<sub>c</sub>−0.8 eV 全面凍結" }
+        ? { lv: "warn", t: isEn ? "Thermal Clock" : "熱發射時鐘視窗", d: isEn ? "4H-SiC frozen below E<sub>c</sub> − 0.8 eV" : "4H-SiC 深於 E<sub>c</sub>−0.8 eV 呈熱凍結" }
         : summary.isNonQscvLF
-        ? { lv: "warn", t: isEn ? `${fmtFreq(p.fLF)} Freeze-Out` : `${fmtFreq(p.fLF)} 較早凍結`, d: isEn ? "Freezes deeper than E<sub>c</sub>−0.48 eV; try QSCV" : "深於 E<sub>c</sub>−0.48 eV 開始跟不上，切 QSCV 可展開" }
+        ? { lv: "warn", t: isEn ? `${fmtFreq(p.fLF)} Freeze-Out` : `${fmtFreq(p.fLF)} 提前凍結`, d: isEn ? "Freezes deeper than E<sub>c</sub>−0.48 eV; QSCV extends range" : "深於 E<sub>c</sub>−0.48 eV 響應滯後，改用 QSCV 可延伸" }
         : p.fHF < 1e5
-        ? { lv: "warn", t: isEn ? "Low f<sub>HF</sub>" : "HF 頻率過低", d: isEn ? "Depletion traps unfrozen → underestimated" : "空乏陷阱未被凍結、嚴重低估" }
-        : { lv: "ok", t: isEn ? "Freq. Window" : "頻率視窗分離", d: isEn ? "Valid in mid-depletion; band-edge roll-off" : "空乏中段有效，近帶邊仍低估" };
+        ? { lv: "warn", t: isEn ? "Low f<sub>HF</sub>" : "HF 頻率過低", d: isEn ? "Depletion traps unfrozen → underestimated" : "空乏陷阱未於高頻凍結，導致低估" }
+        : { lv: "ok", t: isEn ? "Freq. Window" : "頻率視窗分離", d: isEn ? "Valid in mid-depletion; band-edge roll-off" : "空乏中段有效，近帶邊快態仍低估" };
 
       const c4 = state.material === "sic"
-        ? { lv: "ok", t: isEn ? "Minority Carriers" : "少數載子干擾", d: isEn ? "Deep depletion avoids inversion spike" : "Deep depletion 無反轉，避開假尖峰" }
+        ? { lv: "ok", t: isEn ? "Minority Carriers" : "少數載子響應", d: isEn ? "Deep depletion avoids inversion artifact" : "Deep depletion 無反轉，避免偽峰" }
         : summary.isNonQscvLF
-        ? { lv: "ok", t: isEn ? "Minority Carriers" : "少數載子干擾", d: isEn ? `${fmtFreq(p.fLF)} freezes holes → no red spike` : `${fmtFreq(p.fLF)} 凍結少數載子，避開紅尖峰` }
-        : { lv: "warn", t: isEn ? "Inversion Spike" : "弱反轉假尖峰", d: isEn ? "QSCV holes past E<sub>i</sub> create red artifact" : "QSCV 跨過 E<sub>i</sub> 後少數載子造紅峰" };
+        ? { lv: "ok", t: isEn ? "Minority Carriers" : "少數載子響應", d: isEn ? `${fmtFreq(p.fLF)} freezes holes → no artifact` : `${fmtFreq(p.fLF)} 凍結少數載子，無反轉偽峰` }
+        : { lv: "warn", t: isEn ? "Inversion Artifact" : "弱反轉表觀偽峰", d: isEn ? "QSCV holes past E<sub>i</sub> create red artifact" : "QSCV 跨過 E<sub>i</sub> 後少數載子產生偽峰" };
 
       const c5 = Math.abs(state.hystMv) < 10
-        ? { lv: "ok", t: isEn ? "LF/HF Sync" : "LF/HF 同步性", d: isEn ? "Zero hysteresis; C<sub>s</sub> cancels exactly" : "零遲滯，C<sub>s</sub> 精確消去" }
-        : { lv: "bad", t: isEn ? "Hysteresis Error" : "遲滯破壞消去", d: isEn ? `${state.hystMv} mV shift breaks C<sub>s</sub> cancellation` : `錯位 ${state.hystMv} mV 造假峰或負值` };
+        ? { lv: "ok", t: isEn ? "LF/HF Sync" : "LF/HF 曲線同步性", d: isEn ? "Zero hysteresis; C<sub>s</sub> cancels exactly" : "無遲滯偏移，C<sub>s</sub> 精確消去" }
+        : { lv: "bad", t: isEn ? "Hysteresis Error" : "遲滯偏移誤差", d: isEn ? `${state.hystMv} mV shift breaks C<sub>s</sub> cancellation` : `偏移 ${state.hystMv} mV 破壞 C<sub>s</sub> 消去條件` };
 
       const c6 = summary.maxDeplMod < 0.18
-        ? { lv: "bad", t: isEn ? "Berglund Eff." : "Berglund 調制", d: isEn ? `Max depletion eff. ${summary.maxDeplMod.toFixed(2)} (pinned)` : `空乏最大效率僅 ${summary.maxDeplMod.toFixed(2)}（釘札）` }
+        ? { lv: "bad", t: isEn ? "Berglund Eff." : "Berglund 調制係數", d: isEn ? `Max depletion eff. ${summary.maxDeplMod.toFixed(2)} (pinned)` : `空乏最大係數僅 ${summary.maxDeplMod.toFixed(2)}（釘扎）` }
         : Math.abs(state.anchorErr) >= 0.05
-        ? { lv: "warn", t: isEn ? "Berglund Anchor" : "Berglund 錨點", d: isEn ? `${state.anchorErr > 0 ? "+" : ""}${state.anchorErr.toFixed(2)} V error shifts D<sub>it</sub>(E)` : `起點偏 ${state.anchorErr > 0 ? "+" : ""}${state.anchorErr.toFixed(2)} V 致能譜橫移` }
+        ? { lv: "warn", t: isEn ? "Berglund Anchor" : "Berglund 錨點偏差", d: isEn ? `${state.anchorErr > 0 ? "+" : ""}${state.anchorErr.toFixed(2)} V error shifts D<sub>it</sub>(E)` : `起點偏 ${state.anchorErr > 0 ? "+" : ""}${state.anchorErr.toFixed(2)} V 致能譜平移` }
         : summary.isNonQscvLF
-        ? { lv: "warn", t: isEn ? "Non-QSCV Integral" : "Berglund 準靜態", d: isEn ? "1 kHz valid in shallow depl.; use QSCV in inv." : "1 kHz 僅空乏淺段準確，反轉區需改 0.5 Hz QSCV" }
-        : { lv: "ok", t: isEn ? "Berglund Map" : "Berglund 映射", d: isEn ? "Strong modulation & accurate ψ<sub>s0</sub>" : "調制良好且起點 ψ<sub>s0</sub> 準確" };
+        ? { lv: "warn", t: isEn ? "Non-QSCV Integral" : "Berglund 準靜態條件", d: isEn ? "1 kHz valid in shallow depl.; QSCV needed in inv." : "1 kHz 僅空乏淺段準確，反轉區需採 0.5 Hz QSCV" }
+        : { lv: "ok", t: isEn ? "Berglund Map" : "Berglund 映射關係", d: isEn ? "Strong modulation & accurate ψ<sub>s0</sub>" : "調制靈敏度充足且起點 ψ<sub>s0</sub> 準確" };
 
       const checks = [c1, c2, c3, c4, c5, c6];
       document.getElementById("checks-grid").innerHTML = checks.map(c => `
@@ -3280,72 +3365,72 @@
 
       // Narrative Verdict
       const banner = document.getElementById("diag-banner");
-      let title = "", body = "", level = "level-ok", pill = isEn ? "Healthy" : "狀態良好", pillCls = "status-ok";
+      let title = "", body = "", level = "level-ok", pill = isEn ? "Nominal" : "狀態正常", pillCls = "status-ok";
 
       if (summary.anyLeakBad) {
-        level = "level-bad"; pill = isEn ? "QSCV Failed" : "QSCV 失效"; pillCls = "status-bad";
+        level = "level-bad"; pill = isEn ? "QSCV Invalid" : "QSCV 失效"; pillCls = "status-bad";
         title = isEn
-          ? "Critical Failure: Ultrathin-Oxide DC Tunneling Leakage Destroys QSCV &amp; Berglund Integration!"
-          : "致命警報：超薄氧化層 DC 穿隧漏電已摧毀 QSCV（C<sub>LF</sub>）與 Berglund 積分！";
+          ? "[FAIL] Ultrathin-Oxide DC Tunneling Leakage Invalidates QSCV and Berglund Integration"
+          : "[FAIL] 超薄氧化層 DC 穿隧漏電導致 QSCV（C<sub>LF</sub>）與 Berglund 積分失效";
         body = isEn
-          ? "When leakage current adds |I<sub>leak</sub>|/α so apparent C<sub>LF,app</sub> &gt; C<sub>ox</sub>, Panel B curls sharply above C<sub>ox</sub>, Panel C drops below zero (red zone) causing Berglund ψ<sub>s</sub> reversal, and Panel D blows up as (C<sub>ox</sub> − C<sub>LF</sub>) crosses zero. Switch to Conductance Method or RF C-V in practice."
-          : "當漏電流被斜坡速率除出虛高的表觀電容 C<sub>LF,app</sub> &gt; C<sub>ox</sub> 時，面板 B 出現劇烈上翹，面板 C 的 1 − C<sub>LF</sub>/C<sub>ox</sub> 跌破零軸（紅色區）使 Berglund 積分反走崩壞，面板 D 的 Castagné–Vapaille 分母 (C<sub>ox</sub> − C<sub>LF</sub>) 過零發散並翻負。實戰上必須放棄 QSCV，改用 Conductance Method 或 RF C-V。";
+          ? "When DC tunneling current adds |I<sub>g</sub>(V<sub>ox</sub>)| / (dV<sub>g</sub>/dt) (at r<sub>ramp</sub> = 0.1 V/s) such that apparent C<sub>LF,app</sub> &gt; C<sub>ox</sub>, Panel B exceeds C<sub>ox</sub>, Panel C turns negative (red zone) causing ψ<sub>s</sub> integral reversal, and Panel D diverges as (C<sub>ox</sub> − C<sub>LF</sub>) crosses zero. Conductance Method or RF C-V is required under high leakage."
+          : "當直流穿隧電流經恆定斜坡速率 r<sub>ramp</sub> = 0.1 V/s 疊加 |I<sub>g</sub>(V<sub>ox</sub>)| / (dV<sub>g</sub>/dt) 使表觀電容 C<sub>LF,app</sub> &gt; C<sub>ox</sub> 時，面板 B 曲線超過 C<sub>ox</sub> 基準線，面板 C 之 1 − C<sub>LF</sub>/C<sub>ox</sub> 轉為負值（紅色區間）致使 Berglund 積分反轉，面板 D 之 Castagné–Vapaille 分母 (C<sub>ox</sub> − C<sub>LF</sub>) 亦因過零而發散或轉負。高漏電元件應改採 Conductance Method 或射頻 C-V 量測。";
       } else if (state.coxErrPct <= -2) {
-        level = "level-bad"; pill = isEn ? "Denominator Blow-Up" : "分母發散"; pillCls = "status-bad";
+        level = "level-bad"; pill = isEn ? "Denominator Divergence" : "分母發散"; pillCls = "status-bad";
         title = isEn
-          ? `C<sub>ox</sub> Underestimation (${state.coxErrPct.toFixed(1)}%): Minor C<sub>ox</sub> Error Triggers Formula Divergence!`
-          : `C<sub>ox</sub> 低估警報（${state.coxErrPct.toFixed(1)}%）：微小的 C<sub>ox</sub> 誤差立刻引爆 High-Low 公式發散！`;
+          ? `[FAIL] C<sub>ox</sub> Underestimation (${state.coxErrPct.toFixed(1)}%): Extraction Formula Diverges`
+          : `[FAIL] C<sub>ox</sub> 低估（${state.coxErrPct.toFixed(1)}%）：導致 High-Low 萃取公式發散`;
         body = isEn
-          ? "Quantum confinement and border-trap dispersion often cause C<sub>ox</sub> underestimation in thin High-κ stacks. Once C<sub>LF</sub> reaches the underestimated C<sub>ox,est</sub>, (C<sub>ox</sub> − C<sub>LF</sub>) → 0, triggering huge false spikes and negative D<sub>it</sub> in Panel D while flipping Panel C negative — a classic circular C<sub>ox</sub>–D<sub>it</sub> trap."
-          : "現代超薄 High-κ 元件常因量子侷限與 border traps 色散而低估真實 C<sub>ox</sub>。一旦 C<sub>LF</sub> 逼近或超過偏低的 C<sub>ox,est</sub>，公式分母 (C<sub>ox</sub> − C<sub>LF</sub>) 直接歸零，面板 D 噴出沖天假峰與負值，同時 Berglund 調制曲線也跌成負值——這正是經典的「想測陷阱先知真 C<sub>ox</sub>，想知真 C<sub>ox</sub> 先扣陷阱」循環困境。";
+          ? "Quantum confinement and border-trap dispersion often lead to C<sub>ox</sub> underestimation in thin high-κ gate stacks. Once C<sub>LF</sub> approaches the underestimated C<sub>ox,est</sub>, (C<sub>ox</sub> − C<sub>LF</sub>) → 0, generating divergent spurious spikes and negative D<sub>it</sub> in Panel D while driving Panel C negative — reflecting the coupled C<sub>ox</sub>–D<sub>it</sub> estimation dependency."
+          : "超薄 high-κ 元件常因量子侷限效應與 border traps 頻率色散而低估真實 C<sub>ox</sub>。當 C<sub>LF</sub> 接近或高於偏低之 C<sub>ox,est</sub> 時，公式分母 (C<sub>ox</sub> − C<sub>LF</sub>) 趨近於零，導致面板 D 產生發散性偽峰與負值，同時使 Berglund 調制曲線轉負，反映出準確提取 D<sub>it</sub> 對真實 C<sub>ox</sub> 基準之高度依賴。";
       } else if (Math.abs(state.hystMv) >= 20) {
         level = "level-bad"; pill = isEn ? "C_s Mismatch" : "消去失靈"; pillCls = "status-bad";
         title = isEn
-          ? `LF / HF Hysteresis Misalignment (${state.hystMv > 0 ? "+" : ""}${state.hystMv} mV): Exact C<sub>s</sub> Cancellation Fails!`
-          : `LF / HF 掃描遲滯錯位（${state.hystMv > 0 ? "+" : ""}${state.hystMv} mV）：C<sub>s</sub> 精確消去魔術當場失靈！`;
+          ? `[FAIL] LF / HF Hysteresis Offset (${state.hystMv > 0 ? "+" : ""}${state.hystMv} mV): C<sub>s</sub> Cancellation Fails`
+          : `[FAIL] LF / HF 掃描遲滯偏移（${state.hystMv > 0 ? "+" : ""}${state.hystMv} mV）：C<sub>s</sub> 等效消去條件失效`;
         body = isEn
-          ? "High-Low C-V cancels unknown substrate capacitance C<sub>s</sub> only if LF and HF share the exact same ψ<sub>s</sub> at every V<sub>g</sub>. Horizontal hysteresis shift mixes steep depletion-capacitance slope into C<sub>LF</sub> − C<sub>HF</sub>, producing severe false peaks or negative D<sub>it</sub> in Panel D."
-          : "High-Low 法不需知道摻雜 N<sub>D</sub> 的前提，是同一閘壓 V<sub>g</sub> 下 LF 與 HF 必須對應完全相同的表面位勢 ψ<sub>s</sub>。一旦慢態遲滯讓兩條曲線水平錯位，減出來的差值混入巨大的半導體電容斜率誤差，導致面板 D 出現嚴重假峰或無意義的負值。";
+          ? "High-Low C-V eliminates unknown substrate capacitance C<sub>s</sub> only when LF and HF share identical ψ<sub>s</sub> at each V<sub>g</sub>. Horizontal hysteresis misalignment mixes the steep depletion-capacitance slope into C<sub>LF</sub> − C<sub>HF</sub>, producing severe artifactual peaks or negative D<sub>it</sub> in Panel D."
+          : "High-Low 法無須預知摻雜濃度 N<sub>D</sub> 之前提，在於同一閘壓 V<sub>g</sub> 下 LF 與 HF 曲線須對應相同表面位勢 ψ<sub>s</sub>。若慢態遲滯造成兩曲線水平偏移，電容差值將混入半導體空乏電容斜率誤差，導致面板 D 出現嚴重偽峰或非物理負值。";
       } else if (summary.maxDeplMod < 0.18) {
         level = "level-warn"; pill = isEn ? "Fermi Pinning" : "Fermi Pinning"; pillCls = "status-warn";
         title = isEn
-          ? "High-D<sub>it</sub> Fermi-Level Pinning: Berglund Modulation Collapse Exposes the Culprit!"
-          : "高 D<sub>it</sub> Fermi-Level Pinning：Berglund Modulation Efficiency 塌陷揪出元兇！";
+          ? "[WARN] High-D<sub>it</sub> Fermi-Level Pinning: Berglund Modulation Collapse"
+          : "[WARN] 高 D<sub>it</sub> 引發費米能階釘扎：Berglund 調制係數衰減";
         body = isEn
-          ? `Here C<sub>it</sub> = qD<sub>it</sub> ≫ C<sub>ox</sub> (max depletion 1 − C<sub>LF</sub>/C<sub>ox</sub> is only ${summary.maxDeplMod.toFixed(2)}). Applied gate bias is absorbed by trap charging, freezing band bending in Panel A and flattening Panel C near zero — exposing pinning without knowing N<sub>D</sub>, while amplifying quantitative extraction noise.`
-          : `目前 C<sub>it</sub> = qD<sub>it</sub> 已遠大於 C<sub>ox</sub>（depletion 最大 1 − C<sub>LF</sub>/C<sub>ox</sub> 僅 ${summary.maxDeplMod.toFixed(2)}）。外加閘壓幾乎全被介面陷阱吃掉並造成嚴重 stretch-out，面板 A 的能帶幾乎彎不動、面板 C 綠色曲線緊貼零軸——不需知道摻雜 N<sub>D</sub> 就能定性判定 Fermi-level pinning；但此時 C<sub>LF</sub> 極度逼近 C<sub>ox</sub>，任何微小的量測雜訊都會讓定量 ψ<sub>s</sub> 與 D<sub>it</sub> 誤差急遽放大。`;
+          ? `Here C<sub>it</sub> = qD<sub>it</sub> ≫ C<sub>ox</sub> (max depletion 1 − C<sub>LF</sub>/C<sub>ox</sub> is ${summary.maxDeplMod.toFixed(2)}). Applied gate bias drops primarily across trap charging, suppressing band bending in Panel A and flattening Panel C near zero — indicating pinning without knowing N<sub>D</sub>, while amplifying extraction sensitivity to measurement noise.`
+          : `目前 C<sub>it</sub> = qD<sub>it</sub> 顯著大於 C<sub>ox</sub>（depletion 最大 1 − C<sub>LF</sub>/C<sub>ox</sub> 僅 ${summary.maxDeplMod.toFixed(2)}）。外加閘壓增量主要耗於介面陷阱充放電並伴隨嚴重 stretch-out，面板 A 能帶調制極微、面板 C 曲線趨近零軸；此特徵無須得知摻雜 N<sub>D</sub> 即可定性判定 Fermi-level pinning，惟因 C<sub>LF</sub> 極度接近 C<sub>ox</sub>，定量 ψ<sub>s</sub> 與 D<sub>it</sub> 誤差對量測雜訊將急遽放大。`;
       } else if (state.material === "sic") {
         level = "level-warn"; pill = isEn ? "WBG Freeze-Out" : "寬能隙熱凍結"; pillCls = "status-warn";
         title = isEn
-          ? "4H-SiC Wide-Bandgap Reality: Room-Temperature Deep Depletion &amp; Thermal Freeze-Out Below E<sub>c</sub> − 0.8 eV!"
-          : "4H-SiC 寬能隙物理實況：室溫 Deep Depletion ＋ 距帶邊深於 ~0.8 eV 全面熱凍結盲區！";
+          ? "[LIMIT] 4H-SiC Wide-Bandgap Regime: Deep Depletion &amp; Freeze-Out Below E<sub>c</sub> − 0.8 eV"
+          : "[LIMIT] 4H-SiC 寬能隙特性：室溫 Deep Depletion 與 E<sub>c</sub> − 0.8 eV 以下熱凍結";
         body = isEn
-          ? "Because 4H-SiC has n<sub>i</sub> ~ 10<sup>−8</sup> cm<sup>−3</sup> at 300 K, thermal inversion cannot form in dark (Panel B enters deep depletion). While this avoids Si's minority-carrier spike, Panel A &amp; D show traps deeper than E<sub>c</sub> − 0.8 eV freeze out even at 0.2 Hz QSCV, exposing only shallow near-E<sub>c</sub> NITs. High-T or sub-bandgap optical C-V is required for deep traps."
-          : "因 4H-SiC 本徵濃度僅 ~10<sup>−8</sup> cm<sup>−3</sup>，室溫下無法形成熱平衡 inversion 層（面板 B 持續滑入 deep depletion）。雖然避開了 Si 的少數載子假尖峰，但面板 A 清楚顯示深於 E<sub>c</sub> − 0.8 eV 的陷阱熱發射時鐘長達數小時以上，連 0.2 Hz QSCV 都徹底凍結（灰色），面板 D 只能撈出靠導帶邊的淺層 NITs；想看深能階必須高溫量測或改用 sub-bandgap optical C-V。";
+          ? "With n<sub>i</sub> ~ 10<sup>−8</sup> cm<sup>−3</sup> at 300 K, 4H-SiC cannot form thermal inversion in the dark (Panel B enters deep depletion). Although this avoids minority-carrier inversion spikes, Panels A &amp; D show traps deeper than E<sub>c</sub> − 0.8 eV remain thermally frozen even at 0.2 Hz QSCV, restricting extraction to shallow near-E<sub>c</sub> NITs; elevated-temperature or sub-bandgap optical C-V is needed for deeper states."
+          : "因 4H-SiC 室溫本徵載子濃度僅 ~10<sup>−8</sup> cm<sup>−3</sup>，暗態下無法形成熱平衡 inversion 層（面板 B 進入 deep depletion）。此特性雖避免 Si 之少數載子假性尖峰，但面板 A 與 D 顯示深於 E<sub>c</sub> − 0.8 eV 之陷阱熱發射時間常數遠超過量測週期，即便於 0.2 Hz QSCV 下仍呈熱凍結（灰色標示），使室溫萃取僅涵蓋近導帶邊淺層 NITs；深能階表徵須採高溫量測或 sub-bandgap optical C-V。";
       } else if (Math.abs(state.anchorErr) >= 0.05) {
-        level = "level-warn"; pill = isEn ? "Anchor Shift" : "錨點錯位"; pillCls = "status-warn";
+        level = "level-warn"; pill = isEn ? "Anchor Offset" : "錨點偏移"; pillCls = "status-warn";
         title = isEn
-          ? `Berglund Anchor Offset (Δψ<sub>s0</sub> = ${state.anchorErr > 0 ? "+" : ""}${state.anchorErr.toFixed(2)} V): Shape Intact, Energy Axis Shifted!`
-          : `Berglund 錨點誤差（Δψ<sub>s0</sub> = ${state.anchorErr > 0 ? "+" : ""}${state.anchorErr.toFixed(2)} V）：形狀沒錯，能階座標全歪！`;
+          ? `[WARN] Berglund Anchor Offset (Δψ<sub>s0</sub> = ${state.anchorErr > 0 ? "+" : ""}${state.anchorErr.toFixed(2)} V): Energy Axis Shifted`
+          : `[WARN] Berglund 錨點偏差（Δψ<sub>s0</sub> = ${state.anchorErr > 0 ? "+" : ""}${state.anchorErr.toFixed(2)} V）：能譜整體平移`;
         body = isEn
-          ? "Compare Panels B, C, and D: both C-V curves and Berglund area Δψ<sub>s</sub> are spotless, and peak D<sub>it</sub> height is unchanged — yet shifting the starting anchor ψ<sub>s0</sub> rigidly translates the entire D<sub>it</sub>(E) spectrum horizontally! Try sliding Fixed Charge Q<sub>f</sub> too: Q<sub>f</sub> leaves Panel D completely invariant."
-          : "仔細對比面板 B、C 與 D：兩條 C-V 曲線與 Berglund 積分面積 Δψ<sub>s</sub> 完全無誤，D<sub>it</sub> 峰值高度也沒變；但因起點海拔 ψ<sub>s0</sub> 偏了，整張提取 D<sub>it</sub>(E) 曲線沿橫軸整體剛性平移，導致把中能隙／P<sub>b</sub> 中心張冠李戴到錯誤能量位置！試著同時滑動「Fixed Charge Q<sub>f</sub>」，你會發現 Q<sub>f</sub> 反而完全不影響面板 D。";
+          ? "Across Panels B, C, and D, the C-V curves, Berglund integral Δψ<sub>s</sub>, and peak D<sub>it</sub> amplitude remain uncorrupted; however, offsetting the initial anchor ψ<sub>s0</sub> rigidly translates the extracted D<sub>it</sub>(E) profile along the energy axis. Varying Fixed Charge Q<sub>f</sub> leaves Panel D invariant."
+          : "對照面板 B、C 與 D 可知，兩條 C-V 曲線、Berglund 積分面積 Δψ<sub>s</sub> 及 D<sub>it</sub> 峰值幅度均未失真；惟因起始位勢錨點 ψ<sub>s0</sub> 存在偏差，整體萃取 D<sub>it</sub>(E) 能譜沿能量橫軸剛性平移，導致陷阱能階位置誤判。相對地，改變「固定電荷 Q<sub>f</sub>」滑桿對面板 D 萃取結果不產生影響。";
       } else if (summary.isNonQscvLF) {
         level = "level-ok"; pill = "1 kHz vs QSCV"; pillCls = "status-info";
         title = isEn
-          ? `Practical ${fmtFreq(p.fLF)} Low-Frequency Trade-Off: Earlier Deep-Trap Freeze-Out (> E<sub>c</sub> − 0.48 eV), Zero Minority Spike!`
-          : `實戰低頻 ${fmtFreq(p.fLF)} 物理對照：較早凍結深態（深於 E<sub>c</sub> − 0.48 eV），卻完美避開少數載子假尖峰！`;
+          ? `[INFO] ${fmtFreq(p.fLF)} Low-Frequency Trade-Off: Earlier Deep-Trap Freeze-Out (> E<sub>c</sub> − 0.48 eV) Without Minority Artifact`
+          : `[INFO] ${fmtFreq(p.fLF)} 低頻量測權衡：較早凍結深態（深於 E<sub>c</sub> − 0.48 eV）並抑制少數載子偽峰`;
         body = isEn
-          ? `At f<sub>LF</sub> = ${fmtFreq(p.fLF)}, f<sub>HF</sub> = ${fmtFreq(p.fHF)}, EOT = ${state.eot.toFixed(1)} nm (C<sub>ox</sub> = ${fmtCapPf(p.CoxTrue, p.areaCm2)}), traps deeper than ~0.48 eV and minority holes (f<sub>min</sub> ≈ 20 Hz) cannot follow ${fmtFreq(p.fLF)}. Panels A/D show midgap freeze-out (gray), while Panel B avoids inversion upturn and Panel D has no red minority spike! Click <strong>0.5 Hz (QSCV)</strong> on the left to watch midgap wake up alongside the inversion artifact.`
-          : `目前 f<sub>LF</sub> = ${fmtFreq(p.fLF)}、f<sub>HF</sub> = ${fmtFreq(p.fHF)}、EOT = ${state.eot.toFixed(1)} nm（C<sub>ox</sub> = ${fmtCapPf(p.CoxTrue, p.areaCm2)}）。因室溫 Si 深於 ~0.48 eV 的陷阱與少數載子 inversion（f<sub>min</sub> ≈ 20 Hz）都跟不上 ${fmtFreq(p.fLF)}，面板 A/D 在中能隙提前凍結（灰區）、面板 B 左側不會反轉上翹、也避開了 QSCV 的少數載子紅假峰！點選左側「<strong>0.5 Hz (QSCV)</strong>」按鈕即可立刻見證中能隙甦醒與 inversion 假峰同步浮現！`;
+          ? `At f<sub>LF</sub> = ${fmtFreq(p.fLF)}, f<sub>HF</sub> = ${fmtFreq(p.fHF)}, and EOT = ${state.eot.toFixed(1)} nm (C<sub>ox</sub> = ${fmtCapPf(p.CoxTrue, p.areaCm2)}), traps deeper than ~0.48 eV and minority holes (f<sub>min</sub> ≈ 20 Hz) cannot follow ${fmtFreq(p.fLF)}. Panels A and D show midgap freeze-out (gray), while Panel B avoids inversion upturn and Panel D shows no red minority artifact. Selecting <strong>0.5 Hz (QSCV)</strong> restores midgap response along with the inversion artifact.`
+          : `目前設定 f<sub>LF</sub> = ${fmtFreq(p.fLF)}、f<sub>HF</sub> = ${fmtFreq(p.fHF)}、EOT = ${state.eot.toFixed(1)} nm（C<sub>ox</sub> = ${fmtCapPf(p.CoxTrue, p.areaCm2)}）。因室溫 Si 深於 ~0.48 eV 之陷阱與少數載子 inversion（f<sub>min</sub> ≈ 20 Hz）對 ${fmtFreq(p.fLF)} 皆呈現響應滯後（ωτ ≫ 1），面板 A 與 D 於中能隙區段呈凍結態（灰色），面板 B 左側無反轉上翹且面板 D 無少數載子偽峰。切換至左側「<strong>0.5 Hz (QSCV)</strong>」即可觀察中能隙陷阱響應恢復與 inversion 偽峰重現。`;
       } else {
-        level = "level-ok"; pill = isEn ? "Golden Window" : "黃金視窗有效"; pillCls = "status-ok";
+        level = "level-ok"; pill = isEn ? "Valid Window" : "有效視窗"; pillCls = "status-ok";
         title = isEn
-          ? "Classic Si/SiO<sub>2</sub> QSCV Golden Window Verified — Alongside Its Intrinsic Physical Limits!"
-          : "經典 Si/SiO<sub>2</sub> QSCV 黃金探測窗驗證成功——同時親眼見證三大本質邊界！";
+          ? "[PASS] Si/SiO<sub>2</sub> QSCV Effective Window Verified — Intrinsic Boundary Limits Observed"
+          : "[PASS] Si/SiO<sub>2</sub> QSCV 有效萃取視窗驗證——同步呈現方法學物理邊界";
         body = isEn
-          ? "In mid-depletion (E<sub>i</sub> to E<sub>c</sub> − 0.25 eV), extracted D<sub>it</sub> (amber) matches true D<sub>it</sub> (blue dashed), and dragging Fixed Charge Q<sub>f</sub> shifts both C-V curves identically while leaving Panel D invariant. Yet observe both edges: ① near E<sub>c</sub>, fast traps follow 1 MHz (blue, underestimated); ② past midgap E<sub>i</sub>, minority holes follow QSCV but freeze at 1 MHz, producing an unavoidable red false spike."
-          : "在 depletion 中段（E<sub>i</sub> 至 E<sub>c</sub> − 0.25 eV），提取曲線（橘）與真實 D<sub>it</sub>（藍虛線）高度重合，且拖動「Fixed Charge Q<sub>f</sub>」滑桿時兩條 C-V 同步平移、面板 D 紋絲不動（自動消去 Q<sub>f</sub>）。但請看左右兩端：① 右側近 E<sub>c</sub> 快態連 1 MHz 都凍不住（藍點，低估）；② 左側跨過中能隙 E<sub>i</sub> 後少數載子跟上 QSCV 卻凍於 1 MHz，爆出無法避免的紅色假尖峰！";
+          ? "In mid-depletion (E<sub>i</sub> to E<sub>c</sub> − 0.25 eV), extracted D<sub>it</sub> (amber) agrees closely with true D<sub>it</sub> (blue dashed), while varying Fixed Charge Q<sub>f</sub> shifts both C-V curves identically and leaves Panel D invariant. Two intrinsic boundaries remain: (1) near E<sub>c</sub>, fast traps follow 1 MHz (blue, underestimated); (2) past midgap E<sub>i</sub>, minority holes follow QSCV but freeze at 1 MHz, producing an intrinsic red inversion artifact."
+          : "於 depletion 中段（E<sub>i</sub> 至 E<sub>c</sub> − 0.25 eV），萃取曲線（橘）與真實 D<sub>it</sub>（藍虛線）高度一致，且調整「固定電荷 Q<sub>f</sub>」滑桿時兩條 C-V 曲線等量平移、面板 D 保持不變（自動消去 Q<sub>f</sub>）。兩側邊界限制分別為：(1) 近 E<sub>c</sub> 快態可跟隨 1 MHz 訊號（藍色標記，低估）；(2) 跨過中能隙 E<sub>i</sub> 後，少數載子跟隨 QSCV 卻於 1 MHz 凍結，形成固有之紅色反轉偽峰。";
       }
 
       banner.className = `diag-banner ${level}`;
@@ -3372,9 +3457,13 @@
         a.setAttribute("href", `${a.dataset.baseHref}?lang=${l}`);
       });
 
-      // Apply all static data-i18n labels
+      // Apply all static data-i18n and data-i18n-html labels
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const key = el.dataset.i18n;
+        if (dict[key] !== undefined) el.innerHTML = dict[key];
+      });
+      document.querySelectorAll("[data-i18n-html]").forEach(el => {
+        const key = el.dataset.i18nHtml;
         if (dict[key] !== undefined) el.innerHTML = dict[key];
       });
       document.getElementById("btn-psilock").title = dict.btnPsiLockTitle;
@@ -3613,8 +3702,8 @@
       state.playing = !state.playing;
       playBtn.classList.toggle("playing", state.playing);
       playBtn.textContent = state.playing
-        ? (state.lang === "en" ? "⏸ Pause" : "⏸ 暫停掃描")
-        : (state.lang === "en" ? "▶ Auto Sweep" : "▶ 自動掃描");
+        ? (state.lang === "en" ? "Pause" : "暫停掃描")
+        : (state.lang === "en" ? "Auto Sweep" : "自動掃描");
       if (state.playing) {
         rafId = requestAnimationFrame(animTick);
       } else if (rafId) {

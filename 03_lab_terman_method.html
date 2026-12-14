@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Lab 3｜Terman's Method 原理與六大地雷爆破互動實驗室</title>
+<title>Lab 3｜Terman's Method 原理與六項系統誤差源模擬分析</title>
 <style>
   :root {
     --bg: #F8FAFC;
@@ -326,6 +326,37 @@
   }
   .t-c { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
   .t-b { background: var(--amber-bg); color: var(--amber-dk); border: 1px solid var(--amber-bd); }
+
+  /* Model Assumptions & Scope Note */
+  .assumptions-section {
+    margin-top: 14px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 18px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .assumptions-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .assumptions-top h2 { font-size: 15.5px; font-weight: 800; color: var(--ink); }
+  .assumptions-badge {
+    font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bd);
+    white-space: nowrap;
+  }
+  .assumptions-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  @media (max-width: 960px) { .assumptions-grid { grid-template-columns: 1fr; } }
+  .assumption-item {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+    padding: 10px 12px; font-size: 12.2px; line-height: 1.55; color: var(--body);
+  }
+  .assumption-item strong { color: var(--ink); }
+  .assumption-item code {
+    font-family: var(--mono); font-size: 11.4px; font-weight: 700;
+    background: #FFFFFF; border: 1px solid var(--border); color: var(--blue);
+    padding: 1px 5px; border-radius: 5px;
+  }
 </style>
 </head>
 <body>
@@ -334,10 +365,10 @@
   <div class="nav-inner">
     <a class="nav-brand" href="MOSCAP_Interactive_Labs_Hub.html">
       <span class="nav-dot"></span>
-      <span data-i18n="navBrand">MOSCAP 互動物理實驗室套件</span>
+      <span data-i18n="navBrand">MOSCAP 元件物理互動分析模組</span>
     </a>
     <div class="nav-links">
-      <a class="nav-link" href="MOSCAP_Interactive_Labs_Hub.html" data-i18n="navHub">總入口 Hub</a>
+      <a class="nav-link" href="MOSCAP_Interactive_Labs_Hub.html" data-i18n="navHub">主導覽 Hub</a>
       <a class="nav-link" href="01_lab_high_low_berglund.html" data-i18n="navLab1">Lab 1｜High-Low &amp; Berglund</a>
       <a class="nav-link" href="02_lab_conductance_method.html" data-i18n="navLab2">Lab 2｜Conductance 電導法</a>
       <a class="nav-link active" href="03_lab_terman_method.html" data-i18n="navLab3">Lab 3｜Terman's Method</a>
@@ -357,20 +388,20 @@
     <div class="hero-top">
       <div class="hero-title-group">
         <span class="hero-badge" data-i18n="heroBadge">Lab 3｜Terman's Method (1962)</span>
-        <h1 data-i18n="heroH1">高頻 C-V Stretch-Out 法原理與六大地雷實境爆破</h1>
+        <h1 data-i18n="heroH1">高頻 C-V Stretch-Out 法原理與六項誤差源解析</h1>
         <span class="hero-sub" data-i18n-html="heroSub">n-type Si MOSCAP（ψ<sub>s</sub> &gt; 0 向下彎曲累積 ｜ C<sub>it</sub> = q D<sub>it</sub>）</span>
       </div>
     </div>
     <div class="preset-bar" id="presetBar">
-      <span class="preset-lbl" data-i18n="presetLbl">情境：</span>
-      <button class="preset-btn active" data-preset="ideal" data-i18n-html="pIdeal" type="button">① 教科書理想</button>
-      <button class="preset-btn danger" data-preset="doping" data-i18n-html="pDoping" type="button">② Doping +10%（炸負 D<sub>it</sub>）</button>
-      <button class="preset-btn danger" data-preset="dopingNeg" data-i18n-html="pDopingNeg" type="button">②b Doping −10%（造假峰）</button>
-      <button class="preset-btn danger" data-preset="lateralQf" data-i18n-html="pLateralQf" type="button">③ Lateral Q<sub>f</sub> 偽裝</button>
-      <button class="preset-btn danger" data-preset="coxQm" data-i18n-html="pCoxQm" type="button">④ C<sub>ox</sub>／Quantum 誤差</button>
-      <button class="preset-btn danger" data-preset="fastSlow" data-i18n-html="pFastSlow" type="button">⑤ 快態＋慢 N<sub>bt</sub></button>
-      <button class="preset-btn danger" data-preset="noise" data-i18n-html="pNoise" type="button">⑥ 微分雜訊刺蝟</button>
-      <button class="magic-btn" id="btnMagicSwap" type="button" title="將全數 Donor-like 調包成 Acceptor-like 並把 Q_f 同步 +qN">🎩 魔術師調包：驗證 Gauge Invariance</button>
+      <span class="preset-lbl" data-i18n="presetLbl">測試條件：</span>
+      <button class="preset-btn active" data-preset="ideal" data-i18n-html="pIdeal" type="button">(1) 理想基準</button>
+      <button class="preset-btn danger" data-preset="doping" data-i18n-html="pDoping" type="button">(2)a N<sub>D</sub> +10%（負 D<sub>it</sub>）</button>
+      <button class="preset-btn danger" data-preset="dopingNeg" data-i18n-html="pDopingNeg" type="button">(2)b N<sub>D</sub> −10%（表觀假峰）</button>
+      <button class="preset-btn danger" data-preset="lateralQf" data-i18n-html="pLateralQf" type="button">(3) Lateral Q<sub>f</sub> 不均勻</button>
+      <button class="preset-btn danger" data-preset="coxQm" data-i18n-html="pCoxQm" type="button">(4) C<sub>ox</sub>／QM 誤差</button>
+      <button class="preset-btn danger" data-preset="fastSlow" data-i18n-html="pFastSlow" type="button">(5) 快態＋慢速 N<sub>bt</sub></button>
+      <button class="preset-btn danger" data-preset="noise" data-i18n-html="pNoise" type="button">(6) 微分雜訊放大</button>
+      <button class="magic-btn" id="btnMagicSwap" type="button" title="將全數 Donor-like 陷阱置換為 Acceptor-like 並同步補償 Q_f (+qN)">極性置換測試：驗證 Gauge Invariance</button>
     </div>
   </section>
 
@@ -381,13 +412,13 @@
       <!-- Group 1: Cursor & True Device -->
       <div class="panel">
         <div class="panel-hd hd-blue">
-          <span data-i18n="hdDevice">真實元件與幾何對齊游標</span>
-          <button class="mini-btn" id="btnResetIdeal" data-i18n="btnResetIdeal" type="button">重設理想</button>
+          <span data-i18n="hdDevice">真實元件參數與對齊游標</span>
+          <button class="mini-btn" id="btnResetIdeal" data-i18n="btnResetIdeal" type="button">重設基準</button>
         </div>
 
         <div class="ctrl">
           <div class="ctrl-row">
-            <span data-i18n-html="lblPsi">探測表面位勢 ψ<sub>s</sub>*（可點圖拖移）</span>
+            <span data-i18n-html="lblPsi">探測表面位勢 ψ<sub>s</sub>*（可於圖表調整）</span>
             <span class="ctrl-val amber" id="valPsi">-0.30 V</span>
           </div>
           <input type="range" class="range-amber" id="slPsi" min="-0.62" max="0.06" step="0.005" value="-0.30" />
@@ -395,7 +426,7 @@
 
         <div class="ctrl">
           <div class="ctrl-row">
-            <span data-i18n-html="lblNd">真實基板 Doping N<sub>D,true</sub></span>
+            <span data-i18n-html="lblNd">真實基板摻雜濃度 N<sub>D,true</sub></span>
             <span class="ctrl-val" id="valNd">1.0×10¹⁶ cm⁻³</span>
           </div>
           <input type="range" id="slNd" min="15.0" max="17.0" step="0.05" value="16.0" />
@@ -411,7 +442,7 @@
 
         <div class="ctrl">
           <div class="ctrl-row">
-            <span data-i18n-html="lblDit">真實介面陷阱強度 D<sub>it,true</sub></span>
+            <span data-i18n-html="lblDit">真實介面陷阱密度 D<sub>it,true</sub></span>
             <span class="ctrl-val" id="valDit">1.5×10¹² cm⁻²eV⁻¹</span>
           </div>
           <input type="range" id="slDit" min="0" max="4.0" step="0.1" value="1.5" />
@@ -419,7 +450,7 @@
 
         <div class="ctrl">
           <div class="ctrl-row">
-            <span data-i18n-html="lblQf">固定電荷密度 Q<sub>f</sub> / q</span>
+            <span data-i18n-html="lblQf">固定氧化層電荷密度 Q<sub>f</sub> / q</span>
             <span class="ctrl-val" id="valQf">+0.5×10¹² cm⁻²</span>
           </div>
           <input type="range" id="slQf" min="-3.0" max="3.0" step="0.1" value="0.5" />
@@ -429,13 +460,13 @@
       <!-- Group 2: 5 Landmine Distortions -->
       <div class="panel">
         <div class="panel-hd hd-red">
-          <span data-i18n="hdPitfalls">六大地雷爆破旋鈕（Ideal C-V 偏差）</span>
-          <span style="font-size:11px;color:var(--muted)" data-i18n="zeroIdeal">歸零＝理想</span>
+          <span data-i18n="hdPitfalls">六項系統誤差源（Ideal C-V 偏差）</span>
+          <span style="font-size:11px;color:var(--muted)" data-i18n="zeroIdeal">歸零＝無偏差</span>
         </div>
 
         <div class="ctrl">
           <div class="ctrl-row">
-            <span data-i18n-html="lblNdErr">地雷①｜假設 Doping 誤差 ΔN<sub>D</sub></span>
+            <span data-i18n-html="lblNdErr">誤差 (1)｜假設摻雜偏差 ΔN<sub>D</sub></span>
             <span class="ctrl-val warn" id="valNdErr">0%</span>
           </div>
           <input type="range" class="range-red" id="slNdErr" min="-25" max="25" step="1" value="0" />
@@ -443,7 +474,7 @@
 
         <div class="ctrl">
           <div class="ctrl-row">
-            <span data-i18n-html="lblLatQf">地雷②｜Lateral Q<sub>f</sub> 起伏 σ<sub>VFB</sub></span>
+            <span data-i18n-html="lblLatQf">誤差 (2)｜Lateral Q<sub>f</sub> 變異 σ<sub>VFB</sub></span>
             <span class="ctrl-val warn" id="valLatQf">0 mV</span>
           </div>
           <input type="range" class="range-red" id="slLatQf" min="0" max="260" step="10" value="0" />
@@ -451,7 +482,7 @@
 
         <div class="ctrl">
           <div class="ctrl-row">
-            <span data-i18n-html="lblCoxErr">地雷③｜假設 C<sub>ox</sub> 估算誤差</span>
+            <span data-i18n-html="lblCoxErr">誤差 (3)｜假設 C<sub>ox</sub> 估算偏差</span>
             <span class="ctrl-val warn" id="valCoxErr">0.0%</span>
           </div>
           <input type="range" class="range-red" id="slCoxErr" min="-10" max="10" step="0.5" value="0" />
@@ -464,7 +495,7 @@
 
         <div class="ctrl">
           <div class="ctrl-row">
-            <span data-i18n="lblFast">地雷④a｜凍不住 Fast Band-Edge Traps</span>
+            <span data-i18n="lblFast">誤差 (4)a｜Fast Band-Edge Traps 響應混入</span>
             <span class="ctrl-val warn" id="valFast">關閉</span>
           </div>
           <input type="range" class="range-red" id="slFast" min="0" max="1" step="0.05" value="0" />
@@ -472,7 +503,7 @@
 
         <div class="ctrl">
           <div class="ctrl-row">
-            <span data-i18n-html="lblNbt">地雷④b｜慢速 Border Traps (N<sub>bt</sub>) Stretch</span>
+            <span data-i18n-html="lblNbt">誤差 (4)b｜慢速 Border Traps (N<sub>bt</sub>) Stretch</span>
             <span class="ctrl-val warn" id="valNbt">0.0×10¹²</span>
           </div>
           <input type="range" class="range-red" id="slNbt" min="0" max="2.5" step="0.1" value="0" />
@@ -480,10 +511,10 @@
 
         <div class="ctrl">
           <div class="ctrl-row">
-            <span data-i18n-html="lblNoise">地雷⑤｜C<sub>HF</sub> 量測雜訊（RMS）</span>
+            <span data-i18n-html="lblNoise">誤差 (5)｜C<sub>HF</sub> 量測雜訊（RMS）</span>
             <span>
               <span class="ctrl-val warn" id="valNoise">0.00%</span>
-              <button class="mini-btn" id="btnReseed" data-i18n="btnReseed" type="button" style="margin-left:4px">重抽</button>
+              <button class="mini-btn" id="btnReseed" data-i18n="btnReseed" type="button" style="margin-left:4px">重新取樣</button>
             </span>
           </div>
           <input type="range" class="range-red" id="slNoise" min="0" max="0.60" step="0.02" value="0" />
@@ -493,11 +524,11 @@
       <!-- Group 3: Landmine 6 Gauge Invariance Live Proof -->
       <div class="gauge-card">
         <div class="panel-hd hd-purple" style="margin-bottom:5px;padding-bottom:5px;border-color:var(--purple-bd)">
-          <span data-i18n="hdGauge">地雷⑥｜Gauge Invariance 實時驗證</span>
-          <span id="gaugeBadge" style="font-size:11px;font-weight:800">原始配置</span>
+          <span data-i18n="hdGauge">誤差 (6)｜Gauge Invariance 數值驗證</span>
+          <span id="gaugeBadge" style="font-size:11px;font-weight:800">原始極性分佈</span>
         </div>
         <div style="font-size:11.6px;line-height:1.4" data-i18n-html="gaugeDesc">
-          點擊頂部「🎩 魔術師調包」將全部 Donor-like 換成 Acceptor-like 並令 Q<sub>f</sub> 同步 +qN<sub>swap</sub>：
+          啟用上方「極性置換測試」，將全數 Donor-like 陷阱置換為 Acceptor-like 並令 Q<sub>f</sub> 同步補償 +qN<sub>swap</sub>：
         </div>
         <div class="gauge-grid">
           <div class="gauge-stat">
@@ -517,7 +548,7 @@
             <div class="gs-v" id="gDiff" style="color:var(--green)">0.000 mV</div>
           </div>
         </div>
-        <div class="gauge-eq" data-i18n="gaugeEq">+q(1 − f) − (−q f) = +q（精確常數 → 曲線零像素變化！）</div>
+        <div class="gauge-eq" data-i18n="gaugeEq">+q(1 − f) − (−q f) = +q（精確常數 → C-V 曲線零偏移）</div>
       </div>
     </aside>
 
@@ -539,11 +570,11 @@
         </div>
         <div class="kpi">
           <div class="kpi-k" data-i18n="kpiErrLbl">全局失真狀態</div>
-          <div class="kpi-v green" id="kpiErr">吻合 (&lt;3%)</div>
+          <div class="kpi-v green" id="kpiErr">精準吻合</div>
         </div>
         <div class="diag-msg" id="diagBox">
-          <div class="diag-msg-title" id="diagTitle">教科書理想情境：Terman 水平 stretch-out 精準還原真實 D<sub>it</sub></div>
-          <div id="diagBody">當 doping profile、C<sub>ox</sub> 與 quantum confinement 皆精準已知且橫向均勻時，同一電容處的水平 stretch-out ΔV<sub>g</sub>(ψ<sub>s</sub>) 微分即可準確反推 D<sub>it</sub>。</div>
+          <div class="diag-msg-title" id="diagTitle">理想基準條件：Terman 水平 stretch-out 精確還原真實 D<sub>it</sub></div>
+          <div id="diagBody">當摻雜分佈、C<sub>ox</sub> 與 quantum confinement 均準確已知且元件橫向均勻時，同一電容處的水平 stretch-out ΔV<sub>g</sub>(ψ<sub>s</sub>) 微分即可準確萃取 D<sub>it</sub>。</div>
         </div>
       </div>
 
@@ -561,7 +592,7 @@
           </div>
           <div class="canvas-wrap"><canvas id="cvCanvas"></canvas></div>
           <div class="chart-note">
-            <span data-i18n-html="c1Note">原理：在同一電容值水平對齊（紅箭頭），查表得 ψ<sub>s</sub> 與水平 stretch-out ΔV<sub>g</sub> = V<sub>g,meas</sub> − V<sub>g,ideal</sub></span>
+            <span data-i18n-html="c1Note">原理：於同一電容值進行水平對齊（紅箭頭），對照出 ψ<sub>s</sub> 與水平 stretch-out ΔV<sub>g</sub> = V<sub>g,meas</sub> − V<sub>g,ideal</sub></span>
             <span id="cvReadout" style="font-family:var(--mono);font-weight:700;color:var(--ink)">ΔV<sub>g</sub> = -- V</span>
           </div>
         </div>
@@ -576,7 +607,7 @@
           </div>
           <div class="canvas-wrap"><canvas id="dvCanvas"></canvas></div>
           <div class="chart-note">
-            <span data-i18n-html="c2Note">斜率越陡 → D<sub>it</sub> = (C<sub>ox</sub>/q)·d(ΔV<sub>g</sub>)/dψ<sub>s</sub> 越大；斜率為負 → 炸出非物理負 D<sub>it</sub>！</span>
+            <span data-i18n-html="c2Note">斜率關係：D<sub>it</sub> = (C<sub>ox</sub>/q)·d(ΔV<sub>g</sub>)/dψ<sub>s</sub>；斜率為負時將產生非物理負值 D<sub>it</sub>。</span>
             <span id="dvReadout" style="font-family:var(--mono);font-weight:700;color:var(--green)">斜率 = --</span>
           </div>
         </div>
@@ -585,17 +616,17 @@
       <!-- Bottom Full-Width Chart 3 -->
       <div class="chart-card">
         <div class="chart-hd">
-          <span class="chart-title" data-i18n-html="c3Title">圖 3｜Terman 反推 D<sub>it,Terman</sub>(E) vs 真實 D<sub>it,true</sub>(E)（含負值禁區警示）</span>
+          <span class="chart-title" data-i18n-html="c3Title">圖 3｜Terman 萃取 D<sub>it,Terman</sub>(E) vs 真實 D<sub>it,true</sub>(E)（含非物理負值區間）</span>
           <div class="chart-legend">
             <span class="leg-item"><span class="leg-dash" style="border-color:#1D4ED8"></span><span data-i18n-html="c3LegTrue">真實 D<sub>it,true</sub>(E)</span></span>
-            <span class="leg-item"><span class="leg-line" style="background:#DC2626"></span><span data-i18n-html="c3LegExt">Terman 反推 D<sub>it,Terman</sub>(E)</span></span>
-            <span class="leg-item"><span class="leg-line" style="background:#FECACA;height:10px"></span><span data-i18n-html="c3LegNeg">負值非物理禁區 (D<sub>it</sub> &lt; 0)</span></span>
+            <span class="leg-item"><span class="leg-line" style="background:#DC2626"></span><span data-i18n-html="c3LegExt">Terman 萃取 D<sub>it,Terman</sub>(E)</span></span>
+            <span class="leg-item"><span class="leg-line" style="background:#FECACA;height:10px"></span><span data-i18n-html="c3LegNeg">非物理負值區間 (D<sub>it</sub> &lt; 0)</span></span>
           </div>
         </div>
         <div class="canvas-wrap"><canvas id="ditCanvas"></canvas></div>
         <div class="chart-note">
-          <span data-i18n-html="c3NoteL">能量座標：E<sub>t</sub> − E<sub>v</sub>（Si 禁帶 0 → 1.12 eV，中能隙 E<sub>i</sub> = 0.56 eV，體區 E<sub>F</sub> 隨 N<sub>D</sub> 標示）</span>
-          <span data-i18n-html="c3NoteR">現代元件評級：<strong>E<sub>t</sub> Tier B → C</strong> ｜ <strong>x Tier C</strong> ｜ <strong>斜率極性 Tier C</strong></span>
+          <span data-i18n-html="c3NoteL">能量座標：E<sub>t</sub> − E<sub>v</sub>（Si 禁帶 0 → 1.12 eV，中能隙 E<sub>i</sub> = 0.56 eV，體區 E<sub>F</sub> 隨 N<sub>D</sub> 變動）</span>
+          <span data-i18n-html="c3NoteR">現代元件鑑別評級：<strong>E<sub>t</sub> Tier B → C</strong> ｜ <strong>x Tier C</strong> ｜ <strong>斜率極性 Tier C</strong></span>
         </div>
       </div>
     </section>
@@ -604,57 +635,76 @@
   <!-- Interactive 6-Landmine Risk Table -->
   <section class="ref-section">
     <div class="ref-top">
-      <h2 data-i18n="refTitle">Terman's Method 六大致命地雷速查表（點擊任一列立即載入上方實驗室！）</h2>
+      <h2 data-i18n="refTitle">Terman's Method 六項系統誤差源與失效模式對照表（選取任一列可載入對應模擬條件）</h2>
       <span class="eq-chip">D<sub>it</sub>(ψ<sub>s</sub>) = (C<sub>ox</sub> / q) · d(ΔV<sub>g</sub>) / dψ<sub>s</sub> = (C<sub>ox</sub> / q)[(dψ<sub>s</sub>/dV<sub>g</sub>)<sup>−1</sup> − 1] − C<sub>s</sub>(ψ<sub>s</sub>) / q</span>
     </div>
     <table class="risk-table" id="riskTable">
       <thead>
         <tr>
-          <th style="width:195px" data-i18n="thName">地雷名稱</th>
+          <th style="width:195px" data-i18n="thName">誤差源名稱</th>
           <th style="width:110px" data-i18n="thImpact">鑑別衝擊</th>
-          <th data-i18n="thMech">背後物理／數學失效機制</th>
-          <th style="width:285px" data-i18n="thPrint">在上方圖表看到的典型指紋</th>
+          <th data-i18n="thMech">物理／數學失效機制</th>
+          <th style="width:285px" data-i18n="thPrint">圖表顯現特徵</th>
         </tr>
       </thead>
       <tbody>
         <tr data-preset="doping">
-          <td data-i18n-html="r1Name"><strong>① Doping Profile 誤差 (±10%)</strong></td>
-          <td><span class="tag-tier t-c" data-i18n="r1Tag">Tier C 崩潰</span></td>
-          <td data-i18n-html="r1Mech">Ideal C-V 高度依賴近表面 doping profile N(x)；熱氧化偏析或磊晶梯度只要差 5–10%，理想斜率與實測錯配即直接製造假峰或非物理負值。</td>
-          <td data-i18n-html="r1Print">真實 D<sub>it</sub> = 0 時，圖 3 仍出現大片<strong>負值禁區下墜</strong>（ΔN<sub>D</sub> &gt; 0）或假山峰（ΔN<sub>D</sub> &lt; 0）。</td>
+          <td data-i18n-html="r1Name"><strong>(1) 摻雜分佈誤差 (±10%)</strong></td>
+          <td><span class="tag-tier t-c" data-i18n="r1Tag">Tier C 失效</span></td>
+          <td data-i18n-html="r1Mech">Ideal C-V 高度依賴近表面 doping profile N(x)；熱氧化偏析或磊晶梯度產生 5–10% 偏差時，理想曲線斜率與實測錯配即導致表觀偽峰或非物理負值。</td>
+          <td data-i18n-html="r1Print">真實 D<sub>it</sub> = 0 時，圖 3 仍出現大範圍<strong>非物理負值區間</strong>（ΔN<sub>D</sub> &gt; 0）或表觀假性峰值（ΔN<sub>D</sub> &lt; 0）。</td>
         </tr>
         <tr data-preset="lateralQf">
-          <td data-i18n-html="r2Name"><strong>② Lateral Q<sub>f</sub> Non-Uniformity 偽裝</strong></td>
-          <td><span class="tag-tier t-c" data-i18n="r2Tag">100% 不可分</span></td>
-          <td data-i18n-html="r2Mech">大面積電容上不同微區因局域固定電荷錯位，面積平均 C̄(V<sub>g</sub>) = ∫C(V<sub>g</sub>−ΔV)P(ΔV)dΔV 造成平滑拉寬，數學上與 D<sub>it</sub> stretch-out 完全同形。</td>
-          <td data-i18n-html="r2Print">真實 D<sub>it</sub> = 0，圖 1 淡灰微區平均成平坦 stretch-out 曲線，圖 3 炸出<strong>酷似真實的高 D<sub>it</sub> 假峰</strong>！</td>
+          <td data-i18n-html="r2Name"><strong>(2) Lateral Q<sub>f</sub> 非均勻性混淆</strong></td>
+          <td><span class="tag-tier t-c" data-i18n="r2Tag">100% 不可分離</span></td>
+          <td data-i18n-html="r2Mech">大面積電容上不同微區因局域固定電荷造成 V<sub>FB</sub> 偏移，面積平均 C̄(V<sub>g</sub>) = ∫C(V<sub>g</sub>−ΔV)P(ΔV)dΔV 導致曲線平滑展寬，數學形式與 D<sub>it</sub> stretch-out 完全同構。</td>
+          <td data-i18n-html="r2Print">真實 D<sub>it</sub> = 0 時，圖 1 淡灰微區平均成展寬曲線，圖 3 解析出<strong>與真實介面態同形的表觀高 D<sub>it</sub> 假性峰值</strong>。</td>
         </tr>
         <tr data-preset="coxQm">
-          <td data-i18n-html="r3Name"><strong>③ 真 C<sub>ox</sub>、Quantum Confinement 與 Poly-Depletion</strong></td>
-          <td><span class="tag-tier t-c" data-i18n="r3Tag">累積側失真</span></td>
-          <td data-i18n-html="r3Mech">超薄閘氧若未計入三角形量子井暗層（quantum confinement z<sub>qm</sub> ≈ 0.5–1.5 nm）或 poly-depletion，或 C<sub>ox</sub> 估偏，高電容區水平對齊點即大幅漂移。</td>
-          <td data-i18n-html="r3Print">靠近導帶邊（高 ψ<sub>s</sub>）圖 2 曲線急彎，圖 3 近帶邊衝出巨大假尖峰或暴跌成負值。</td>
+          <td data-i18n-html="r3Name"><strong>(3) 真實 C<sub>ox</sub>、Quantum Confinement 與 Poly-Depletion</strong></td>
+          <td><span class="tag-tier t-c" data-i18n="r3Tag">累積區失真</span></td>
+          <td data-i18n-html="r3Mech">超薄閘極介電層若未計入量子限域效應（quantum confinement z<sub>qm</sub> ≈ 0.5–1.5 nm）或 poly-depletion，抑或 C<sub>ox</sub> 估算偏差，高電容區水平對齊點即產生顯著偏移。</td>
+          <td data-i18n-html="r3Print">靠近導帶邊（高 ψ<sub>s</sub>）圖 2 曲線急劇偏折，圖 3 近帶邊出現大幅表觀峰值或跌入負值。</td>
         </tr>
         <tr data-preset="fastSlow">
-          <td data-i18n-html="r4Name"><strong>④ Fast Band-Edge Traps ＋ 慢 Border Traps (N<sub>bt</sub>)</strong></td>
-          <td><span class="tag-tier t-c" data-i18n="r4Tag">雙向大雜燴</span></td>
-          <td data-i18n-html="r4Mech">近帶邊 fast band-edge traps 之 τ<sub>it</sub> 極短、連 1 MHz 都凍不住而混入 C<sub>HF</sub>（低估）；同時慢速 border traps (N<sub>bt</sub>) 跟著慢 DC 充放電一起造成額外 stretch-out（高估）。</td>
-          <td data-i18n-html="r4Print">圖 3 空乏中段<strong>系統性高估</strong>（混計 N<sub>bt</sub>），靠近導帶邊卻反常下墜低估。</td>
+          <td data-i18n-html="r4Name"><strong>(4) Fast Band-Edge Traps 與慢速 Border Traps (N<sub>bt</sub>)</strong></td>
+          <td><span class="tag-tier t-c" data-i18n="r4Tag">雙向混疊偏差</span></td>
+          <td data-i18n-html="r4Mech">近帶邊 fast band-edge traps 之 τ<sub>it</sub> 極短，於 1 MHz 下仍產生響應並計入 C<sub>HF</sub>（導致低估）；同時慢速 border traps (N<sub>bt</sub>) 隨慢速 DC 掃描充放電造成額外 stretch-out（導致高估）。</td>
+          <td data-i18n-html="r4Print">圖 3 空乏中段呈現<strong>系統性高估</strong>（混計 N<sub>bt</sub>），靠近導帶邊則因響應混入而異常低估。</td>
         </tr>
         <tr data-preset="noise">
-          <td data-i18n-html="r5Name"><strong>⑤ Numerical Differentiation Noise 放大</strong></td>
-          <td><span class="tag-tier t-b" data-i18n="r5Tag">下限 ≳10¹¹</span></td>
-          <td data-i18n-html="r5Mech">Terman 必須對 ΔV<sub>g</sub>(ψ<sub>s</sub>) 做數值微分，儀器僅 0.2%–0.5% 的電容微小雜訊經 numerical differentiation noise 放大數十倍。</td>
-          <td data-i18n-html="r5Print">圖 1 曲線肉眼幾乎光滑，圖 3 反推曲線卻<strong>瞬間炸成正負震盪刺蝟</strong>！</td>
+          <td data-i18n-html="r5Name"><strong>(5) Numerical Differentiation Noise 放大效應</strong></td>
+          <td><span class="tag-tier t-b" data-i18n="r5Tag">解析下限 ≳10¹¹</span></td>
+          <td data-i18n-html="r5Mech">Terman 法須對 ΔV<sub>g</sub>(ψ<sub>s</sub>) 執行數值微分；量測系統僅 0.2%–0.5% 的微小電容雜訊經 numerical differentiation noise 放大數十倍。</td>
+          <td data-i18n-html="r5Print">圖 1 曲線外觀仍近乎平滑，圖 3 萃取結果則出現<strong>劇烈正負高頻振盪</strong>。</td>
         </tr>
         <tr data-preset="gauge">
-          <td data-i18n-html="r6Name"><strong>⑥ 絕對 ΔV<sub>g</sub> Gauge Invariance</strong></td>
-          <td><span class="tag-tier t-c" data-i18n="r6Tag">極性全盲</span></td>
-          <td data-i18n-html="r6Mech">因 +q(1−f) − (−qf) = +q 為常數，只要 Q<sub>f</sub> 未知，把 N 個 Donor-like 換成 Acceptor-like 並把 Q<sub>f</sub> 加 +qN，全曲線 100% 不變；即便 Q<sub>f</sub>=0 也須額外假設 charge neutrality level (CNL) 兩側無重疊。</td>
-          <td data-i18n-html="r6Print">點擊「🎩 魔術師調包」後，左側帳面極性翻轉，但圖 1–3 所有曲線<strong>零像素不動</strong>！</td>
+          <td data-i18n-html="r6Name"><strong>(6) 絕對 ΔV<sub>g</sub> Gauge Invariance</strong></td>
+          <td><span class="tag-tier t-c" data-i18n="r6Tag">極性無法鑑別</span></td>
+          <td data-i18n-html="r6Mech">因 +q(1−f) − (−qf) = +q 為常數，當 Q<sub>f</sub> 未知時，將 N 個 Donor-like 置換為 Acceptor-like 並將 Q<sub>f</sub> 增加 +qN，全段 C-V 曲線完全不變；即便 Q<sub>f</sub> = 0 亦須額外假設 charge neutrality level (CNL) 兩側無能態重疊。</td>
+          <td data-i18n-html="r6Print">啟用「極性置換測試」後，左側陷阱極性完全反轉，但圖 1–3 所有曲線<strong>保持零像素位移</strong>。</td>
         </tr>
       </tbody>
     </table>
+  </section>
+
+  <!-- Model Assumptions & Scope Note -->
+  <section class="assumptions-section" id="assumptionsSection">
+    <div class="assumptions-top">
+      <h2 data-i18n="assumpTitle">物理模型假設與適用範圍</h2>
+      <span class="assumptions-badge" data-i18n="assumpBadge">1D 半經典靜電模型</span>
+    </div>
+    <div class="assumptions-grid">
+      <div class="assumption-item" data-i18n-html="assump1">
+        <strong>(a) Brews–Lindner 高頻靜電與量子暗層近似：</strong>採用一維古典 Maxwell–Boltzmann 體區統計之精確 Kingston–Neustadter 空間電荷與 Brews–Lindner 恆定反轉電荷高頻電容積分（於深強反轉極小值以下維持單調飽和平台以利數值反演），並串聯可選恆定有效量子暗層質心電容 <code>C<sub>qm</sub> = ε<sub>Si</sub> / Z<sub>QM</sub></code>（<code>Z<sub>QM</sub> = 0.6 nm</code>），未計入偏壓相依三角位勢井量子化與多晶矽空乏修正。
+      </div>
+      <div class="assumption-item" data-i18n-html="assump2">
+        <strong>(b) 平衡態直流陷阱電荷積分：</strong>介面陷阱電荷 <code>Q<sub>it</sub>(ψ<sub>s</sub>)</code> 係於熱平衡 Fermi–Dirac 分佈下依表面位勢直接積分求得，慢速邊界陷阱 <code>N<sub>bt</sub></code> 亦以準平衡線性拉伸電荷近似，未納入掃描速率相依之非平衡暫態充放電遲滯（sweep hysteresis）。
+      </div>
+      <div class="assumption-item" data-i18n-html="assump3">
+        <strong>(c) 近帶邊快態單一截止權重近似：</strong>誤差 (4)a 之未凍結近帶邊快態高頻響應採用單一截止權重因子 <code>r<sub>AC</sub></code> 疊加於 <code>C<sub>s,HF</sub></code>，用以簡化示範高頻電容混入與淺能階低估效應，並非完整連續能態 SRH 導納積分模型。
+      </div>
+    </div>
   </section>
 </main>
 
@@ -794,25 +844,109 @@
     return -sgn * ((Math.SQRT2 * EPS_SI * VT) / LD) * F;
   }
 
-  // Exact smooth HF semiconductor capacitance C_s,HF(psi_s) [F/cm^2] for n-type Si
-  // Strictly monotonic across depletion -> accumulation, smooth saturation at strong inversion C_d,min
-  function calcCsHF(psi, Nd) {
-    const phiB = VT * Math.log(Nd / NI);
-    const uB = phiB / VT;
-    const LD = Math.sqrt((EPS_SI * VT) / (Q * Nd));
+  function safeExp(x) {
+    if (x > 160) return Math.exp(160);
+    if (x < -160) return 0;
+    return Math.exp(x);
+  }
+
+  // Poisson-Boltzmann F(u, gamma) for n-type Si (u = psi_s / VT, gamma = (NI / Nd)^2)
+  function F_pb(u, gamma) {
+    const val = (safeExp(u) - u - 1) + gamma * (safeExp(-u) + u - 1);
+    return Math.sqrt(Math.max(0, val));
+  }
+
+  // Exact equilibrium LF semiconductor capacitance C_s,LF(psi_s) [F/cm^2]
+  function calcCsLF(psi, LD, gamma) {
     const u = psi / VT;
-    // Soft-clamp at strong inversion u_inv = -2 * uB so minority carriers stay frozen at HF
-    const uInv = -2 * uB;
-    const beta = 0.7;
-    const diff = u - uInv;
-    const softPlus = diff > 30 ? diff : (diff < -30 ? 0 : Math.log(1 + Math.exp(beta * diff)) / beta);
-    const uEff = uInv + softPlus;
-    if (Math.abs(uEff) < 1e-4) {
-      return EPS_SI / LD; // exact flatband capacitance C_FB
+    if (Math.abs(u) < 1e-4) {
+      return (EPS_SI / LD) * Math.sqrt(1 + gamma);
     }
-    const eu = uEff > 35 ? Math.exp(35) : Math.exp(uEff);
-    const denom = Math.sqrt(Math.max(1e-18, eu - uEff - 1));
-    return (EPS_SI / (Math.SQRT2 * LD)) * (Math.abs(eu - 1) / denom);
+    const F = F_pb(u, gamma);
+    const num = Math.abs((safeExp(u) - 1) - gamma * (safeExp(-u) - 1));
+    return (EPS_SI / (Math.SQRT2 * LD)) * (num / Math.max(F, 1e-18));
+  }
+
+  // Raw Brews-Lindner constant-inversion-charge HF capacitance (delta Q_inv = 0)
+  function rawBrewsLindnerCsHF(psi, Nd) {
+    const LD = Math.sqrt((EPS_SI * VT) / (Q * Nd));
+    const gamma = (NI / Nd) * (NI / Nd);
+    const u = psi / VT;
+    if (u >= -4.0) {
+      return calcCsLF(psi, LD, gamma);
+    }
+    const U = -u; // > 4
+    const F_u = F_pb(u, gamma);
+    const expU = safeExp(U);
+    const minorityTerm = gamma * (expU - 1);
+    if (minorityTerm < 1e-5) {
+      return calcCsLF(psi, LD, gamma);
+    }
+    // 160-point composite Simpson quadrature over y in [0, U] for hole quasi-Fermi shift
+    const N = 160;
+    const dy = U / N;
+    let integral = 0;
+    for (let i = 0; i <= N; i++) {
+      const y = i * dy;
+      let integrand = 0;
+      if (y > 1e-5) {
+        const Fy = F_pb(-y, gamma);
+        const ey = safeExp(y);
+        const depPart = safeExp(-y) + y - 1;
+        const invPart = gamma * (ey - y - 1);
+        integrand = (ey - 1) * (depPart + 0.5 * invPart) / Math.max(Fy * Fy * Fy, 1e-24);
+      }
+      const w = (i === 0 || i === N) ? 1 : (i % 2 === 1 ? 4 : 2);
+      integral += w * integrand;
+    }
+    integral *= dy / 3;
+
+    const dQs_du_norm = (1 - safeExp(u) + gamma * (expU - 1)) / F_u;
+    const dQs_dxi_norm = gamma * (expU - U - 1) / F_u;
+    const dQinv_dU_norm = gamma * (expU - 1) / F_u;
+    const dQinv_dxi_norm = gamma * integral;
+    const ratio = dQinv_dxi_norm > 1e-24 ? (dQinv_dU_norm / dQinv_dxi_norm) : 0;
+    const csNorm = Math.max(1e-4, dQs_du_norm - dQs_dxi_norm * ratio);
+    return (EPS_SI / (Math.SQRT2 * LD)) * csNorm;
+  }
+
+  const hfMinCache = new Map();
+  function getHfMinimum(Nd) {
+    if (hfMinCache.has(Nd)) return hfMinCache.get(Nd);
+    if (hfMinCache.size > 64) hfMinCache.clear();
+    const phiB = VT * Math.log(Nd / NI);
+    let a = -2 * phiB - 0.25;
+    let b = -2 * phiB - 0.05;
+    const phi = (Math.sqrt(5) - 1) / 2;
+    let x1 = b - phi * (b - a);
+    let x2 = a + phi * (b - a);
+    let f1 = rawBrewsLindnerCsHF(x1, Nd);
+    let f2 = rawBrewsLindnerCsHF(x2, Nd);
+    for (let it = 0; it < 32; it++) {
+      if (f1 < f2) {
+        b = x2; x2 = x1; f2 = f1;
+        x1 = b - phi * (b - a); f1 = rawBrewsLindnerCsHF(x1, Nd);
+      } else {
+        a = x1; x1 = x2; f1 = f2;
+        x2 = a + phi * (b - a); f2 = rawBrewsLindnerCsHF(x2, Nd);
+      }
+    }
+    const psi0 = 0.5 * (a + b);
+    const c0 = rawBrewsLindnerCsHF(psi0, Nd);
+    const res = { psi0, c0 };
+    hfMinCache.set(Nd, res);
+    return res;
+  }
+
+  // Exact Brews-Lindner HF semiconductor capacitance C_s,HF(psi_s) [F/cm^2] for n-type Si
+  // Exact C_s,LF for u >= -4.0; constant-inversion-charge Simpson quadrature for u < -4.0,
+  // with a monotonic saturation floor below the deep-inversion minimum for invertCIdeal().
+  function calcCsHF(psi, Nd) {
+    const { psi0, c0 } = getHfMinimum(Nd);
+    if (psi < psi0) {
+      return c0 * (1 - 1e-4 * Math.tanh((psi0 - psi) / 0.05));
+    }
+    return rawBrewsLindnerCsHF(psi, Nd);
   }
 
   // Total ideal HF capacitance C_ideal(psi) [F/cm^2] given Cox, Nd, includeQm
@@ -1105,57 +1239,57 @@
   // ===================== BILINGUAL I18N DICTIONARY & SYNC =====================
   const I18N = {
     zh: {
-      pageTitle: "Lab 3｜Terman's Method 原理與六大地雷爆破互動實驗室",
+      pageTitle: "Lab 3｜Terman's Method 原理與六項系統誤差源模擬分析",
       navAria: "MOSCAP 互動實驗室導覽",
-      navBrand: "MOSCAP 互動物理實驗室套件",
-      navHub: "總入口 Hub",
+      navBrand: "MOSCAP 元件物理互動分析模組",
+      navHub: "主導覽 Hub",
       navLab1: "Lab 1｜High-Low & Berglund",
       navLab2: "Lab 2｜Conductance 電導法",
       navLab3: "Lab 3｜Terman's Method",
       navLab4: "Lab 4｜C-V Frequency Dispersion",
       navLab5: "Lab 5｜雙頻校正",
       heroBadge: "Lab 3｜Terman's Method (1962)",
-      heroH1: "高頻 C-V Stretch-Out 法原理與六大地雷實境爆破",
+      heroH1: "高頻 C-V Stretch-Out 法原理與六項誤差源解析",
       heroSub: "n-type Si MOSCAP（ψ<sub>s</sub> &gt; 0 向下彎曲累積 ｜ C<sub>it</sub> = q D<sub>it</sub>）",
-      presetLbl: "情境：",
-      pIdeal: "① 教科書理想",
-      pDoping: "② Doping +10%（炸負 D<sub>it</sub>）",
-      pDopingNeg: "②b Doping −10%（造假峰）",
-      pLateralQf: "③ Lateral Q<sub>f</sub> 偽裝",
-      pCoxQm: "④ C<sub>ox</sub>／Quantum 誤差",
-      pFastSlow: "⑤ 快態＋慢 N<sub>bt</sub>",
-      pNoise: "⑥ 微分雜訊刺蝟",
-      magicBtnOff: "🎩 魔術師調包：驗證 Gauge Invariance",
-      magicBtnOn: "🎩 還原原始 Donor/Acceptor 配置",
-      magicBtnTitle: "將全數 Donor-like 調包成 Acceptor-like 並把 Q_f 同步 +qN",
-      hdDevice: "真實元件與幾何對齊游標",
-      btnResetIdeal: "重設理想",
-      lblPsi: "探測表面位勢 ψ<sub>s</sub>*（可點圖拖移）",
-      lblNd: "真實基板 Doping N<sub>D,true</sub>",
+      presetLbl: "測試條件：",
+      pIdeal: "(1) 理想基準",
+      pDoping: "(2)a N<sub>D</sub> +10%（負 D<sub>it</sub>）",
+      pDopingNeg: "(2)b N<sub>D</sub> −10%（表觀假峰）",
+      pLateralQf: "(3) Lateral Q<sub>f</sub> 不均勻",
+      pCoxQm: "(4) C<sub>ox</sub>／QM 誤差",
+      pFastSlow: "(5) 快態＋慢速 N<sub>bt</sub>",
+      pNoise: "(6) 微分雜訊放大",
+      magicBtnOff: "極性置換測試：驗證 Gauge Invariance",
+      magicBtnOn: "還原原始 Donor/Acceptor 分佈",
+      magicBtnTitle: "將全數 Donor-like 陷阱置換為 Acceptor-like 並同步補償 Q_f (+qN)",
+      hdDevice: "真實元件參數與對齊游標",
+      btnResetIdeal: "重設基準",
+      lblPsi: "探測表面位勢 ψ<sub>s</sub>*（可於圖表調整）",
+      lblNd: "真實基板摻雜濃度 N<sub>D,true</sub>",
       lblEot: "真實等效氧化層厚度 EOT",
-      lblDit: "真實介面陷阱強度 D<sub>it,true</sub>",
-      lblQf: "固定電荷密度 Q<sub>f</sub> / q",
-      hdPitfalls: "六大地雷爆破旋鈕（Ideal C-V 偏差）",
-      zeroIdeal: "歸零＝理想",
-      lblNdErr: "地雷①｜假設 Doping 誤差 ΔN<sub>D</sub>",
-      lblLatQf: "地雷②｜Lateral Q<sub>f</sub> 起伏 σ<sub>VFB</sub>",
-      lblCoxErr: "地雷③｜假設 C<sub>ox</sub> 估算誤差",
+      lblDit: "真實介面陷阱密度 D<sub>it,true</sub>",
+      lblQf: "固定氧化層電荷密度 Q<sub>f</sub> / q",
+      hdPitfalls: "六項系統誤差源（Ideal C-V 偏差）",
+      zeroIdeal: "歸零＝無偏差",
+      lblNdErr: "誤差 (1)｜假設摻雜偏差 ΔN<sub>D</sub>",
+      lblLatQf: "誤差 (2)｜Lateral Q<sub>f</sub> 變異 σ<sub>VFB</sub>",
+      lblCoxErr: "誤差 (3)｜假設 C<sub>ox</sub> 估算偏差",
       lblIgnoreQm: "忽略 Quantum Confinement（z<sub>qm</sub>=0.6 nm）",
-      lblFast: "地雷④a｜凍不住 Fast Band-Edge Traps",
-      lblNbt: "地雷④b｜慢速 Border Traps (N<sub>bt</sub>) Stretch",
-      lblNoise: "地雷⑤｜C<sub>HF</sub> 量測雜訊（RMS）",
-      btnReseed: "重抽",
+      lblFast: "誤差 (4)a｜Fast Band-Edge Traps 響應混入",
+      lblNbt: "誤差 (4)b｜慢速 Border Traps (N<sub>bt</sub>) Stretch",
+      lblNoise: "誤差 (5)｜C<sub>HF</sub> 量測雜訊（RMS）",
+      btnReseed: "重新取樣",
       fastOff: "關閉",
-      fastFollow: pct => `${pct}% 漏跟`,
-      hdGauge: "地雷⑥｜Gauge Invariance 實時驗證",
-      gaugeOrig: "原始配置",
-      gaugeSwapped: "已調包（極性全反）",
-      gaugeDesc: "點擊頂部「🎩 魔術師調包」將全部 Donor-like 換成 Acceptor-like 並令 Q<sub>f</sub> 同步 +qN<sub>swap</sub>：",
+      fastFollow: pct => `${pct}% 響應`,
+      hdGauge: "誤差 (6)｜Gauge Invariance 數值驗證",
+      gaugeOrig: "原始極性分佈",
+      gaugeSwapped: "已置換（極性反轉）",
+      gaugeDesc: "啟用上方「極性置換測試」，將全數 Donor-like 陷阱置換為 Acceptor-like 並令 Q<sub>f</sub> 同步補償 +qN<sub>swap</sub>：",
       gsDonor: "Donor-like 總數 N<sub>D,t</sub>",
       gsAccep: "Acceptor-like 總數 N<sub>A,t</sub>",
       gsQf: "有效固定電荷 Q<sub>f,eff</sub>/q",
       gsDiff: "C<sub>HF</sub>(V<sub>g</sub>) 最大位移",
-      gaugeEq: "+q(1 − f) − (−q f) = +q（精確常數 → 曲線零像素變化！）",
+      gaugeEq: "+q(1 − f) − (−q f) = +q（精確常數 → C-V 曲線零偏移）",
       kpiELbl: "游標能階 E<sub>Fs</sub> − E<sub>v</sub>",
       kpiTrueLbl: "游標處真實 D<sub>it,true</sub>",
       kpiEstLbl: "Terman 反推 D<sub>it</sub>",
@@ -1165,90 +1299,95 @@
       c1LegMeas: "實測 C<sub>HF</sub>",
       c1LegPatch: "Lateral Q<sub>f</sub> 微區",
       c1LegDv: "Stretch-Out ΔV<sub>g</sub>",
-      c1Note: "原理：在同一電容值水平對齊（紅箭頭），查表得 ψ<sub>s</sub> 與水平 stretch-out ΔV<sub>g</sub> = V<sub>g,meas</sub> − V<sub>g,ideal</sub>",
+      c1Note: "原理：於同一電容值進行水平對齊（紅箭頭），對照出 ψ<sub>s</sub> 與水平 stretch-out ΔV<sub>g</sub> = V<sub>g,meas</sub> − V<sub>g,ideal</sub>",
       c1AxisX: "閘極電壓 Vg (V)（反轉 → 空乏 → 累積）",
       c1AxisY: "歸一化電容 C / Cox",
       c2Title: "圖 2｜水平偏移 ΔV<sub>g</sub>(ψ<sub>s</sub>) 與局部切線斜率",
       c2LegTan: "游標切線 d(ΔV<sub>g</sub>)/dψ<sub>s</sub>",
-      c2Note: "斜率越陡 → D<sub>it</sub> = (C<sub>ox</sub>/q)·d(ΔV<sub>g</sub>)/dψ<sub>s</sub> 越大；斜率為負 → 炸出非物理負 D<sub>it</sub>！",
+      c2Note: "斜率關係：D<sub>it</sub> = (C<sub>ox</sub>/q)·d(ΔV<sub>g</sub>)/dψ<sub>s</sub>；斜率為負時將產生非物理負值 D<sub>it</sub>。",
       c2AxisX: "表面位勢 ψs (V)（空乏 ψs < 0 → 累積 ψs > 0）",
       c2AxisY: "水平偏移 ΔVg (V)",
       slopeLbl: s => `斜率 = ${s} V/V`,
-      c3Title: "圖 3｜Terman 反推 D<sub>it,Terman</sub>(E) vs 真實 D<sub>it,true</sub>(E)（含負值禁區警示）",
+      c3Title: "圖 3｜Terman 萃取 D<sub>it,Terman</sub>(E) vs 真實 D<sub>it,true</sub>(E)（含非物理負值區間）",
       c3LegTrue: "真實 D<sub>it,true</sub>(E)",
-      c3LegExt: "Terman 反推 D<sub>it,Terman</sub>(E)",
-      c3LegNeg: "負值非物理禁區 (D<sub>it</sub> &lt; 0)",
-      c3NoteL: "能量座標：E<sub>t</sub> − E<sub>v</sub>（Si 禁帶 0 → 1.12 eV，中能隙 E<sub>i</sub> = 0.56 eV，體區 E<sub>F</sub> 隨 N<sub>D</sub> 標示）",
-      c3NoteR: "現代元件評級：<strong>E<sub>t</sub> Tier B → C</strong> ｜ <strong>x Tier C</strong> ｜ <strong>斜率極性 Tier C</strong>",
-      c3NegWarn: "非物理負值禁區（Dit < 0 → Ideal C-V 模型失準或微分雜訊爆破！）",
+      c3LegExt: "Terman 萃取 D<sub>it,Terman</sub>(E)",
+      c3LegNeg: "非物理負值區間 (D<sub>it</sub> &lt; 0)",
+      c3NoteL: "能量座標：E<sub>t</sub> − E<sub>v</sub>（Si 禁帶 0 → 1.12 eV，中能隙 E<sub>i</sub> = 0.56 eV，體區 E<sub>F</sub> 隨 N<sub>D</sub> 變動）",
+      c3NoteR: "現代元件鑑別評級：<strong>E<sub>t</sub> Tier B → C</strong> ｜ <strong>x Tier C</strong> ｜ <strong>斜率極性 Tier C</strong>",
+      c3NegWarn: "非物理負值區間（Dit < 0 → Ideal C-V 模型失配或微分雜訊放大）",
       c3Midgap: "中能隙 Ei (0.56 eV)",
       c3AxisX: "禁帶能階位置 Et − Ev (eV)（靠價帶 ← 中能隙 0.56 eV → 靠導帶 Ec = 1.12 eV）",
       c3AxisY: "Dit (×10¹² cm⁻²eV⁻¹)",
-      refTitle: "Terman's Method 六大致命地雷速查表（點擊任一列立即載入上方實驗室！）",
-      thName: "地雷名稱",
+      refTitle: "Terman's Method 六項系統誤差源與失效模式對照表（選取任一列可載入對應模擬條件）",
+      thName: "誤差源名稱",
       thImpact: "鑑別衝擊",
-      thMech: "背後物理／數學失效機制",
-      thPrint: "在上方圖表看到的典型指紋",
-      r1Name: "<strong>① Doping Profile 誤差 (±10%)</strong>",
-      r1Tag: "Tier C 崩潰",
-      r1Mech: "Ideal C-V 高度依賴近表面 doping profile N(x)；熱氧化偏析或磊晶梯度只要差 5–10%，理想斜率與實測錯配即直接製造假峰或非物理負值。",
-      r1Print: "真實 D<sub>it</sub> = 0 時，圖 3 仍出現大片<strong>負值禁區下墜</strong>（ΔN<sub>D</sub> &gt; 0）或假山峰（ΔN<sub>D</sub> &lt; 0）。",
-      r2Name: "<strong>② Lateral Q<sub>f</sub> Non-Uniformity 偽裝</strong>",
-      r2Tag: "100% 不可分",
-      r2Mech: "大面積電容上不同微區因局域固定電荷錯位，面積平均 C̄(V<sub>g</sub>) = ∫C(V<sub>g</sub>−ΔV)P(ΔV)dΔV 造成平滑拉寬，數學上與 D<sub>it</sub> stretch-out 完全同形。",
-      r2Print: "真實 D<sub>it</sub> = 0，圖 1 淡灰微區平均成平坦 stretch-out 曲線，圖 3 炸出<strong>酷似真實的高 D<sub>it</sub> 假峰</strong>！",
-      r3Name: "<strong>③ 真 C<sub>ox</sub>、Quantum Confinement 與 Poly-Depletion</strong>",
-      r3Tag: "累積側失真",
-      r3Mech: "超薄閘氧若未計入三角形量子井暗層（quantum confinement z<sub>qm</sub> ≈ 0.5–1.5 nm）或 poly-depletion，或 C<sub>ox</sub> 估偏，高電容區水平對齊點即大幅漂移。",
-      r3Print: "靠近導帶邊（高 ψ<sub>s</sub>）圖 2 曲線急彎，圖 3 近帶邊衝出巨大假尖峰或暴跌成負值。",
-      r4Name: "<strong>④ Fast Band-Edge Traps ＋ 慢 Border Traps (N<sub>bt</sub>)</strong>",
-      r4Tag: "雙向大雜燴",
-      r4Mech: "近帶邊 fast band-edge traps 之 τ<sub>it</sub> 極短、連 1 MHz 都凍不住而混入 C<sub>HF</sub>（低估）；同時慢速 border traps (N<sub>bt</sub>) 跟著慢 DC 充放電一起造成額外 stretch-out（高估）。",
-      r4Print: "圖 3 空乏中段<strong>系統性高估</strong>（混計 N<sub>bt</sub>），靠近導帶邊卻反常下墜低估。",
-      r5Name: "<strong>⑤ Numerical Differentiation Noise 放大</strong>",
-      r5Tag: "下限 ≳10¹¹",
-      r5Mech: "Terman 必須對 ΔV<sub>g</sub>(ψ<sub>s</sub>) 做數值微分，儀器僅 0.2%–0.5% 的電容微小雜訊經 numerical differentiation noise 放大數十倍。",
-      r5Print: "圖 1 曲線肉眼幾乎光滑，圖 3 反推曲線卻<strong>瞬間炸成正負震盪刺蝟</strong>！",
-      r6Name: "<strong>⑥ 絕對 ΔV<sub>g</sub> Gauge Invariance</strong>",
-      r6Tag: "極性全盲",
-      r6Mech: "因 +q(1−f) − (−qf) = +q 為常數，只要 Q<sub>f</sub> 未知，把 N 個 Donor-like 換成 Acceptor-like 並把 Q<sub>f</sub> 加 +qN，全曲線 100% 不變；即便 Q<sub>f</sub>=0 也須額外假設 charge neutrality level (CNL) 兩側無重疊。",
-      r6Print: "點擊「🎩 魔術師調包」後，左側帳面極性翻轉，但圖 1–3 所有曲線<strong>零像素不動</strong>！",
+      thMech: "物理／數學失效機制",
+      thPrint: "圖表顯現特徵",
+      r1Name: "<strong>(1) 摻雜分佈誤差 (±10%)</strong>",
+      r1Tag: "Tier C 失效",
+      r1Mech: "Ideal C-V 高度依賴近表面 doping profile N(x)；熱氧化偏析或磊晶梯度產生 5–10% 偏差時，理想曲線斜率與實測錯配即導致表觀偽峰或非物理負值。",
+      r1Print: "真實 D<sub>it</sub> = 0 時，圖 3 仍出現大範圍<strong>非物理負值區間</strong>（ΔN<sub>D</sub> &gt; 0）或表觀假性峰值（ΔN<sub>D</sub> &lt; 0）。",
+      r2Name: "<strong>(2) Lateral Q<sub>f</sub> 非均勻性混淆</strong>",
+      r2Tag: "100% 不可分離",
+      r2Mech: "大面積電容上不同微區因局域固定電荷造成 V<sub>FB</sub> 偏移，面積平均 C̄(V<sub>g</sub>) = ∫C(V<sub>g</sub>−ΔV)P(ΔV)dΔV 導致曲線平滑展寬，數學形式與 D<sub>it</sub> stretch-out 完全同構。",
+      r2Print: "真實 D<sub>it</sub> = 0 時，圖 1 淡灰微區平均成展寬曲線，圖 3 解析出<strong>與真實介面態同形的表觀高 D<sub>it</sub> 假性峰值</strong>。",
+      r3Name: "<strong>(3) 真實 C<sub>ox</sub>、Quantum Confinement 與 Poly-Depletion</strong>",
+      r3Tag: "累積區失真",
+      r3Mech: "超薄閘極介電層若未計入量子限域效應（quantum confinement z<sub>qm</sub> ≈ 0.5–1.5 nm）或 poly-depletion，抑或 C<sub>ox</sub> 估算偏差，高電容區水平對齊點即產生顯著偏移。",
+      r3Print: "靠近導帶邊（高 ψ<sub>s</sub>）圖 2 曲線急劇偏折，圖 3 近帶邊出現大幅表觀峰值或跌入負值。",
+      r4Name: "<strong>(4) Fast Band-Edge Traps 與慢速 Border Traps (N<sub>bt</sub>)</strong>",
+      r4Tag: "雙向混疊偏差",
+      r4Mech: "近帶邊 fast band-edge traps 之 τ<sub>it</sub> 極短，於 1 MHz 下仍產生響應並計入 C<sub>HF</sub>（導致低估）；同時慢速 border traps (N<sub>bt</sub>) 隨慢速 DC 掃描充放電造成額外 stretch-out（導致高估）。",
+      r4Print: "圖 3 空乏中段呈現<strong>系統性高估</strong>（混計 N<sub>bt</sub>），靠近導帶邊則因響應混入而異常低估。",
+      r5Name: "<strong>(5) Numerical Differentiation Noise 放大效應</strong>",
+      r5Tag: "解析下限 ≳10¹¹",
+      r5Mech: "Terman 法須對 ΔV<sub>g</sub>(ψ<sub>s</sub>) 執行數值微分；量測系統僅 0.2%–0.5% 的微小電容雜訊經 numerical differentiation noise 放大數十倍。",
+      r5Print: "圖 1 曲線外觀仍近乎平滑，圖 3 萃取結果則出現<strong>劇烈正負高頻振盪</strong>。",
+      r6Name: "<strong>(6) 絕對 ΔV<sub>g</sub> Gauge Invariance</strong>",
+      r6Tag: "極性無法鑑別",
+      r6Mech: "因 +q(1−f) − (−qf) = +q 為常數，當 Q<sub>f</sub> 未知時，將 N 個 Donor-like 置換為 Acceptor-like 並將 Q<sub>f</sub> 增加 +qN，全段 C-V 曲線完全不變；即便 Q<sub>f</sub> = 0 亦須額外假設 charge neutrality level (CNL) 兩側無能態重疊。",
+      r6Print: "啟用「極性置換測試」後，左側陷阱極性完全反轉，但圖 1–3 所有曲線<strong>保持零像素位移</strong>。",
       diag: {
         swapErr: "零差異 (0 mV)",
-        swapTitle: "地雷⑥ 驗證成功：魔術師調包 Donor-like → Acceptor-like 後，C_HF 曲線零像素不動！",
-        swapBody: nD => `全數 ${nD}×10¹² cm⁻² Donor-like 陷阱被換成 Acceptor-like 並把 Qf 補上 +qN 後，+q(1−f)−(−qf)=+q 精確抵消——驗證 gauge invariance：Qf 未知時任何純靜電偏移皆分不出極性！`,
-        noiseErr: "微分雜訊爆炸",
-        noiseTitle: pct => `地雷⑤ 爆破：僅 ${pct}% 電容雜訊，經 numerical differentiation noise 即炸成正負刺蝟！`,
-        noiseBody: "圖 1 的實測 C-V 肉眼幾乎完全平滑，但因 Terman 須求 d(ΔVg)/dψs，微小雜訊被劇烈放大至數個 10¹¹ cm⁻²eV⁻¹（這也是 Terman 實用下限僅 ≳10¹¹ 的根本原因）。",
-        lat0Err: "假 Dit 偽裝！",
-        lat0Title: (mv, peak) => `地雷② 爆破：真實 Dit = 0，lateral Qf non-uniformity（σ = ${mv} mV）卻偽造出 ${peak} 假峰！`,
-        lat0Body: "圖 1 淡灰線是各微區各自理想陡峭的曲線，面積平均後變成平滑 stretch-out——在數學上與真實介面陷阱 100% 無法區分，Terman 全盤誤判成高 Dit！",
-        negErr: "非物理負值！",
-        negTitleNd: (pct, minV) => `地雷① 爆破：假設 doping profile 高估 +${pct}%（Cs,model > Cs,true），圖 3 炸出非物理負 Dit（低至 ${minV}）！`,
-        negTitleOther: "Ideal C-V 失準爆破：反推曲線掉入非物理負值禁區（Dit < 0）！",
-        negBody: "因 Dit,Terman = Dit,true + (Cs,true − Cs,model)/q，當假設 ND 偏高使 ideal C-V 電容過大時，斜率反轉直接吐出荒謬的負值 Dit！",
-        ndErr: "Doping 造假峰！",
-        ndTitle: (pct, peak) => `地雷① 爆破：假設 doping profile 低估 ${pct}%（Cs,model < Cs,true），真實 Dit = 0 卻憑空造出 ${peak} 假山峰！`,
-        ndBody: "假設 ND 偏低使 ideal C-V 之 Cs 過小，真實元件較大的電容水平 stretch-out 全被 Terman 誤計為虛假介面陷阱！",
-        coxErr: "累積區嚴重失真",
-        coxTitle: "地雷③ 爆破：Cox 估算誤差或忽略 quantum confinement（0.6 nm 暗層）導致近帶邊大暴走！",
-        coxBody: "超薄閘氧中 quantum confinement 與 poly-depletion 使真實累積電容低於經典公式；一旦 ideal C-V 未含量子修正或 Cox 估偏，高電容區水平對齊點徹底失準。",
-        fsErr: "雙向混疊失真",
-        fsTitle: "地雷④ 爆破：慢速 border traps (Nbt) 混入 DC stretch-out 拉高空乏區，fast band-edge traps 漏跟又壓低淺態！",
-        fsBody: "這正是高 Nbt 系統中 Terman 測值常系統性高於電導法的原因——慢 DC 把 Dit、Nbt、NT 全打包成大雜燴，高頻卻又凍不住最靠近導帶的 fast band-edge traps。",
+        swapTitle: "誤差 (6) 驗證結果：Donor-like 置換為 Acceptor-like 後，C_HF 曲線保持零偏移",
+        swapBody: nD => `全數 ${nD}×10¹² cm⁻² Donor-like 陷阱置換為 Acceptor-like 並補償 Qf (+qN) 後，+q(1−f)−(−qf)=+q 精確抵消——驗證 gauge invariance：當 Qf 未知時，純靜電電壓位移無法鑑別陷阱極性。`,
+        noiseErr: "微分雜訊放大",
+        noiseTitle: pct => `誤差 (5) 效應：僅 ${pct}% 電容雜訊即經 numerical differentiation noise 放大為劇烈振盪`,
+        noiseBody: "圖 1 的實測 C-V 曲線近似平滑，但因 Terman 法須計算 d(ΔVg)/dψs，微小量測雜訊被放大至數個 10¹¹ cm⁻²eV⁻¹，此為 Terman 法實用靈敏度下限僅 ≳10¹¹ 的物理限制。",
+        lat0Err: "表觀假性 D_it",
+        lat0Title: (mv, peak) => `誤差 (2) 效應：真實 Dit = 0，但 lateral Qf non-uniformity（σ = ${mv} mV）產生 ${peak} 表觀假性峰值`,
+        lat0Body: "圖 1 淡灰線為各微區之陡峭理想曲線，經面積平均後形成平滑 stretch-out——在數學形式上與真實介面陷阱 100% 同構且不可分離，導致 Terman 法誤判為高 Dit。",
+        negErr: "非物理負值",
+        negTitleNd: (pct, minV) => `誤差 (1) 效應：假設 doping profile 高估 +${pct}%（Cs,model > Cs,true），圖 3 產生非物理負值 Dit（低至 ${minV}）`,
+        negTitleOther: "Ideal C-V 模型失配：萃取曲線進入非物理負值區間（Dit < 0）",
+        negBody: "依關係式 Dit,Terman = Dit,true + (Cs,true − Cs,model)/q，當假設 ND 偏高使 ideal C-V 電容大於真實值時，斜率反轉即產生非物理負值 Dit。",
+        ndErr: "摻雜偏差假峰",
+        ndTitle: (pct, peak) => `誤差 (1) 效應：假設 doping profile 低估 ${pct}%（Cs,model < Cs,true），於真實 Dit = 0 下產生 ${peak} 表觀假性峰值`,
+        ndBody: "假設 ND 偏低使 ideal C-V 之 Cs 低於真實元件，較寬的實測空乏區 stretch-out 全數被 Terman 法歸因於虛假介面陷阱。",
+        coxErr: "累積區失真",
+        coxTitle: "誤差 (3) 效應：Cox 估算偏差或忽略 quantum confinement（0.6 nm 暗層）導致近帶邊嚴重失真",
+        coxBody: "超薄閘氧中 quantum confinement 與 poly-depletion 使真實累積電容低於經典模型；若 ideal C-V 未計入量子修正或 Cox 估偏，高電容區水平對齊點即產生系統性偏差。",
+        fsErr: "雙向混疊偏差",
+        fsTitle: "誤差 (4) 效應：慢速 border traps (Nbt) 混入 DC stretch-out 導致高估，fast band-edge traps 響應混入則低估淺能階",
+        fsBody: "此機制說明於高 Nbt 閘極堆疊中 Terman 測值常系統性高於電導法——慢速 DC 掃描將 Dit、Nbt 與 NT 同時計入，而高頻訊號仍無法凍結近導帶邊的 fast band-edge traps。",
         latErr: "橫向起伏疊加",
-        latTitle: mv => `Lateral Qf non-uniformity（σ = ${mv} mV）疊加在真實 Dit 上，造成嚴重系統高估！`,
-        latBody: "圖 1 淡灰微區疊加使表觀 stretch-out 遠大於真實介面陷阱貢獻，單憑高頻 C-V 永遠無法拆開兩者。",
+        latTitle: mv => `Lateral Qf non-uniformity（σ = ${mv} mV）疊加於真實 Dit 上，造成顯著系統性高估`,
+        latBody: "圖 1 微區面積平均使表觀 stretch-out 顯著大於真實介面陷阱貢獻，單憑高頻 C-V 無法分離兩者。",
         okExact: "精準吻合",
         okDev: pct => `偏差 ${pct}%`,
-        okTitle: "教科書理想情境：所有參數精準無誤，Terman 水平 stretch-out 還原真實 Dit",
-        okBody: "拖動游標 ψs* 觀察圖 1 紅箭頭與圖 2 切線斜率如何對應到圖 3（微小平滑來自室溫 kBT 費米展寬）；點擊上方②–⑥地雷鍵立即爆破！"
-      }
+        okTitle: "理想基準條件：所有模型參數準確，Terman 水平 stretch-out 精確還原真實 Dit",
+        okBody: "調整游標 ψs* 可觀察圖 1 紅箭頭與圖 2 切線斜率如何映射至圖 3（微小平滑源自室溫 kBT 費米展寬）；選取上方誤差情境 (2)–(6) 可檢視對應失效模式。"
+      },
+      assumpTitle: "物理模型假設與適用範圍",
+      assumpBadge: "1D 半經典靜電模型",
+      assump1: "<strong>(a) Brews–Lindner 高頻靜電與量子暗層近似：</strong>採用一維古典 Maxwell–Boltzmann 體區統計之精確 Kingston–Neustadter 空間電荷與 Brews–Lindner 恆定反轉電荷高頻電容積分（於深強反轉極小值以下維持單調飽和平台以利數值反演），並串聯可選恆定有效量子暗層質心電容 <code>C<sub>qm</sub> = ε<sub>Si</sub> / Z<sub>QM</sub></code>（<code>Z<sub>QM</sub> = 0.6 nm</code>），未計入偏壓相依三角位勢井量子化與多晶矽空乏修正。",
+      assump2: "<strong>(b) 平衡態直流陷阱電荷積分：</strong>介面陷阱電荷 <code>Q<sub>it</sub>(ψ<sub>s</sub>)</code> 係於熱平衡 Fermi–Dirac 分佈下依表面位勢直接積分求得，慢速邊界陷阱 <code>N<sub>bt</sub></code> 亦以準平衡線性拉伸電荷近似，未納入掃描速率相依之非平衡暫態充放電遲滯（sweep hysteresis）。",
+      assump3: "<strong>(c) 近帶邊快態單一截止權重近似：</strong>誤差 (4)a 之未凍結近帶邊快態高頻響應採用單一截止權重因子 <code>r<sub>AC</sub></code> 疊加於 <code>C<sub>s,HF</sub></code>，用以簡化示範高頻電容混入與淺能階低估效應，並非完整連續能態 SRH 導納積分模型。"
     },
     en: {
-      pageTitle: "Lab 3 | Terman's Method & Six Fatal Pitfalls Interactive Lab",
+      pageTitle: "Lab 3 | Terman's Method & Six Systematic Error Sources",
       navAria: "MOSCAP Interactive Labs Navigation",
-      navBrand: "MOSCAP Interactive Physics Labs",
+      navBrand: "MOSCAP Device Physics Interactive Suite",
       navHub: "Hub",
       navLab1: "Lab 1 | High-Low & Berglund",
       navLab2: "Lab 2 | Conductance Method",
@@ -1256,47 +1395,47 @@
       navLab4: "Lab 4 | C-V Dispersion",
       navLab5: "Lab 5 | Two-Freq Cal",
       heroBadge: "Lab 3 | Terman's Method (1962)",
-      heroH1: "HF C-V Stretch-Out Principle & Six Fatal Pitfalls Sandbox",
-      heroSub: "n-type Si MOSCAP (ψ<sub>s</sub> &gt; 0 downward bending / accumulation | C<sub>it</sub> = q D<sub>it</sub>)",
-      presetLbl: "Preset:",
+      heroH1: "HF C-V Stretch-Out Method & Six Systematic Error Modes",
+      heroSub: "n-type Si MOSCAP (ψ<sub>s</sub> &gt; 0 downward band bending / accumulation | C<sub>it</sub> = q D<sub>it</sub>)",
+      presetLbl: "Condition:",
       pIdeal: "1. Ideal Baseline",
       pDoping: "2a. Doping +10% (−D<sub>it</sub>)",
-      pDopingNeg: "2b. Doping −10% (Fake Peak)",
+      pDopingNeg: "2b. Doping −10% (Spurious Peak)",
       pLateralQf: "3. Lateral Q<sub>f</sub>",
       pCoxQm: "4. C<sub>ox</sub> / Quantum",
       pFastSlow: "5. Fast + Slow N<sub>bt</sub>",
       pNoise: "6. Diff. Noise",
-      magicBtnOff: "🎩 Magician Swap: Gauge Invariance",
-      magicBtnOn: "🎩 Restore Original Donor/Acceptor",
-      magicBtnTitle: "Swap all Donor-like traps into Acceptor-like and shift Q_f by +qN",
+      magicBtnOff: "Polarity Swap: Verify Gauge Invariance",
+      magicBtnOn: "Restore Original Donor/Acceptor",
+      magicBtnTitle: "Convert all Donor-like traps to Acceptor-like and compensate Q_f by +qN",
       hdDevice: "True Device & Alignment Cursor",
       btnResetIdeal: "Reset Ideal",
-      lblPsi: "Probe Surface Potential ψ<sub>s</sub>* (drag plot)",
+      lblPsi: "Probe Surface Potential ψ<sub>s</sub>* (adjust on plot)",
       lblNd: "True Substrate Doping N<sub>D,true</sub>",
       lblEot: "True Equivalent Oxide Thickness (EOT)",
       lblDit: "True Interface Trap D<sub>it,true</sub>",
       lblQf: "Fixed Oxide Charge Q<sub>f</sub> / q",
-      hdPitfalls: "Six Pitfall Knobs (Ideal C-V Mismatch)",
+      hdPitfalls: "Six Error Sources (Ideal C-V Mismatch)",
       zeroIdeal: "0 = Ideal",
-      lblNdErr: "Pitfall 1 | Assumed Doping Error ΔN<sub>D</sub>",
-      lblLatQf: "Pitfall 2 | Lateral Q<sub>f</sub> Spread σ<sub>VFB</sub>",
-      lblCoxErr: "Pitfall 3 | Assumed C<sub>ox</sub> Error",
+      lblNdErr: "Error 1 | Assumed Doping Error ΔN<sub>D</sub>",
+      lblLatQf: "Error 2 | Lateral Q<sub>f</sub> Spread σ<sub>VFB</sub>",
+      lblCoxErr: "Error 3 | Assumed C<sub>ox</sub> Error",
       lblIgnoreQm: "Ignore Quantum Confinement (z<sub>qm</sub>=0.6 nm)",
-      lblFast: "Pitfall 4a | Unfrozen Fast Band-Edge Traps",
-      lblNbt: "Pitfall 4b | Slow Border Traps (N<sub>bt</sub>) Stretch",
-      lblNoise: "Pitfall 5 | C<sub>HF</sub> Noise (RMS)",
+      lblFast: "Error 4a | Unfrozen Fast Band-Edge Traps",
+      lblNbt: "Error 4b | Slow Border Traps (N<sub>bt</sub>) Stretch",
+      lblNoise: "Error 5 | C<sub>HF</sub> Noise (RMS)",
       btnReseed: "Reseed",
       fastOff: "Off",
-      fastFollow: pct => `${pct}% follow`,
-      hdGauge: "Pitfall 6 | Live Gauge Invariance Proof",
+      fastFollow: pct => `${pct}% response`,
+      hdGauge: "Error 6 | Live Gauge Invariance Verification",
       gaugeOrig: "Original",
       gaugeSwapped: "Swapped (Inverted)",
-      gaugeDesc: "Click \"🎩 Magician Swap\" above to replace all Donor-like traps with Acceptor-like and shift Q<sub>f</sub> by +qN<sub>swap</sub>:",
+      gaugeDesc: "Activate \"Polarity Swap\" above to convert all Donor-like traps to Acceptor-like and shift Q<sub>f</sub> by +qN<sub>swap</sub>:",
       gsDonor: "Total Donor-like N<sub>D,t</sub>",
       gsAccep: "Total Acceptor-like N<sub>A,t</sub>",
       gsQf: "Effective Q<sub>f,eff</sub> / q",
       gsDiff: "Max C<sub>HF</sub>(V<sub>g</sub>) Shift",
-      gaugeEq: "+q(1 − f) − (−q f) = +q (const → 0 px shift!)",
+      gaugeEq: "+q(1 − f) − (−q f) = +q (exact constant → 0 px shift)",
       kpiELbl: "Cursor Level E<sub>Fs</sub> − E<sub>v</sub>",
       kpiTrueLbl: "True D<sub>it,true</sub> at Cursor",
       kpiEstLbl: "Extracted D<sub>it,Terman</sub>",
@@ -1311,80 +1450,85 @@
       c1AxisY: "Normalized C / Cox",
       c2Title: "Fig. 2 | Voltage Shift ΔV<sub>g</sub>(ψ<sub>s</sub>) & Local Tangent Slope",
       c2LegTan: "Tangent d(ΔV<sub>g</sub>)/dψ<sub>s</sub>",
-      c2Note: "Steeper slope → higher D<sub>it</sub> = (C<sub>ox</sub>/q)·d(ΔV<sub>g</sub>)/dψ<sub>s</sub>; negative slope → unphysical negative D<sub>it</sub>!",
+      c2Note: "Slope relation: D<sub>it</sub> = (C<sub>ox</sub>/q)·d(ΔV<sub>g</sub>)/dψ<sub>s</sub>; negative slope yields unphysical negative D<sub>it</sub>.",
       c2AxisX: "Surface Potential ψs (V) (Depletion < 0 → Accum. > 0)",
       c2AxisY: "Voltage Shift ΔVg (V)",
       slopeLbl: s => `Slope = ${s} V/V`,
-      c3Title: "Fig. 3 | Extracted D<sub>it,Terman</sub>(E) vs True D<sub>it,true</sub>(E) (Negative Zone Alert)",
+      c3Title: "Fig. 3 | Extracted D<sub>it,Terman</sub>(E) vs True D<sub>it,true</sub>(E) (Negative Zone)",
       c3LegTrue: "True D<sub>it,true</sub>(E)",
       c3LegExt: "Extracted D<sub>it,Terman</sub>(E)",
       c3LegNeg: "Unphysical Negative Zone (D<sub>it</sub> &lt; 0)",
       c3NoteL: "Energy axis: E<sub>t</sub> − E<sub>v</sub> (Si bandgap 0 → 1.12 eV, midgap E<sub>i</sub> = 0.56 eV)",
       c3NoteR: "Modern Rating: <strong>E<sub>t</sub> Tier B → C</strong> | <strong>x Tier C</strong> | <strong>Slope Polarity Tier C</strong>",
-      c3NegWarn: "Unphysical Negative Zone (Dit < 0 → Ideal C-V Mismatch or Diff. Noise Blow-Up!)",
+      c3NegWarn: "Unphysical Negative Zone (Dit < 0 → Ideal C-V Mismatch or Diff. Noise)",
       c3Midgap: "Midgap Ei (0.56 eV)",
       c3AxisX: "Bandgap Energy Et − Ev (eV) (Valence Edge ← Midgap 0.56 eV → Conduction Edge Ec = 1.12 eV)",
       c3AxisY: "Dit (×10¹² cm⁻²eV⁻¹)",
-      refTitle: "Terman's Method Six Fatal Pitfalls Cheat Sheet (Click Any Row to Load Preset!)",
-      thName: "Pitfall",
+      refTitle: "Terman's Method Six Systematic Error Sources & Failure Modes (Select Any Row to Load)",
+      thName: "Error Source",
       thImpact: "Impact",
-      thMech: "Underlying Physical / Mathematical Failure Mechanism",
-      thPrint: "Diagnostic Fingerprint in Plots Above",
+      thMech: "Physical / Mathematical Failure Mechanism",
+      thPrint: "Diagnostic Signature in Plots",
       r1Name: "<strong>1. Doping Profile Error (±10%)</strong>",
-      r1Tag: "Tier C Collapse",
-      r1Mech: "Ideal C-V relies heavily on near-surface doping profile N(x). Even 5–10% error from oxidation segregation or epi gradients creates slope mismatch, producing fake peaks or negative D<sub>it</sub>.",
-      r1Print: "Even with true D<sub>it</sub> = 0, Fig. 3 drops into the <strong>negative forbidden zone</strong> (ΔN<sub>D</sub> &gt; 0) or spawns a fake peak (ΔN<sub>D</sub> &lt; 0).",
+      r1Tag: "Tier C Failure",
+      r1Mech: "Ideal C-V depends strongly on near-surface doping profile N(x). A 5–10% error from oxidation segregation or epi gradients creates slope mismatch, producing spurious peaks or negative D<sub>it</sub>.",
+      r1Print: "Even with true D<sub>it</sub> = 0, Fig. 3 drops into the <strong>negative forbidden zone</strong> (ΔN<sub>D</sub> &gt; 0) or exhibits a spurious peak (ΔN<sub>D</sub> &lt; 0).",
       r2Name: "<strong>2. Lateral Q<sub>f</sub> Non-Uniformity</strong>",
       r2Tag: "100% Inseparable",
       r2Mech: "Local V<sub>FB</sub> shifts across capacitor patches average as C̄(V<sub>g</sub>) = ∫C(V<sub>g</sub>−ΔV)P(ΔV)dΔV, creating smooth broadening mathematically indistinguishable from true D<sub>it</sub> stretch-out.",
-      r2Print: "At true D<sub>it</sub> = 0, faint gray patch curves in Fig. 1 average into stretch-out, generating a <strong>realistic-looking fake high-D<sub>it</sub> peak</strong> in Fig. 3!",
+      r2Print: "At true D<sub>it</sub> = 0, faint gray patch curves in Fig. 1 average into stretch-out, generating an <strong>apparent high-D<sub>it</sub> artifact peak</strong> in Fig. 3.",
       r3Name: "<strong>3. True C<sub>ox</sub>, Quantum Confinement &amp; Poly-Depletion</strong>",
       r3Tag: "Accum. Error",
       r3Mech: "In ultrathin gate dielectrics, omitting triangular-well quantum confinement (z<sub>qm</sub> ≈ 0.5–1.5 nm), poly-depletion, or true C<sub>ox</sub> severely shifts constant-C alignment points in accumulation.",
-      r3Print: "Near the conduction band (high ψ<sub>s</sub>), Fig. 2 bends sharply while Fig. 3 spikes upward or plunges negative.",
+      r3Print: "Near the conduction band (high ψ<sub>s</sub>), Fig. 2 bends sharply while Fig. 3 spikes upward or drops negative.",
       r4Name: "<strong>4. Fast Band-Edge Traps + Slow Border Traps (N<sub>bt</sub>)</strong>",
       r4Tag: "Dual Bias",
-      r4Mech: "Near-band-edge fast traps (tiny τ<sub>it</sub>) still follow 1 MHz AC (underestimating shallow D<sub>it</sub>), while slow border traps (N<sub>bt</sub>) respond to the DC sweep and add extra stretch-out (overestimation).",
+      r4Mech: "Near-band-edge fast traps (small τ<sub>it</sub>) still respond to 1 MHz AC (underestimating shallow D<sub>it</sub>), while slow border traps (N<sub>bt</sub>) respond to the DC sweep and add extra stretch-out (overestimation).",
       r4Print: "Fig. 3 <strong>systematically overestimates</strong> mid-depletion D<sub>it</sub> (N<sub>bt</sub> contamination) yet drops abruptly near the band edge.",
       r5Name: "<strong>5. Numerical Differentiation Noise</strong>",
       r5Tag: "Floor ≳10¹¹",
       r5Mech: "Terman requires numerical differentiation d(ΔV<sub>g</sub>)/dψ<sub>s</sub>; even 0.2%–0.5% RMS capacitance noise is amplified by orders of magnitude.",
-      r5Print: "Fig. 1 looks almost smooth to the eye, yet Fig. 3 <strong>explodes into +/- hedgehog spikes</strong>!",
+      r5Print: "Fig. 1 appears nearly smooth, yet Fig. 3 <strong>exhibits severe positive-negative oscillation spikes</strong>.",
       r6Name: "<strong>6. Absolute ΔV<sub>g</sub> Gauge Invariance</strong>",
       r6Tag: "Polarity Blind",
       r6Mech: "Because +q(1−f) − (−qf) = +q is constant, replacing N Donor-like traps with Acceptor-like while shifting Q<sub>f</sub> by +qN leaves every C-V curve 100% unchanged; even if Q<sub>f</sub> = 0, local polarity still assumes zero overlap across the charge neutrality level (CNL).",
-      r6Print: "Click \"🎩 Magician Swap\" above: polarity flips completely on the left, while Figs. 1–3 show <strong>zero pixel movement</strong>!",
+      r6Print: "Activate \"Polarity Swap\" above: trap polarity inverts completely on the left, while Figs. 1–3 show <strong>zero pixel shift</strong>.",
       diag: {
         swapErr: "0 mV Shift",
-        swapTitle: "Pitfall 6 Verified: After Magician Swap (Donor-like → Acceptor-like), C_HF Shifts by Zero Pixels!",
-        swapBody: nD => `All ${nD}×10¹² cm⁻² Donor-like traps were converted to Acceptor-like while shifting Qf by +qN. Since +q(1−f)−(−qf)=+q cancels identically, gauge invariance proves pure electrostatic shifts cannot resolve polarity when Qf is unknown!`,
-        noiseErr: "Noise Blow-Up",
-        noiseTitle: pct => `Pitfall 5 Triggered: Just ${pct}% RMS C_HF Noise Explodes via Numerical Differentiation!`,
-        noiseBody: "The measured C-V in Fig. 1 looks nearly smooth, yet taking d(ΔVg)/dψs amplifies tiny capacitance noise to several 10¹¹ cm⁻²eV⁻¹ — the root reason Terman's practical floor is ≳10¹¹.",
-        lat0Err: "Fake Dit!",
-        lat0Title: (mv, peak) => `Pitfall 2: True Dit = 0, Lateral Qf (σ=${mv} mV) Fakes ${peak} Peak!`,
-        lat0Body: "Gray curves in Fig. 1 are sharp local patches; area averaging produces smooth stretch-out mathematically 100% inseparable from true Dit!",
-        negErr: "Negative Dit!",
-        negTitleNd: (pct, minV) => `Pitfall 1 Triggered: +${pct}% Assumed Doping Overestimate (Cs,model > Cs,true) Yields Unphysical Negative Dit (${minV})!`,
-        negTitleOther: "Ideal C-V Mismatch: Extracted Dit Plunges into Unphysical Negative Zone (Dit < 0)!",
-        negBody: "Since Dit,Terman = Dit,true + (Cs,true − Cs,model)/q, overestimating ND inflates ideal Cs, reversing the ΔVg(ψs) slope into unphysical negative Dit!",
-        ndErr: "Fake Peak!",
-        ndTitle: (pct, peak) => `Pitfall 1 Triggered: ${pct}% Assumed Doping Underestimate (Cs,model < Cs,true) Spawns a Fake ${peak} Peak at True Dit = 0!`,
-        ndBody: "Underestimating ND shrinks ideal Cs, causing Terman to misattribute the broader measured depletion stretch-out to nonexistent interface traps!",
+        swapTitle: "Error 6 Verified: After Polarity Swap (Donor-like → Acceptor-like), C_HF Exhibits Zero Shift",
+        swapBody: nD => `All ${nD}×10¹² cm⁻² Donor-like traps were converted to Acceptor-like while shifting Qf by +qN. Since +q(1−f)−(−qf)=+q cancels identically, gauge invariance confirms pure electrostatic shifts cannot resolve polarity when Qf is unknown.`,
+        noiseErr: "Noise Amplification",
+        noiseTitle: pct => `Error 5 Triggered: ${pct}% RMS C_HF Noise Amplified via Numerical Differentiation`,
+        noiseBody: "The measured C-V in Fig. 1 appears nearly smooth, yet evaluating d(ΔVg)/dψs amplifies small capacitance noise to several 10¹¹ cm⁻²eV⁻¹ — establishing the practical Terman sensitivity floor of ≳10¹¹.",
+        lat0Err: "Spurious Dit",
+        lat0Title: (mv, peak) => `Error 2: True Dit = 0, Lateral Qf (σ=${mv} mV) Induces Apparent ${peak} Peak`,
+        lat0Body: "Gray curves in Fig. 1 represent sharp local patches; area averaging yields smooth stretch-out mathematically 100% inseparable from true Dit.",
+        negErr: "Negative Dit",
+        negTitleNd: (pct, minV) => `Error 1 Triggered: +${pct}% Assumed Doping Overestimate (Cs,model > Cs,true) Yields Unphysical Negative Dit (${minV})`,
+        negTitleOther: "Ideal C-V Mismatch: Extracted Dit Enters Unphysical Negative Zone (Dit < 0)",
+        negBody: "Since Dit,Terman = Dit,true + (Cs,true − Cs,model)/q, overestimating ND inflates ideal Cs, reversing the ΔVg(ψs) slope into unphysical negative Dit.",
+        ndErr: "Spurious Peak",
+        ndTitle: (pct, peak) => `Error 1 Triggered: ${pct}% Assumed Doping Underestimate (Cs,model < Cs,true) Induces Apparent ${peak} Peak at True Dit = 0`,
+        ndBody: "Underestimating ND reduces ideal Cs, causing the Terman extraction to misattribute the broader measured depletion stretch-out to apparent interface traps.",
         coxErr: "Accum. Error",
-        coxTitle: "Pitfall 3 Triggered: Cox Error or Omitted Quantum Confinement (0.6 nm Dark Space) Breaks Near-Edge Extraction!",
-        coxBody: "In thin oxides, quantum confinement and poly-depletion reduce accumulation capacitance below classical predictions; any Cox or ideal C-V mismatch distorts high-C alignment points.",
+        coxTitle: "Error 3 Triggered: Cox Error or Omitted Quantum Confinement (0.6 nm Dark Space) Distorts Near-Edge Extraction",
+        coxBody: "In thin oxides, quantum confinement and poly-depletion reduce accumulation capacitance below classical values; any Cox or ideal C-V mismatch shifts high-C alignment points.",
         fsErr: "Dual Bias",
-        fsTitle: "Pitfall 4 Triggered: Slow Border Traps (Nbt) Inflate Depletion Stretch-Out While Fast Band-Edge Traps Underestimate Shallow Dit!",
-        fsBody: "This explains why Terman systematically exceeds conductance in high-Nbt stacks — slow DC sweeps lump Dit, Nbt, and NT together, while 1 MHz AC fails to freeze fast band-edge traps.",
+        fsTitle: "Error 4 Triggered: Slow Border Traps (Nbt) Inflate Depletion Stretch-Out While Fast Band-Edge Traps Underestimate Shallow Dit",
+        fsBody: "This explains why Terman values systematically exceed conductance in high-Nbt stacks — slow DC sweeps lump Dit, Nbt, and NT together, while 1 MHz AC fails to freeze fast band-edge traps.",
         latErr: "Lateral Sum",
-        latTitle: mv => `Lateral Qf Non-Uniformity (σ = ${mv} mV) Stacks onto True Dit, Causing Severe Overestimation!`,
-        latBody: "Patch averaging in Fig. 1 adds apparent stretch-out on top of real interface traps; single-frequency HF C-V can never separate the two.",
+        latTitle: mv => `Lateral Qf Non-Uniformity (σ = ${mv} mV) Superimposes on True Dit, Causing Systematic Overestimation`,
+        latBody: "Patch averaging in Fig. 1 adds apparent stretch-out on top of real interface traps; single-frequency HF C-V cannot separate the two contributions.",
         okExact: "Exact Match",
-        okDev: pct => `Err ${pct}%`,
+        okDev: pct => `Dev ${pct}%`,
         okTitle: "Ideal Baseline: Exact Model Recovers True Dit via Stretch-Out",
-        okBody: "Drag ψs* to see Fig. 1's red arrow & Fig. 2's tangent slope map to Fig. 3 (slight smoothing from 300 K kBT); click presets 2–6 to trigger pitfalls!"
-      }
+        okBody: "Adjust ψs* to observe Fig. 1's alignment arrow and Fig. 2's tangent slope map to Fig. 3 (minor smoothing from 300 K kBT); select error modes 2–6 above to inspect failure mechanisms."
+      },
+      assumpTitle: "Model Assumptions & Scope",
+      assumpBadge: "1D Semiclassical Electrostatics",
+      assump1: "<strong>(a) Brews–Lindner HF Electrostatics &amp; QM Dark Space:</strong> Uses exact 1D classical Maxwell–Boltzmann bulk statistics with Kingston–Neustadter space charge and the Brews–Lindner constant-inversion-charge HF capacitance integral (with a monotonic saturation floor below the deep-inversion minimum for numerical inversion), plus an optional constant effective QM dark-space centroid capacitance <code>C<sub>qm</sub> = ε<sub>Si</sub> / Z<sub>QM</sub></code> (<code>Z<sub>QM</sub> = 0.6 nm</code>), omitting bias-dependent self-consistent quantization and poly-depletion.",
+      assump2: "<strong>(b) Equilibrium DC Trap Charge Integration:</strong> Evaluates interface trap charge <code>Q<sub>it</sub>(ψ<sub>s</sub>)</code> via equilibrium Fermi–Dirac integration without sweep-rate-dependent non-equilibrium capture/emission transients or sweep hysteresis; slow border traps <code>N<sub>bt</sub></code> are modeled as a quasi-equilibrium linear stretch-out charge.",
+      assump3: "<strong>(c) Single-Cutoff Fast-Trap HF Weighting:</strong> Models unfrozen near-band-edge fast-trap HF admittance in Error 4a via a simplified single-cutoff weighting factor <code>r<sub>AC</sub></code> added to <code>C<sub>s,HF</sub></code> rather than full continuum Shockley–Read–Hall (SRH) admittance integration across the bandgap."
     }
   };
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>MOSCAP 互動物理實驗室總入口｜介面與氧化層缺陷表徵學習套件</title>
+<title>MOSCAP 數值物理模擬實驗室總入口｜介面與氧化層缺陷表徵套件</title>
 <style>
   :root {
     --bg: #F8FAFC;
@@ -165,6 +165,22 @@
   }
   .spec-pill code {
     font-family: var(--mono); font-size: 11.4px; color: var(--ink); font-weight: 700;
+  }
+  .hero-scope-note {
+    margin-top: 10px;
+    padding: 8px 12px;
+    max-width: 840px;
+    font-size: 12.2px;
+    line-height: 1.5;
+    color: var(--body);
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--blue);
+    border-radius: 8px;
+  }
+  .hero-scope-note strong { color: var(--ink); }
+  .hero-scope-note code {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink); font-weight: 700;
   }
 
   .hero-actions {
@@ -602,15 +618,15 @@
 </head>
 <body>
 
-<nav class="top-nav" id="topNav" aria-label="MOSCAP 互動實驗室導覽">
+<nav class="top-nav" id="topNav" aria-label="MOSCAP 數值物理實驗室導覽">
   <div class="nav-inner">
     <a class="nav-brand" href="MOSCAP_Interactive_Labs_Hub.html">
       <span class="nav-dot"></span>
-      <span data-i18n="navBrand">MOSCAP 互動物理實驗室套件</span>
+      <span data-i18n="navBrand">MOSCAP 介面與氧化層缺陷表徵實驗室</span>
     </a>
     <div class="nav-right">
       <div class="nav-links">
-        <a class="nav-link active" href="MOSCAP_Interactive_Labs_Hub.html" data-i18n="navHub">總入口 Hub</a>
+        <a class="nav-link active" href="MOSCAP_Interactive_Labs_Hub.html" data-i18n="navHub">總覽 Hub</a>
         <a class="nav-link" href="01_lab_high_low_berglund.html" data-i18n="navLab1">Lab 1｜High-Low &amp; Berglund</a>
         <a class="nav-link" href="02_lab_conductance_method.html" data-i18n="navLab2">Lab 2｜Conductance Method</a>
         <a class="nav-link" href="03_lab_terman_method.html" data-i18n="navLab3">Lab 3｜Terman's Method</a>
@@ -630,48 +646,49 @@
   <section class="hero">
     <div>
       <div class="hero-kicker">
-        <span class="badge badge-blue" data-i18n="heroBadge1">MOSCAP 介面與氧化層 Trap 表徵</span>
-        <span class="badge badge-green" data-i18n="heroBadge2">100% 離線可用・零外部 CDN</span>
-        <span class="badge badge-slate" data-i18n="heroBadge3">5 套即時數值物理引擎</span>
+        <span class="badge badge-blue" data-i18n="heroBadge1">MOSCAP 介面與氧化層缺陷表徵</span>
+        <span class="badge badge-green" data-i18n="heroBadge2">離線單機執行・無外部 CDN 依賴</span>
+        <span class="badge badge-slate" data-i18n="heroBadge3">5 套數值物理求解器</span>
       </div>
-      <h1 data-i18n="heroTitle">MOSCAP 參數互動物理實驗室總入口</h1>
+      <h1 data-i18n="heroTitle">MOSCAP 參數化數值物理實驗室總覽</h1>
       <p class="hero-desc" data-i18n="heroDesc">
-        透過親手調整摻雜濃度、EOT、interface traps (D_it)、series resistance (R_s)、gate leakage 與量測溫度，即時驗證 High-Low C-V、Berglund 積分、Conductance Method、Terman stretch-out、多頻 C-V frequency dispersion 與 Yang–Hu 雙頻校正背後的物理機制與實務地雷。
+        透過調整摻雜濃度、EOT、interface traps (D_it)、series resistance (R_s)、gate leakage 與量測溫度，定量驗證 High-Low C-V、Berglund 積分、Conductance Method、Terman stretch-out、多頻 C-V frequency dispersion 與 Yang–Hu 雙頻校正之物理機制及方法學限制。
       </p>
       <div class="hero-specs">
-        <span class="spec-pill" data-i18n-html="spec1">統一符號：<code>C<sub>it</sub> = q D<sub>it</sub></code>（cm<sup>−2</sup>eV<sup>−1</sup>）</span>
-        <span class="spec-pill" data-i18n-html="spec2">基準極性：n-type <code>ψ<sub>s</sub> &gt; 0</code> 向下彎曲（accumulation）</span>
-        <span class="spec-pill" data-i18n-html="spec3">電容歸一化：單位面積 F/cm<sup>2</sup>（μF/cm<sup>2</sup>）或實測 pF</span>
+        <span class="spec-pill" data-i18n-html="spec1">符號定義：<code>C<sub>it</sub> = q D<sub>it</sub></code>（cm<sup>−2</sup>eV<sup>−1</sup>）</span>
+        <span class="spec-pill" data-i18n-html="spec2">極性公約：n-type <code>ψ<sub>s</sub> &gt; 0</code> 對應向下能帶彎曲（accumulation）</span>
+        <span class="spec-pill" data-i18n-html="spec3">電容表示：單位面積 F/cm<sup>2</sup>（μF/cm<sup>2</sup>）或實測電容 pF</span>
       </div>
+      <p class="hero-scope-note" data-i18n-html="scopeNote"><strong>模型範疇與跨模組公約：</strong>Lab 01、02、04 與 05 採用 1D 古典 Maxwell–Boltzmann 靜電學，未計入量子力學（QM）電荷質心偏移；Lab 03 則提供明確的常數 QM dark-space 電容切換選項（<code>Z<sub>QM</sub> = 0.6 nm</code>）。因此，相同名義 <code>EOT</code> 下之強累積區 <code>C<sub>max</sub></code> 於各模組間將相差 QM 質心等效厚度，且各模組頁面均載明其專屬實驗模型假設。</p>
     </div>
 
     <div class="hero-actions">
       <a class="btn-slides" href="MOSCAP_Trap_Characterization_Slides.html">
-        <span data-i18n="btnSlides">開啟 12 頁雙語教學簡報投影片</span>
+        <span data-i18n="btnSlides">開啟 12 頁雙語技術簡報</span>
         <span aria-hidden="true">↗</span>
       </a>
       <div class="btn-secondary-row">
-        <a class="btn-ghost" href="#labs-section" data-i18n="btnJumpLabs">瀏覽 5 套實驗室 ↓</a>
-        <a class="btn-ghost" href="#timeline-section" data-i18n="btnJumpPath">38 分鐘學習路徑 ↓</a>
+        <a class="btn-ghost" href="#labs-section" data-i18n="btnJumpLabs">檢視 5 套實驗模組 ↓</a>
+        <a class="btn-ghost" href="#timeline-section" data-i18n="btnJumpPath">38 分鐘驗證順序 ↓</a>
       </div>
-      <div class="progress-mini" id="progressMini" title="勾選下方實驗室卡片即可記錄自主探索進度">
-        <span id="progressLabel">探索進度：0 / 5</span>
+      <div class="progress-mini" id="progressMini" title="勾選下方實驗模組核取方塊以記錄驗證進度">
+        <span id="progressLabel">驗證進度：0 / 5</span>
         <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar"></div></div>
       </div>
     </div>
   </section>
 
   <!-- Interactive Question Router -->
-  <section class="router-box" id="routerBox" aria-label="互動問題快速定位導流器">
+  <section class="router-box" id="routerBox" aria-label="量測現象與誤差源索引">
     <div class="router-head">
       <div class="router-title-wrap">
         <span class="router-icon" aria-hidden="true">?</span>
-        <h2 data-i18n="routerTitle">我想釐清什麼問題？</h2>
-        <span class="router-sub" data-i18n="routerSub">點選下方常見困惑，立即高亮對應實驗室並預覽關鍵物理導引</span>
+        <h2 data-i18n="routerTitle">量測現象與方法學診斷索引</h2>
+        <span class="router-sub" data-i18n="routerSub">選取特定表徵議題，以標示對應模擬模組並檢視定量分析指引</span>
       </div>
       <div class="router-controls">
-        <input type="text" class="search-input" id="questionSearch" placeholder="篩選關鍵字（如 1.98、leakage、stretch-out、負 Dit）" aria-label="篩選問題關鍵字" />
-        <button type="button" class="btn-clear" id="btnResetRouter" data-i18n="btnReset">顯示全部實驗室</button>
+        <input type="text" class="search-input" id="questionSearch" placeholder="篩選關鍵字（如 1.98、leakage、負 Dit、雙頻）" aria-label="篩選技術關鍵字" />
+        <button type="button" class="btn-clear" id="btnResetRouter" data-i18n="btnReset">顯示全部模組</button>
       </div>
     </div>
 
@@ -682,20 +699,20 @@
     <div class="guidance-bar" id="guidanceBar" aria-live="polite">
       <div class="guidance-main">
         <div class="guidance-meta">
-          <span class="badge badge-slate" id="guidanceBadge">快速導航提示</span>
-          <span class="guidance-title" id="guidanceTitle">尚未鎖定單一問題 — 下方五套實驗室均已展開</span>
+          <span class="badge badge-slate" id="guidanceBadge">導覽說明</span>
+          <span class="guidance-title" id="guidanceTitle">未選取特定議題 — 已顯示全部五套實驗模組</span>
         </div>
         <div class="guidance-text" id="guidanceText"></div>
         <div class="guidance-tip" id="guidanceTip"></div>
       </div>
-      <a class="guidance-cta cta-l1" id="guidanceCta" href="01_lab_high_low_berglund.html" style="display:none;">前往對應實驗室 →</a>
+      <a class="guidance-cta cta-l1" id="guidanceCta" href="01_lab_high_low_berglund.html" style="display:none;">開啟實驗室 →</a>
     </div>
   </section>
 
   <!-- Five Interactive Lab Entry Cards -->
   <div class="section-head" id="labs-section">
-    <h2 data-i18n="labsSecTitle">五大 MOSCAP 互動物理實驗室</h2>
-    <span data-i18n="labsSecSub">純 HTML5 / Canvas 數值物理引擎・點擊卡片右下方按鈕即可離線開啟</span>
+    <h2 data-i18n="labsSecTitle">五大 MOSCAP 數值物理實驗模組</h2>
+    <span data-i18n="labsSecSub">純 HTML5 / Canvas 數值求解器・點選各模組下方按鈕即可離線執行</span>
   </div>
 
   <section class="labs-grid" id="labsGrid">
@@ -704,8 +721,8 @@
       <div class="card-top">
         <div class="card-badges">
           <span class="badge badge-blue" data-i18n="l1Badge1">Lab 01｜High-Low C-V</span>
-          <span class="badge badge-slate" data-i18n="l1Badge2">4 格聯動・6 大預設・pF / C/Cox</span>
-          <span class="match-pill" data-i18n="matchPill">✓ 對應你的問題</span>
+          <span class="badge badge-slate" data-i18n="l1Badge2">4 圖聯動・6 組預設參數・pF / C/Cox</span>
+          <span class="match-pill" data-i18n="matchPill">對應所選議題</span>
         </div>
         <svg class="card-svg" viewBox="0 0 92 42" aria-hidden="true">
           <line x1="8" y1="35" x2="86" y2="35" stroke="#CBD5E1" stroke-width="1" />
@@ -717,22 +734,22 @@
           <text x="53" y="32" class="svg-lbl" fill="#1D4ED8" data-i18n="svgL1Bot">HF 1MHz</text>
         </svg>
       </div>
-      <h3 data-i18n="l1Title">High-Low C-V 與 Berglund 積分互動實驗室</h3>
-      <div class="card-subtitle" data-i18n="l1Sub">雙頻陷阱響應對比 × Berglund 積分面積直覺 × 超薄 EOT (0.5–1 nm) &amp; 4H-SiC</div>
+      <h3 data-i18n="l1Title">High-Low C-V 與 Berglund 積分實驗模組</h3>
+      <div class="card-subtitle" data-i18n="l1Sub">雙頻陷阱響應對比 × Berglund 積分與表面位勢轉換 × 超薄 EOT (0.5–1 nm) 與 4H-SiC</div>
 
       <div class="card-block">
-        <div class="block-label" data-i18n="lblPhenom">你將親手調到什麼物理現象</div>
+        <div class="block-label" data-i18n="lblPhenom">可調控物理機制與分析項目</div>
         <ul class="phenom-list">
-          <li data-i18n-html="l1P1">拖動閘壓游標 V<sub>g</sub>，即時聯動觀察能帶彎曲 ψ<sub>s</sub>、LF 跟得上 vs HF 被凍結的 interface traps (D<sub>it</sub>)，以及 C<sub>LF</sub> − C<sub>HF</sub> 陰影面積。</li>
-          <li data-i18n-html="l1P2">直覺圖解 Berglund 積分 1 − C<sub>LF</sub>/C<sub>ox</sub> 的串聯分壓意義、相對爬升量 Δψ<sub>s</sub> 與 fixed charge (Q<sub>f</sub>) 相減自動消去；支援實測電容 pF、μF/cm<sup>2</sup> 與 C/C<sub>ox</sub> 切換。</li>
-          <li data-i18n-html="l1P3">一鍵切換 Si（E<sub>g</sub> = 1.12 eV）與寬能隙 4H-SiC（3.26 eV），見證室溫深態熱凍結與 deep depletion 現象。</li>
+          <li data-i18n-html="l1P1">調整閘極偏壓游標 V<sub>g</sub>，即時對照能帶彎曲 ψ<sub>s</sub>、低頻 (LF) 可跟隨與高頻 (HF) 響應滯後 (ωτ ≫ 1) 之 interface traps (D<sub>it</sub>)，以及 C<sub>LF</sub> − C<sub>HF</sub> 積分面積。</li>
+          <li data-i18n-html="l1P2">定量解析 Berglund 被積函數 1 − C<sub>LF</sub>/C<sub>ox</sub> 之電容串聯分壓意義、相對表面位勢變化量 Δψ<sub>s</sub>，以及 fixed charge (Q<sub>f</sub>) 於高低頻相減時之自動消去；支援 pF、μF/cm<sup>2</sup> 與 C/C<sub>ox</sub> 單位切換。</li>
+          <li data-i18n-html="l1P3">切換 Si（E<sub>g</sub> = 1.12 eV）與寬能隙 4H-SiC（3.26 eV），觀察室溫下深能階陷阱之熱凍結效應與 deep depletion 現象。</li>
         </ul>
       </div>
 
       <div class="pitfall-box">
-        <div class="pitfall-title" data-i18n="lblPitfall">必玩踩雷實驗</div>
+        <div class="pitfall-title" data-i18n="lblPitfall">關鍵失效模式驗證</div>
         <div class="pitfall-text" data-i18n-html="l1Pit">
-          把 C<sub>ox</sub> 低估 −5% 觀察近 accumulation 區 D<sub>it</sub> 假性噴發；開啟高 DC leakage 看 QSCV 報廢且 Berglund 積分反走崩壞；測試高 D<sub>it</sub> Fermi-level pinning 與錨點 ψ<sub>s0</sub> 偏 0.25 V 的能譜錯位。
+          將 C<sub>ox</sub> 低估 −5% 以觀察近 accumulation 區 D<sub>it</sub> 之表觀發散；提高 DC gate leakage 以驗證 QSCV 失效與 Berglund 積分符號反轉；測試高 D<sub>it</sub> 下之 Fermi-level pinning 及積分錨點 ψ<sub>s0</sub> 偏移 0.25 V 所致能譜平移。
         </div>
       </div>
 
@@ -748,9 +765,9 @@
       <div class="card-foot">
         <label class="done-toggle" id="lbl-done-lab1">
           <input type="checkbox" data-done="lab1" />
-          <span data-i18n="l1Done">標記已探索（約 7 分鐘）</span>
+          <span data-i18n="l1Done">已完成驗證（約 7 分鐘）</span>
         </label>
-        <a class="btn-launch launch-l1" href="01_lab_high_low_berglund.html" data-i18n="btnLaunch">啟動實驗室 →</a>
+        <a class="btn-launch launch-l1" href="01_lab_high_low_berglund.html" data-i18n="btnLaunch">開啟實驗室 →</a>
       </div>
     </article>
 
@@ -759,8 +776,8 @@
       <div class="card-top">
         <div class="card-badges">
           <span class="badge badge-green" data-i18n="l2Badge1">Lab 02｜Conductance Method</span>
-          <span class="badge badge-slate" data-i18n="l2Badge2">5 大互動分頁・7 大核心機制</span>
-          <span class="match-pill" data-i18n="matchPill">✓ 對應你的問題</span>
+          <span class="badge badge-slate" data-i18n="l2Badge2">5 組分析分頁・7 項物理機制</span>
+          <span class="match-pill" data-i18n="matchPill">對應所選議題</span>
         </div>
         <svg class="card-svg" viewBox="0 0 92 42" aria-hidden="true">
           <line x1="8" y1="35" x2="86" y2="35" stroke="#CBD5E1" stroke-width="1" />
@@ -772,22 +789,22 @@
           <text x="65" y="18" class="svg-lbl" fill="#D97706" data-i18n="svgL2Bot">σs↑</text>
         </svg>
       </div>
-      <h3 data-i18n="l2Title">Conductance Method 七大機制與變溫實驗室</h3>
-      <div class="card-subtitle" data-i18n="l2Sub">全景 Gp/ω × CV 聯動 × 1.98 / 2.5 推導 × σs 展寬 × CET 厚度 vs leakage 去嵌 × Arrhenius</div>
+      <h3 data-i18n="l2Title">Conductance Method 七項機制與變溫分析模組</h3>
+      <div class="card-subtitle" data-i18n="l2Sub">Gp/ω × C-V 聯動 × ωτn = 1.98 / 2.5 推導 × σs 展寬 × CET 厚度與漏電去嵌 × Arrhenius 分析</div>
 
       <div class="card-block">
-        <div class="block-label" data-i18n="lblPhenom">你將親手調到什麼物理現象</div>
+        <div class="block-label" data-i18n="lblPhenom">可調控物理機制與分析項目</div>
         <ul class="phenom-list">
-          <li data-i18n-html="l2P1">Tab 1 全景聯動對照多頻 G<sub>p</sub>/ω(V<sub>g</sub>) 與雙頻 C-V；Tab 2 同圖比較單態 Debye 峰、連續態積分峰（ωτ<sub>n</sub> = 1.98，係數 2.5/q）與 σ<sub>s</sub> 高斯捲積展寬，分清 capture cross-section 與 τ<sub>n</sub> = 2τ<sub>rel</sub>。</li>
-          <li data-i18n-html="l2P2">Tab 3 滑動 CET（0.8–60 nm）、gate leakage G<sub>ox,leak</sub>、R<sub>s</sub> 與面積 A，對比錯誤直減 dI<sub>g</sub>/dV<sub>g</sub> 與正確複數氧化層阻抗 de-embedding。</li>
-          <li data-i18n-html="l2P3">Tab 4 辨識 interface traps (D<sub>it</sub>)、border traps (N<sub>bt</sub>) 與 bulk traps (N<sub>T</sub>) 的 f<sub>p</sub>(V<sub>g</sub>) 軌跡；Tab 5 於 200–450 K 演練 Arrhenius 萃取。</li>
+          <li data-i18n-html="l2P1">Tab 1 對照多頻 G<sub>p</sub>/ω(V<sub>g</sub>) 與雙頻 C-V；Tab 2 同圖比較單能階 Debye 響應、連續態積分峰（ωτ<sub>n</sub> = 1.98，係數 2.5/q）與 σ<sub>s</sub> 高斯展寬，區分捕獲截面積與時間常數關係 τ<sub>n</sub> = 2τ<sub>rel</sub>。</li>
+          <li data-i18n-html="l2P2">Tab 3 調整 CET（0.8–60 nm）、gate leakage G<sub>ox,leak</sub>、R<sub>s</sub> 與元件面積 A，比較直接扣除 dI<sub>g</sub>/dV<sub>g</sub> 之誤差與複數氧化層阻抗 de-embedding 之精確修正。</li>
+          <li data-i18n-html="l2P3">Tab 4 依 f<sub>p</sub>(V<sub>g</sub>) 軌跡區分 interface traps (D<sub>it</sub>)、border traps (N<sub>bt</sub>) 與 bulk traps (N<sub>T</sub>)；Tab 5 於 200–450 K 執行變溫 Arrhenius 參數萃取。</li>
         </ul>
       </div>
 
       <div class="pitfall-box">
-        <div class="pitfall-title" data-i18n="lblPitfall">必玩踩雷實驗</div>
+        <div class="pitfall-title" data-i18n="lblPitfall">關鍵失效模式驗證</div>
         <div class="pitfall-text" data-i18n-html="l2Pit">
-          在 Tab 3 同時體驗「CET 過厚 C<sub>it</sub> ≳ C<sub>ox</sub> 分壓屏蔽」與「過薄高 leakage 淹沒」雙夾擊，驗證縮面積救不了均勻面漏電；在 Tab 5 抓出「固定 ψ<sub>s</sub> 作 ln(ω<sub>p</sub>/T<sup>2</sup>)」雙重地雷！
+          於 Tab 3 驗證「厚 CET 下 C<sub>it</sub> ≳ C<sub>ox</sub> 分壓屏蔽」與「超薄氧化層高漏電干擾」雙重限制，確認縮小面積無法消除均勻面漏電；於 Tab 5 檢驗固定 ψ<sub>s</sub> 作 ln(ω<sub>p</sub>/T<sup>2</sup>) 回歸之系統偏差。
         </div>
       </div>
 
@@ -795,7 +812,7 @@
         <span class="kw-tag" data-i18n-html="l2K1">1.98 &amp; 2.5</span>
         <span class="kw-tag" data-i18n-html="l2K2">σ<sub>s</sub> broadening</span>
         <span class="kw-tag" data-i18n-html="l2K3">τ<sub>n</sub> = 2τ<sub>rel</sub></span>
-        <span class="kw-tag" data-i18n-html="l2K4">EOT sweet spot</span>
+        <span class="kw-tag" data-i18n-html="l2K4">Optimal EOT window</span>
         <span class="kw-tag" data-i18n-html="l2K5">De-embedding</span>
         <span class="kw-tag" data-i18n-html="l2K6">Variable-T Arrhenius</span>
       </div>
@@ -803,9 +820,9 @@
       <div class="card-foot">
         <label class="done-toggle" id="lbl-done-lab2">
           <input type="checkbox" data-done="lab2" />
-          <span data-i18n="l2Done">標記已探索（約 9 分鐘）</span>
+          <span data-i18n="l2Done">已完成驗證（約 9 分鐘）</span>
         </label>
-        <a class="btn-launch launch-l2" href="02_lab_conductance_method.html" data-i18n="btnLaunch">啟動實驗室 →</a>
+        <a class="btn-launch launch-l2" href="02_lab_conductance_method.html" data-i18n="btnLaunch">開啟實驗室 →</a>
       </div>
     </article>
 
@@ -814,8 +831,8 @@
       <div class="card-top">
         <div class="card-badges">
           <span class="badge badge-amber" data-i18n="l3Badge1">Lab 03｜Terman's Method</span>
-          <span class="badge badge-slate" data-i18n="l3Badge2">6 大地雷爆破・Gauge Invariance</span>
-          <span class="match-pill" data-i18n="matchPill">✓ 對應你的問題</span>
+          <span class="badge badge-slate" data-i18n="l3Badge2">6 項系統誤差源・Gauge Invariance</span>
+          <span class="match-pill" data-i18n="matchPill">對應所選議題</span>
         </div>
         <svg class="card-svg" viewBox="0 0 92 42" aria-hidden="true">
           <line x1="8" y1="35" x2="86" y2="35" stroke="#CBD5E1" stroke-width="1" />
@@ -827,22 +844,22 @@
           <text x="56" y="25" class="svg-lbl" fill="#DC2626" data-i18n="svgL3Bot">ΔVg</text>
         </svg>
       </div>
-      <h3 data-i18n="l3Title">Terman's Method 原理與六大地雷爆破實驗室</h3>
-      <div class="card-subtitle" data-i18n="l3Sub">高頻 C-V 水平 stretch-out ΔVg(ψs) × 假峰與負 Dit 實境重現 × Gauge Invariance</div>
+      <h3 data-i18n="l3Title">Terman's Method 原理與六大系統誤差源驗證</h3>
+      <div class="card-subtitle" data-i18n="l3Sub">高頻 C-V 水平 stretch-out ΔVg(ψs) × 表觀假峰與負 D_it 重現 × Gauge Invariance</div>
 
       <div class="card-block">
-        <div class="block-label" data-i18n="lblPhenom">你將親手調到什麼物理現象</div>
+        <div class="block-label" data-i18n="lblPhenom">可調控物理機制與分析項目</div>
         <ul class="phenom-list">
-          <li data-i18n-html="l3P1">拖動探測游標 ψ<sub>s</sub>*，直觀檢視實測 C<sub>HF</sub> 相對 ideal C-V 的水平 stretch-out 箭頭 ΔV<sub>g</sub> 與局部微分斜率反推 D<sub>it,Terman</sub>。</li>
-          <li data-i18n-html="l3P2">獨立操控分析者的模型偏差：doping 誤差 ΔN<sub>D</sub>、C<sub>ox</sub> 誤差、忽略 quantum confinement 暗層 z<sub>qm</sub>、快態未凍／慢 N<sub>bt</sub> 混入與 0.3% 量測雜訊。</li>
-          <li data-i18n-html="l3P3">開啟多微區高斯分佈平帶電壓平均，見證橫向 fixed charge (Q<sub>f</sub>) 不均勻如何將曲線平滑拉扁成假性 stretch-out。</li>
+          <li data-i18n-html="l3P1">調整探測游標 ψ<sub>s</sub>*，檢視實測 C<sub>HF</sub> 相對於理想 C-V 之水平 stretch-out 位移 ΔV<sub>g</sub> 及局部微分斜率推導之 D<sub>it,Terman</sub>。</li>
+          <li data-i18n-html="l3P2">獨立引入模型偏差：摻雜濃度誤差 ΔN<sub>D</sub>、C<sub>ox</sub> 誤差、忽略 quantum confinement 效應厚度 z<sub>qm</sub>、快態／慢態 N<sub>bt</sub> 混入直流 stretch-out 與 0.3% 量測雜訊。</li>
+          <li data-i18n-html="l3P3">啟用高斯分佈平帶電壓微區平均，觀察橫向 fixed charge (Q<sub>f</sub>) 不均勻性如何使 C<sub>HF</sub>(V<sub>g</sub>) 斜率平緩並產生表觀 stretch-out。</li>
         </ul>
       </div>
 
       <div class="pitfall-box">
-        <div class="pitfall-title" data-i18n="lblPitfall">必玩踩雷實驗</div>
+        <div class="pitfall-title" data-i18n="lblPitfall">關鍵失效模式驗證</div>
         <div class="pitfall-text" data-i18n-html="l3Pit">
-          點選「摻雜誤 −10%」立刻炸出非物理<strong>負值 D<sub>it</sub></strong>；啟用「橫向 Q<sub>f</sub> 不均勻」在真實 D<sub>it</sub> = 0 時造出 100% 無法區分的假峰；按「魔術師調包」驗證 Donor/Acceptor 調包具 gauge invariance，曲線一像素不動！
+          施加「摻雜濃度 −10% 誤差」以產生非物理<strong>負值 D<sub>it</sub></strong>；於真實 D<sub>it</sub> = 0 條件下啟用「橫向 Q<sub>f</sub> 不均勻性」產生無法區分之表觀假峰；執行「施體／受體與 Q<sub>f</sub> 等效轉換」驗證 gauge invariance 下曲線完全不變。
         </div>
       </div>
 
@@ -858,9 +875,9 @@
       <div class="card-foot">
         <label class="done-toggle" id="lbl-done-lab3">
           <input type="checkbox" data-done="lab3" />
-          <span data-i18n="l3Done">標記已探索（約 6 分鐘）</span>
+          <span data-i18n="l3Done">已完成驗證（約 6 分鐘）</span>
         </label>
-        <a class="btn-launch launch-l3" href="03_lab_terman_method.html" data-i18n="btnLaunch">啟動實驗室 →</a>
+        <a class="btn-launch launch-l3" href="03_lab_terman_method.html" data-i18n="btnLaunch">開啟實驗室 →</a>
       </div>
     </article>
 
@@ -869,8 +886,8 @@
       <div class="card-top">
         <div class="card-badges">
           <span class="badge badge-red" data-i18n="l4Badge1">Lab 04｜Frequency Dispersion</span>
-          <span class="badge badge-slate" data-i18n="l4Badge2">8 大病因混音・4 大法醫拆解</span>
-          <span class="match-pill" data-i18n="matchPill">✓ 對應你的問題</span>
+          <span class="badge badge-slate" data-i18n="l4Badge2">8 項色散機制・4 項解析方法</span>
+          <span class="match-pill" data-i18n="matchPill">對應所選議題</span>
         </div>
         <svg class="card-svg" viewBox="0 0 92 42" aria-hidden="true">
           <line x1="8" y1="35" x2="86" y2="35" stroke="#CBD5E1" stroke-width="1" />
@@ -882,22 +899,22 @@
           <text x="52" y="33" class="svg-lbl" fill="#1D4ED8" data-i18n="svgL4Bot">Rs / Nbt</text>
         </svg>
       </div>
-      <h3 data-i18n="l4Title">C-V Frequency Dispersion 八大病因混音台與法醫拆解</h3>
-      <div class="card-subtitle" data-i18n="l4Sub">5 頻複數導納引擎 × 累積／空乏／反轉指紋 × Area Scaling &amp; Yang–Hu Two-Frequency Correction</div>
+      <h3 data-i18n="l4Title">C-V Frequency Dispersion 八項機制與解析模組</h3>
+      <div class="card-subtitle" data-i18n="l4Sub">5 頻複數導納求解器 × 累積／空乏／反轉特徵指紋 × Area Scaling 與 Yang–Hu Two-Frequency Correction</div>
 
       <div class="card-block">
-        <div class="block-label" data-i18n="lblPhenom">你將親手調到什麼物理現象</div>
+        <div class="block-label" data-i18n="lblPhenom">可調控物理機制與分析項目</div>
         <ul class="phenom-list">
-          <li data-i18n-html="l4P1">自由混搭 accumulation 區 5 大元兇（series resistance R<sub>s</sub>、border traps N<sub>bt</sub> 彈性/NMP、DIGS、gate leakage、探針電感 L）、depletion 區（D<sub>it</sub>, N<sub>T</sub>）與 inversion 區少數載子，觀察 5 頻 C<sub>m</sub> 與同步 G<sub>m</sub>/ω。</li>
-          <li data-i18n-html="l4P2">操作四大法醫測試旋鈕：area scaling（1× ↔ 4×）、Yang–Hu (1999) two-frequency correction、200–450 K 變溫與外圍 guard ring，逐一分離寄生與真缺陷。</li>
-          <li data-i18n-html="l4P3">點擊下方「病因 × 圖形指紋 × 拆解手法」完整速查表任一列，一鍵載入對應實戰情境。</li>
+          <li data-i18n-html="l4P1">獨立調控 accumulation 區 5 項主導機制（series resistance R<sub>s</sub>、彈性與 NMP border traps N<sub>bt</sub>、DIGS、gate leakage、探針電感 L）、depletion 區陷阱（D<sub>it</sub>, N<sub>T</sub>）與 inversion 區少數載子響應，同步觀察 5 頻 C<sub>m</sub> 與 G<sub>m</sub>/ω 曲線。</li>
+          <li data-i18n-html="l4P2">應用四項實驗分離方法：area scaling（1× ↔ 4×）、Yang–Hu (1999) two-frequency correction、200–450 K 變溫量測與外圍 guard ring，區分寄生參數與真實缺陷。</li>
+          <li data-i18n-html="l4P3">選取下方「機制 × 圖形特徵 × 分離方法」對照表任一列，即可載入對應標準測試情境。</li>
         </ul>
       </div>
 
       <div class="pitfall-box">
-        <div class="pitfall-title" data-i18n="lblPitfall">必玩踩雷實驗</div>
+        <div class="pitfall-title" data-i18n="lblPitfall">關鍵失效模式驗證</div>
         <div class="pitfall-text" data-i18n-html="l4Pit">
-          同時混開 R<sub>s</sub> + N<sub>bt</sub> + leakage，先切「Area 4×」看 R<sub>s</sub> 惡化而真 N<sub>bt</sub> 紋絲不動；再套用「Yang–Hu two-frequency correction」壓平寄生假色散、留下修不掉的真穿隧 N<sub>bt</sub> 指紋！
+          同時啟用 R<sub>s</sub>、N<sub>bt</sub> 與 leakage，切換「Area 4×」觀察 R<sub>s</sub> 效應惡化而真實 N<sub>bt</sub> 保持不變；套用「Yang–Hu two-frequency correction」消除寄生假色散並分離不可消除之真實穿隧 N<sub>bt</sub> 特徵。
         </div>
       </div>
 
@@ -913,9 +930,9 @@
       <div class="card-foot">
         <label class="done-toggle" id="lbl-done-lab4">
           <input type="checkbox" data-done="lab4" />
-          <span data-i18n="l4Done">標記已探索（約 8 分鐘）</span>
+          <span data-i18n="l4Done">已完成驗證（約 8 分鐘）</span>
         </label>
-        <a class="btn-launch launch-l4" href="04_lab_cv_freq_dispersion.html" data-i18n="btnLaunch">啟動實驗室 →</a>
+        <a class="btn-launch launch-l4" href="04_lab_cv_freq_dispersion.html" data-i18n="btnLaunch">開啟實驗室 →</a>
       </div>
     </article>
 
@@ -924,8 +941,8 @@
       <div class="card-top">
         <div class="card-badges">
           <span class="badge badge-purple" data-i18n="l5Badge1">Lab 05｜Two-Frequency Calibration</span>
-          <span class="badge badge-slate" data-i18n="l5Badge2">Roll-off / Roll-up・5 大假設・6 大地雷</span>
-          <span class="match-pill" data-i18n="matchPill">✓ 對應你的問題</span>
+          <span class="badge badge-slate" data-i18n="l5Badge2">Roll-off / Roll-up・5 項假設・6 項失效模式</span>
+          <span class="match-pill" data-i18n="matchPill">對應所選議題</span>
         </div>
         <svg class="card-svg" viewBox="0 0 92 42" aria-hidden="true">
           <line x1="8" y1="35" x2="86" y2="35" stroke="#CBD5E1" stroke-width="1" />
@@ -937,22 +954,22 @@
           <text x="51" y="33" class="svg-lbl" fill="#DC2626" data-i18n="svgL5Bot">Roll-off</text>
         </svg>
       </div>
-      <h3 data-i18n="l5Title">高漏電 C-V Roll-off／Roll-up 與雙頻校正實驗室</h3>
-      <div class="card-subtitle" data-i18n="l5Sub">Yang &amp; Hu (1999) 雙頻校正原理 × 5 大核心假設即時亮燈 × 6 大實務地雷與第三頻驗證</div>
+      <h3 data-i18n="l5Title">高漏電 C-V Roll-off／Roll-up 與雙頻校正模組</h3>
+      <div class="card-subtitle" data-i18n="l5Sub">Yang &amp; Hu (1999) 雙頻校正原理 × 5 項核心假設狀態指標 × 6 項實務失效模式與第三頻驗證</div>
 
       <div class="card-block">
-        <div class="block-label" data-i18n="lblPhenom">你將親手調到什麼物理現象</div>
+        <div class="block-label" data-i18n="lblPhenom">可調控物理機制與分析項目</div>
         <ul class="phenom-list">
-          <li data-i18n-html="l5P1">對比 high-leakage 下同一顆元件如何因 <code>R<sub>s</sub>·G<sub>ox</sub></code> 發生累積區 <strong>roll-off</strong>，又為何切到 <code>C<sub>s</sub></code> 模式、低頻儀表發散或串聯電感 <code>L</code> 時暴衝成 <strong>roll-up</strong>。</li>
-          <li data-i18n-html="l5P2">在「電容 + 5 點線性驗證 <code>f<sup>2</sup>C(1+D<sup>2</sup>)</code> + 損耗因數 <code>D &lt; 10</code> 安全視窗」三連圖上，逐一驗證 Yang–Hu 三元件等價與第三頻自我檢查 <code>|C<sub>corr,12</sub> − C<sub>corr,23</sub>|</code>。</li>
-          <li data-i18n-html="l5P3">自由注入 6 大地雷：<code>D<sub>it</sub>/N<sub>bt</sub></code> 隨頻變、封裝電感 <code>L</code>、頻率太近／雜訊、2D 閘極分布電阻（<code>200 μm</code> vs <code>20 μm</code>）、<code>I·R<sub>s</sub></code> DC 壓降漂移與應力偏壓漏電飄移。</li>
+          <li data-i18n-html="l5P1">對比 high-leakage 條件下元件因 <code>R<sub>s</sub>·G<sub>ox</sub></code> 發生累積區 <strong>roll-off</strong>，以及切換至串聯 <code>C<sub>s</sub></code> 模式、低頻儀表發散或串聯電感 <code>L</code> 共振所致異常 <strong>roll-up</strong>。</li>
+          <li data-i18n-html="l5P2">於「電容重建 + 5 點線性度 <code>f<sup>2</sup>C(1+D<sup>2</sup>)</code> + 損耗因數 <code>D &lt; 10</code> 有效視窗」三連圖中，檢驗 Yang–Hu 三元件等效電路假設與第三頻自我檢核 <code>|C<sub>corr,12</sub> − C<sub>corr,23</sub>|</code>。</li>
+          <li data-i18n-html="l5P3">測試 6 項系統失效模式：<code>D<sub>it</sub>/N<sub>bt</sub></code> 頻率色散、封裝電感 <code>L</code>、頻率間距過近與雜訊、2D 閘極分布電阻（<code>200 μm</code> 與 <code>20 μm</code>）、<code>I·R<sub>s</sub></code> 直流壓降偏移與應力偏壓漏電漂移。</li>
         </ul>
       </div>
 
       <div class="pitfall-box">
-        <div class="pitfall-title" data-i18n="lblPitfall">必玩踩雷實驗</div>
+        <div class="pitfall-title" data-i18n="lblPitfall">關鍵失效模式驗證</div>
         <div class="pitfall-text" data-i18n-html="l5Pit">
-          一鍵開啟「Ideal 雙頻成功校正」看 <code>−53%</code> roll-off 被瞬間救回至 <code>0.002%</code> 誤差；接著點「③ 電感 L 過高」看校正後竟假性過衝 <code>+14%</code>，並點「⑤ 2D Gate RC」把元件從 <code>200 μm</code> 縮到 <code>20 μm</code> 驗證為何分布電阻非面積比例縮放！
+          載入「理想雙頻校正」將 <code>−53%</code> roll-off 恢復至 <code>0.002%</code> 誤差；測試「高電感 L」下校正後產生 <code>+14%</code> 表觀過高估計，以及「2D Gate RC」由 <code>200 μm</code> 縮減至 <code>20 μm</code> 以驗證分布電阻之非面積比例縮放效應。
         </div>
       </div>
 
@@ -968,21 +985,21 @@
       <div class="card-foot">
         <label class="done-toggle" id="lbl-done-lab5">
           <input type="checkbox" data-done="lab5" />
-          <span data-i18n="l5Done">標記已探索（約 8 分鐘）</span>
+          <span data-i18n="l5Done">已完成驗證（約 8 分鐘）</span>
         </label>
-        <a class="btn-launch launch-l5" href="05_lab_two_freq_calibration.html" data-i18n="btnLaunch">啟動實驗室 →</a>
+        <a class="btn-launch launch-l5" href="05_lab_two_freq_calibration.html" data-i18n="btnLaunch">開啟實驗室 →</a>
       </div>
     </article>
   </section>
 
   <!-- 38-Minute Recommended Learning Timeline -->
-  <section class="timeline-card" id="timeline-section" aria-label="推薦 38 分鐘自主探索學習順序">
+  <section class="timeline-card" id="timeline-section" aria-label="建議實驗驗證順序（總計 38 分鐘）">
     <div class="timeline-head">
       <div>
-        <h2 data-i18n="tlTitle">推薦 38 分鐘自主探索學習順序時間軸</h2>
-        <div class="timeline-sub" data-i18n="tlSub">從能帶直覺出發 → 掌握黃金標準 Conductance Method → 識破 Terman 模型地雷 → 用多頻混音台破案 → 精修高漏電雙頻校正與假設邊界</div>
+        <h2 data-i18n="tlTitle">建議實驗驗證順序時間軸（總計 38 分鐘）</h2>
+        <div class="timeline-sub" data-i18n="tlSub">能帶與高低頻基礎 → 基準 Conductance Method → Terman 模型誤差源分析 → 多頻色散機制分離 → 高漏電雙頻校正與假設邊界</div>
       </div>
-      <span class="badge badge-blue" data-i18n="tlBadge">全套建議時間：38 分鐘</span>
+      <span class="badge badge-blue" data-i18n="tlBadge">建議總時數：38 分鐘</span>
     </div>
 
     <div class="timeline-grid">
@@ -991,11 +1008,11 @@
           <span class="step-num sn-1">STEP 1</span>
           <span class="step-time">00 – 07 min</span>
         </div>
-        <div class="step-title" data-i18n="st1Title">High-Low &amp; Berglund 打地基</div>
+        <div class="step-title" data-i18n="st1Title">High-Low &amp; Berglund 基礎</div>
         <div class="step-goal" data-i18n-html="st1Goal">
-          建立高低頻陷阱跟隨差與「Berglund 面積 = Δψ<sub>s</sub>」幾何直覺，確認 Q<sub>f</sub> 自動消去與 C<sub>ox</sub>／QSCV leakage 失效邊界。
+          建立高低頻陷阱響應差異與「Berglund 積分 = Δψ<sub>s</sub>」定量關係，驗證 Q<sub>f</sub> 自動消去與 C<sub>ox</sub>／QSCV 漏電失效邊界。
         </div>
-        <a class="step-action" href="01_lab_high_low_berglund.html" data-i18n="st1Act">進入 Lab 1 →</a>
+        <a class="step-action" href="01_lab_high_low_berglund.html" data-i18n="st1Act">開啟 Lab 1 →</a>
       </div>
 
       <div class="step-card" id="step-lab2">
@@ -1003,11 +1020,11 @@
           <span class="step-num sn-2">STEP 2</span>
           <span class="step-time">07 – 16 min</span>
         </div>
-        <div class="step-title" data-i18n="st2Title">Conductance 黃金標準精修</div>
+        <div class="step-title" data-i18n="st2Title">Conductance 基準方法</div>
         <div class="step-goal" data-i18n-html="st2Goal">
-          弄懂 1.98 / 2.5 起源、σ<sub>s</sub> 展寬低估、CET 厚度與 leakage de-embedding 對策，並徹底排掉變溫 Arrhenius 固定 ψ<sub>s</sub> 誤區。
+          解析 1.98 / 2.5 係數推導、σ<sub>s</sub> 展寬低估效應、CET 厚度與漏電 de-embedding 對策，並修正變溫 Arrhenius 固定 ψ<sub>s</sub> 偏差。
         </div>
-        <a class="step-action" href="02_lab_conductance_method.html" data-i18n="st2Act">進入 Lab 2 →</a>
+        <a class="step-action" href="02_lab_conductance_method.html" data-i18n="st2Act">開啟 Lab 2 →</a>
       </div>
 
       <div class="step-card" id="step-lab3">
@@ -1015,11 +1032,11 @@
           <span class="step-num sn-3">STEP 3</span>
           <span class="step-time">16 – 22 min</span>
         </div>
-        <div class="step-title" data-i18n="st3Title">Terman 六大地雷實境爆破</div>
+        <div class="step-title" data-i18n="st3Title">Terman 系統誤差源驗證</div>
         <div class="step-goal" data-i18n-html="st3Goal">
-          親手引爆 doping 誤差負 D<sub>it</sub>、橫向 Q<sub>f</sub> 偽裝 stretch-out 與 Donor/Acceptor gauge invariance，建立對理想模型減法誤差的警覺。
+          重現摻雜誤差所致負 D<sub>it</sub>、橫向 Q<sub>f</sub> 不均勻性產生之表觀 stretch-out 與 Donor/Acceptor gauge invariance，確認理想模型減法限制。
         </div>
-        <a class="step-action" href="03_lab_terman_method.html" data-i18n="st3Act">進入 Lab 3 →</a>
+        <a class="step-action" href="03_lab_terman_method.html" data-i18n="st3Act">開啟 Lab 3 →</a>
       </div>
 
       <div class="step-card" id="step-lab4">
@@ -1027,11 +1044,11 @@
           <span class="step-num sn-4">STEP 4</span>
           <span class="step-time">22 – 30 min</span>
         </div>
-        <div class="step-title" data-i18n="st4Title">Frequency Dispersion 法醫驗收</div>
+        <div class="step-title" data-i18n="st4Title">Frequency Dispersion 機制分離</div>
         <div class="step-goal" data-i18n-html="st4Goal">
-          面對真實機台多頻色散混雜波形，活用 area scaling、Yang–Hu two-frequency correction、變溫與 guard ring／G<sub>m</sub>/ω 同步圖拆解真兇！
+          針對多頻色散疊加波形，應用 area scaling、Yang–Hu two-frequency correction、變溫與 guard ring／G<sub>m</sub>/ω 同步分析分離主導機制。
         </div>
-        <a class="step-action" href="04_lab_cv_freq_dispersion.html" data-i18n="st4Act">進入 Lab 4 →</a>
+        <a class="step-action" href="04_lab_cv_freq_dispersion.html" data-i18n="st4Act">開啟 Lab 4 →</a>
       </div>
 
       <div class="step-card" id="step-lab5">
@@ -1039,11 +1056,11 @@
           <span class="step-num sn-5">STEP 5</span>
           <span class="step-time">30 – 38 min</span>
         </div>
-        <div class="step-title" data-i18n="st5Title">高漏電雙頻校正排雷</div>
+        <div class="step-title" data-i18n="st5Title">高漏電雙頻校正與邊界</div>
         <div class="step-goal" data-i18n-html="st5Goal">
-          看透 high-leakage 下的 roll-off／roll-up 機制，實測 Yang–Hu 雙頻校正的 5 大假設、第三頻檢查與 6 大失效地雷！
+          解析 high-leakage 下之 roll-off／roll-up 機制，驗證 Yang–Hu 雙頻校正之 5 項假設、第三頻檢核與 6 項失效模式。
         </div>
-        <a class="step-action" href="05_lab_two_freq_calibration.html" data-i18n="st5Act">進入 Lab 5 →</a>
+        <a class="step-action" href="05_lab_two_freq_calibration.html" data-i18n="st5Act">開啟 Lab 5 →</a>
       </div>
     </div>
   </section>
@@ -1051,11 +1068,11 @@
   <!-- Compact Footer Reference Strip -->
   <footer class="footer-strip">
     <div class="footer-left">
-      <strong data-i18n="ftStrong">延伸參考教材：</strong>
-      <span data-i18n-html="ftText">全套實驗室對齊 <code>MOSCAP_Trap_Characterization_Guide.md</code> 與 <code>08_conductance_qa_notes.md</code> 物理公約，可直接離線雙擊開啟。</span>
+      <strong data-i18n="ftStrong">參考技術文件：</strong>
+      <span data-i18n-html="ftText">全套實驗模組依循 <code>MOSCAP_Trap_Characterization_Guide.md</code> 與 <code>08_conductance_qa_notes.md</code> 之符號與物理公約，可離線單機執行。</span>
     </div>
     <div class="footer-links">
-      <a class="footer-link" href="MOSCAP_Trap_Characterization_Slides.html" data-i18n="ftSlides">開啟 12 頁雙語互動投影片 ↗</a>
+      <a class="footer-link" href="MOSCAP_Trap_Characterization_Slides.html" data-i18n="ftSlides">開啟 12 頁雙語技術簡報 ↗</a>
     </div>
   </footer>
 </main>
@@ -1069,52 +1086,53 @@
 
   const I18N = {
     zh: {
-      docTitle: "MOSCAP 互動物理實驗室總入口｜介面與氧化層缺陷表徵學習套件",
-      navAria: "MOSCAP 互動實驗室導覽",
-      routerAria: "互動問題快速定位導流器",
-      timelineAria: "推薦 38 分鐘自主探索學習順序",
-      searchAria: "篩選問題關鍵字",
+      docTitle: "MOSCAP 數值物理模擬實驗室總入口｜介面與氧化層缺陷表徵套件",
+      navAria: "MOSCAP 數值物理實驗室導覽",
+      routerAria: "量測現象與誤差源索引",
+      timelineAria: "建議實驗驗證順序（總計 38 分鐘）",
+      searchAria: "篩選技術關鍵字",
       searchPlaceholder: "篩選關鍵字（如 1.98、leakage、負 Dit、雙頻）",
-      progressTitle: "勾選下方實驗室卡片即可記錄自主探索進度",
-      progressPrefix: "探索進度：",
-      navBrand: "MOSCAP 互動物理實驗室套件",
-      navHub: "總入口 Hub",
+      progressTitle: "勾選下方實驗模組核取方塊以記錄驗證進度",
+      progressPrefix: "驗證進度：",
+      navBrand: "MOSCAP 介面與氧化層缺陷表徵實驗室",
+      navHub: "總覽 Hub",
       navLab1: "Lab 1｜High-Low & Berglund",
       navLab2: "Lab 2｜Conductance Method",
       navLab3: "Lab 3｜Terman's Method",
       navLab4: "Lab 4｜C-V Dispersion",
       navLab5: "Lab 5｜雙頻校正",
-      heroBadge1: "MOSCAP 介面與氧化層 Trap 表徵",
-      heroBadge2: "100% 離線可用・零外部 CDN",
-      heroBadge3: "5 套即時數值物理引擎",
-      heroTitle: "MOSCAP 參數互動物理實驗室總入口",
-      heroDesc: "透過親手調整摻雜濃度、EOT、interface traps (Dit)、series resistance (Rs)、gate leakage 與量測溫度，即時驗證 High-Low C-V、Berglund 積分、Conductance Method、Terman stretch-out、多頻 C-V frequency dispersion 與 Yang–Hu 雙頻校正背後的物理機制與實務地雷。",
-      spec1: "統一符號：<code>C<sub>it</sub> = q D<sub>it</sub></code>（cm<sup>−2</sup>eV<sup>−1</sup>）",
-      spec2: "基準極性：n-type <code>ψ<sub>s</sub> &gt; 0</code> 向下彎曲（accumulation）",
-      spec3: "電容歸一化：單位面積 F/cm<sup>2</sup>（μF/cm<sup>2</sup>）或實測 pF",
-      btnSlides: "開啟 12 頁雙語教學簡報投影片",
-      btnJumpLabs: "瀏覽 5 套實驗室 ↓",
-      btnJumpPath: "38 分鐘學習路徑 ↓",
-      routerTitle: "我想釐清什麼問題？",
-      routerSub: "點選下方常見困惑，立即高亮對應實驗室並預覽關鍵物理導引",
-      btnReset: "顯示全部實驗室",
-      guideDefaultBadge: "快速導航提示",
-      guideDefaultTitle: "尚未鎖定單一問題 — 下方五套實驗室均已展開",
-      guideDefaultText: "點擊任一問題標籤（例如「Berglund 積分面積代表什麼？」、「1.98 和 2.5 怎麼來的？」或「為什麼 high-leakage C-V 會 roll-off 或 roll-up？」），系統會立刻為你亮燈指路並提供實作建議。",
-      guideDefaultTip: "提示：建議依「Lab 1 → Lab 2 → Lab 3 → Lab 4 → Lab 5」順序探索，38 分鐘完整打通 MOSCAP trap 表徵與高漏電校正邏輯。",
-      guideNoMatchBadge: "無完全相符標籤",
-      guideNoMatchTitlePrefix: "找不到「",
-      guideNoMatchTitleSuffix: "」對應的快捷問題",
-      guideNoMatchText: "建議清除搜尋字詞，或直接瀏覽下方五套實驗室的核心關鍵詞進入探索。",
+      heroBadge1: "MOSCAP 介面與氧化層缺陷表徵",
+      heroBadge2: "離線單機執行・無外部 CDN 依賴",
+      heroBadge3: "5 套數值物理求解器",
+      heroTitle: "MOSCAP 參數化數值物理實驗室總覽",
+      heroDesc: "透過調整摻雜濃度、EOT、interface traps (D_it)、series resistance (R_s)、gate leakage 與量測溫度，定量驗證 High-Low C-V、Berglund 積分、Conductance Method、Terman stretch-out、多頻 C-V frequency dispersion 與 Yang–Hu 雙頻校正之物理機制及方法學限制。",
+      spec1: "符號定義：<code>C<sub>it</sub> = q D<sub>it</sub></code>（cm<sup>−2</sup>eV<sup>−1</sup>）",
+      spec2: "極性公約：n-type <code>ψ<sub>s</sub> &gt; 0</code> 對應向下能帶彎曲（accumulation）",
+      spec3: "電容表示：單位面積 F/cm<sup>2</sup>（μF/cm<sup>2</sup>）或實測電容 pF",
+      scopeNote: "<strong>模型範疇與跨模組公約：</strong>Lab 01、02、04 與 05 採用 1D 古典 Maxwell–Boltzmann 靜電學，未計入量子力學（QM）電荷質心偏移；Lab 03 則提供明確的常數 QM dark-space 電容切換選項（<code>Z<sub>QM</sub> = 0.6 nm</code>）。因此，相同名義 <code>EOT</code> 下之強累積區 <code>C<sub>max</sub></code> 於各模組間將相差 QM 質心等效厚度，且各模組頁面均載明其專屬實驗模型假設。",
+      btnSlides: "開啟 12 頁雙語技術簡報",
+      btnJumpLabs: "檢視 5 套實驗模組 ↓",
+      btnJumpPath: "38 分鐘驗證順序 ↓",
+      routerTitle: "量測現象與方法學診斷索引",
+      routerSub: "選取特定表徵議題，以標示對應模擬模組並檢視定量分析指引",
+      btnReset: "顯示全部模組",
+      guideDefaultBadge: "導覽說明",
+      guideDefaultTitle: "未選取特定議題 — 已顯示全部五套實驗模組",
+      guideDefaultText: "點選任一議題標籤（例如「Berglund 積分面積與表面位勢調制」、「ωτ<sub>n</sub> = 1.98 與 2.5/q 係數推導」或「高漏電 C-V Roll-Off 與 Roll-Up 機制」），即可高亮對應實驗模組並顯示定量分析指引。",
+      guideDefaultTip: "建議順序：依「Lab 1 → Lab 2 → Lab 3 → Lab 4 → Lab 5」順序執行，於 38 分鐘內系統性建立 MOSCAP 缺陷表徵與高漏電校正流程。",
+      guideNoMatchBadge: "無相符項目",
+      guideNoMatchTitlePrefix: "查無「",
+      guideNoMatchTitleSuffix: "」對應之議題標籤",
+      guideNoMatchText: "請清除搜尋關鍵字，或直接檢視下方五套實驗模組之技術標籤。",
       guideNoMatchTip: "常用關鍵字：Berglund、1.98、leakage、roll-off、Yang-Hu、D<10、stretch-out、負 Dit、Qf、Rs、Nbt。",
-      guideMatchedPrefix: "問題定位：",
-      guideTipPrefix: "實作建議：",
-      labsSecTitle: "五大 MOSCAP 互動物理實驗室",
-      labsSecSub: "純 HTML5 / Canvas 數值物理引擎・點擊卡片右下方按鈕即可離線開啟",
-      matchPill: "✓ 對應你的問題",
-      lblPhenom: "你將親手調到什麼物理現象",
-      lblPitfall: "必玩踩雷實驗",
-      btnLaunch: "啟動實驗室 →",
+      guideMatchedPrefix: "已選取議題：",
+      guideTipPrefix: "驗證指引：",
+      labsSecTitle: "五大 MOSCAP 數值物理實驗模組",
+      labsSecSub: "純 HTML5 / Canvas 數值求解器・點選各模組下方按鈕即可離線執行",
+      matchPill: "對應所選議題",
+      lblPhenom: "可調控物理機制與分析項目",
+      lblPitfall: "關鍵失效模式驗證",
+      btnLaunch: "開啟實驗室 →",
       svgL1Top: "LF/QSCV",
       svgL1Bot: "HF 1MHz",
       svgL2Top: "ωτn=1.98",
@@ -1124,115 +1142,114 @@
       svgL4Top: "1k–10M",
       svgL4Bot: "Rs / Nbt",
       l1Badge1: "Lab 01｜High-Low C-V",
-      l1Badge2: "4 格聯動・6 大預設・pF / C/Cox",
-      l1Title: "High-Low C-V 與 Berglund 積分互動實驗室",
-      l1Sub: "雙頻陷阱響應對比 × Berglund 積分面積直覺 × 超薄 EOT (0.5–1 nm) & 4H-SiC",
-      l1P1: "拖動閘壓游標 V<sub>g</sub>，即時聯動觀察能帶彎曲 ψ<sub>s</sub>、LF 跟得上 vs HF 被凍結的 interface traps (D<sub>it</sub>)，以及 C<sub>LF</sub> − C<sub>HF</sub> 陰影面積。",
-      l1P2: "直覺圖解 Berglund 積分 1 − C<sub>LF</sub>/C<sub>ox</sub> 的串聯分壓意義、相對爬升量 Δψ<sub>s</sub> 與 fixed charge (Q<sub>f</sub>) 相減自動消去；支援實測電容 pF、μF/cm<sup>2</sup> 與 C/C<sub>ox</sub> 切換。",
-      l1P3: "一鍵切換 Si（E<sub>g</sub> = 1.12 eV）與寬能隙 4H-SiC（3.26 eV），見證室溫深態熱凍結與 deep depletion 現象。",
-      l1Pit: "把 C<sub>ox</sub> 低估 −5% 觀察近 accumulation 區 D<sub>it</sub> 假性噴發；開啟高 DC leakage 看 QSCV 報廢且 Berglund 積分反走崩壞；測試高 D<sub>it</sub> Fermi-level pinning 與錨點 ψ<sub>s0</sub> 偏 0.25 V 的能譜錯位。",
+      l1Badge2: "4 圖聯動・6 組預設參數・pF / C/Cox",
+      l1Title: "High-Low C-V 與 Berglund 積分實驗模組",
+      l1Sub: "雙頻陷阱響應對比 × Berglund 積分與表面位勢轉換 × 超薄 EOT (0.5–1 nm) 與 4H-SiC",
+      l1P1: "調整閘極偏壓游標 V<sub>g</sub>，即時對照能帶彎曲 ψ<sub>s</sub>、低頻 (LF) 可跟隨與高頻 (HF) 響應滯後 (ωτ ≫ 1) 之 interface traps (D<sub>it</sub>)，以及 C<sub>LF</sub> − C<sub>HF</sub> 積分面積。",
+      l1P2: "定量解析 Berglund 被積函數 1 − C<sub>LF</sub>/C<sub>ox</sub> 之電容串聯分壓意義、相對表面位勢變化量 Δψ<sub>s</sub>，以及 fixed charge (Q<sub>f</sub>) 於高低頻相減時之自動消去；支援 pF、μF/cm<sup>2</sup> 與 C/C<sub>ox</sub> 單位切換。",
+      l1P3: "切換 Si（E<sub>g</sub> = 1.12 eV）與寬能隙 4H-SiC（3.26 eV），觀察室溫下深能階陷阱之熱凍結效應與 deep depletion 現象。",
+      l1Pit: "將 C<sub>ox</sub> 低估 −5% 以觀察近 accumulation 區 D<sub>it</sub> 之表觀發散；提高 DC gate leakage 以驗證 QSCV 失效與 Berglund 積分符號反轉；測試高 D<sub>it</sub> 下之 Fermi-level pinning 及積分錨點 ψ<sub>s0</sub> 偏移 0.25 V 所致能譜平移。",
       l1K1: "High-Low C-V",
       l1K2: "Berglund Integral",
       l1K3: "Fermi-level pinning",
       l1K4: "QSCV leakage",
       l1K5: "Anchor ψ<sub>s0</sub>",
       l1K6: "Si vs 4H-SiC",
-      l1Done: "標記已探索（約 7 分鐘）",
+      l1Done: "已完成驗證（約 7 分鐘）",
       l2Badge1: "Lab 02｜Conductance Method",
-      l2Badge2: "5 大互動分頁・7 大核心機制",
-      l2Title: "Conductance Method 七大機制與變溫實驗室",
-      l2Sub: "全景 Gp/ω × CV 聯動 × 1.98 / 2.5 推導 × σs 展寬 × CET 厚度 vs leakage 去嵌 × Arrhenius",
-      l2P1: "Tab 1 全景聯動對照多頻 G<sub>p</sub>/ω(V<sub>g</sub>) 與雙頻 C-V；Tab 2 同圖比較單態 Debye 峰、連續態積分峰（ωτ<sub>n</sub> = 1.98，係數 2.5/q）與 σ<sub>s</sub> 高斯捲積展寬，分清 capture cross-section 與 τ<sub>n</sub> = 2τ<sub>rel</sub>。",
-      l2P2: "Tab 3 滑動 CET（0.8–60 nm）、gate leakage G<sub>ox,leak</sub>、R<sub>s</sub> 與面積 A，對比錯誤直減 dI<sub>g</sub>/dV<sub>g</sub> 與正確複數氧化層阻抗 de-embedding。",
-      l2P3: "Tab 4 辨識 interface traps (D<sub>it</sub>)、border traps (N<sub>bt</sub>) 與 bulk traps (N<sub>T</sub>) 的 f<sub>p</sub>(V<sub>g</sub>) 軌跡；Tab 5 於 200–450 K 演練 Arrhenius 萃取。",
-      l2Pit: "在 Tab 3 同時體驗「CET 過厚 C<sub>it</sub> ≳ C<sub>ox</sub> 分壓屏蔽」與「過薄高 leakage 淹沒」雙夾擊，驗證縮面積救不了均勻面漏電；在 Tab 5 抓出「固定 ψ<sub>s</sub> 作 ln(ω<sub>p</sub>/T<sup>2</sup>)」雙重地雷！",
+      l2Badge2: "5 組分析分頁・7 項物理機制",
+      l2Title: "Conductance Method 七項機制與變溫分析模組",
+      l2Sub: "Gp/ω × C-V 聯動 × ωτn = 1.98 / 2.5 推導 × σs 展寬 × CET 厚度與漏電去嵌 × Arrhenius 分析",
+      l2P1: "Tab 1 對照多頻 G<sub>p</sub>/ω(V<sub>g</sub>) 與雙頻 C-V；Tab 2 同圖比較單能階 Debye 響應、連續態積分峰（ωτ<sub>n</sub> = 1.98，係數 2.5/q）與 σ<sub>s</sub> 高斯展寬，區分捕獲截面積與時間常數關係 τ<sub>n</sub> = 2τ<sub>rel</sub>。",
+      l2P2: "Tab 3 調整 CET（0.8–60 nm）、gate leakage G<sub>ox,leak</sub>、R<sub>s</sub> 與元件面積 A，比較直接扣除 dI<sub>g</sub>/dV<sub>g</sub> 之誤差與複數氧化層阻抗 de-embedding 之精確修正。",
+      l2P3: "Tab 4 依 f<sub>p</sub>(V<sub>g</sub>) 軌跡區分 interface traps (D<sub>it</sub>)、border traps (N<sub>bt</sub>) 與 bulk traps (N<sub>T</sub>)；Tab 5 於 200–450 K 執行變溫 Arrhenius 參數萃取。",
+      l2Pit: "於 Tab 3 驗證「厚 CET 下 C<sub>it</sub> ≳ C<sub>ox</sub> 分壓屏蔽」與「超薄氧化層高漏電干擾」雙重限制，確認縮小面積無法消除均勻面漏電；於 Tab 5 檢驗固定 ψ<sub>s</sub> 作 ln(ω<sub>p</sub>/T<sup>2</sup>) 回歸之系統偏差。",
       l2K1: "1.98 &amp; 2.5",
       l2K2: "σ<sub>s</sub> broadening",
       l2K3: "τ<sub>n</sub> = 2τ<sub>rel</sub>",
-      l2K4: "EOT sweet spot",
+      l2K4: "Optimal EOT window",
       l2K5: "De-embedding",
       l2K6: "Variable-T Arrhenius",
-      l2Done: "標記已探索（約 9 分鐘）",
+      l2Done: "已完成驗證（約 9 分鐘）",
       l3Badge1: "Lab 03｜Terman's Method",
-      l3Badge2: "6 大地雷爆破・Gauge Invariance",
-      l3Title: "Terman's Method 原理與六大地雷爆破實驗室",
-      l3Sub: "高頻 C-V 水平 stretch-out ΔVg(ψs) × 假峰與負 Dit 實境重現 × Gauge Invariance",
-      l3P1: "拖動探測游標 ψ<sub>s</sub>*，直觀檢視實測 C<sub>HF</sub> 相對 ideal C-V 的水平 stretch-out 箭頭 ΔV<sub>g</sub> 與局部微分斜率反推 D<sub>it,Terman</sub>。",
-      l3P2: "獨立操控分析者的模型偏差：doping 誤差 ΔN<sub>D</sub>、C<sub>ox</sub> 誤差、忽略 quantum confinement 暗層 z<sub>qm</sub>、快態未凍／慢 N<sub>bt</sub> 混入與 0.3% 量測雜訊。",
-      l3P3: "開啟多微區高斯分佈平帶電壓平均，見證橫向 fixed charge (Q<sub>f</sub>) 不均勻如何將曲線平滑拉扁成假性 stretch-out。",
-      l3Pit: "點選「摻雜誤 −10%」立刻炸出非物理<strong>負值 D<sub>it</sub></strong>；啟用「橫向 Q<sub>f</sub> 不均勻」在真實 D<sub>it</sub> = 0 時造出 100% 無法區分的假峰；按「魔術師調包」驗證 Donor/Acceptor 調包具 gauge invariance，曲線一像素不動！",
+      l3Badge2: "6 項系統誤差源・Gauge Invariance",
+      l3Title: "Terman's Method 原理與六大系統誤差源驗證",
+      l3Sub: "高頻 C-V 水平 stretch-out ΔVg(ψs) × 表觀假峰與負 D_it 重現 × Gauge Invariance",
+      l3P1: "調整探測游標 ψ<sub>s</sub>*，檢視實測 C<sub>HF</sub> 相對於理想 C-V 之水平 stretch-out 位移 ΔV<sub>g</sub> 及局部微分斜率推導之 D<sub>it,Terman</sub>。",
+      l3P2: "獨立引入模型偏差：摻雜濃度誤差 ΔN<sub>D</sub>、C<sub>ox</sub> 誤差、忽略 quantum confinement 效應厚度 z<sub>qm</sub>、快態／慢態 N<sub>bt</sub> 混入直流 stretch-out 與 0.3% 量測雜訊。",
+      l3P3: "啟用高斯分佈平帶電壓微區平均，觀察橫向 fixed charge (Q<sub>f</sub>) 不均勻性如何使 C<sub>HF</sub>(V<sub>g</sub>) 斜率平緩並產生表觀 stretch-out。",
+      l3Pit: "施加「摻雜濃度 −10% 誤差」以產生非物理<strong>負值 D<sub>it</sub></strong>；於真實 D<sub>it</sub> = 0 條件下啟用「橫向 Q<sub>f</sub> 不均勻性」產生無法區分之表觀假峰；執行「施體／受體與 Q<sub>f</sub> 等效轉換」驗證 gauge invariance 下曲線完全不變。",
       l3K1: "Stretch-out",
       l3K2: "Negative D<sub>it</sub>",
       l3K3: "Lateral Q<sub>f</sub>",
       l3K4: "Quantum confinement",
       l3K5: "Diff. noise",
       l3K6: "Gauge invariance",
-      l3Done: "標記已探索（約 6 分鐘）",
+      l3Done: "已完成驗證（約 6 分鐘）",
       l4Badge1: "Lab 04｜Frequency Dispersion",
-      l4Badge2: "8 大病因混音・4 大法醫拆解",
-      l4Title: "C-V Frequency Dispersion 八大病因混音台與法醫拆解",
-      l4Sub: "5 頻複數導納引擎 × 累積／空乏／反轉指紋 × Area Scaling & Yang–Hu Two-Frequency Correction",
-      l4P1: "自由混搭 accumulation 區 5 大元兇（series resistance R<sub>s</sub>、border traps N<sub>bt</sub> 彈性/NMP、DIGS、gate leakage、探針電感 L）、depletion 區（D<sub>it</sub>, N<sub>T</sub>）與 inversion 區少數載子，觀察 5 頻 C<sub>m</sub> 與同步 G<sub>m</sub>/ω。",
-      l4P2: "操作四大法醫測試旋鈕：area scaling（1× ↔ 4×）、Yang–Hu (1999) two-frequency correction、200–450 K 變溫與外圍 guard ring，逐一分離寄生與真缺陷。",
-      l4P3: "點擊下方「病因 × 圖形指紋 × 拆解手法」完整速查表任一列，一鍵載入對應實戰情境。",
-      l4Pit: "同時混開 R<sub>s</sub> + N<sub>bt</sub> + leakage，先切「Area 4×」看 R<sub>s</sub> 惡化而真 N<sub>bt</sub> 紋絲不動；再套用「Yang–Hu two-frequency correction」壓平寄生假色散、留下修不掉的真穿隧 N<sub>bt</sub> 指紋！",
+      l4Badge2: "8 項色散機制・4 項解析方法",
+      l4Title: "C-V Frequency Dispersion 八項機制與解析模組",
+      l4Sub: "5 頻複數導納求解器 × 累積／空乏／反轉特徵指紋 × Area Scaling 與 Yang–Hu Two-Frequency Correction",
+      l4P1: "獨立調控 accumulation 區 5 項主導機制（series resistance R<sub>s</sub>、彈性與 NMP border traps N<sub>bt</sub>、DIGS、gate leakage、探針電感 L）、depletion 區陷阱（D<sub>it</sub>, N<sub>T</sub>）與 inversion 區少數載子響應，同步觀察 5 頻 C<sub>m</sub> 與 G<sub>m</sub>/ω 曲線。",
+      l4P2: "應用四項實驗分離方法：area scaling（1× ↔ 4×）、Yang–Hu (1999) two-frequency correction、200–450 K 變溫量測與外圍 guard ring，區分寄生參數與真實缺陷。",
+      l4P3: "選取下方「機制 × 圖形特徵 × 分離方法」對照表任一列，即可載入對應標準測試情境。",
+      l4Pit: "同時啟用 R<sub>s</sub>、N<sub>bt</sub> 與 leakage，切換「Area 4×」觀察 R<sub>s</sub> 效應惡化而真實 N<sub>bt</sub> 保持不變；套用「Yang–Hu two-frequency correction」消除寄生假色散並分離不可消除之真實穿隧 N<sub>bt</sub> 特徵。",
       l4K1: "Frequency dispersion",
       l4K2: "Two-freq correction",
       l4K3: "Area scaling",
       l4K4: "R<sub>s</sub> vs N<sub>bt</sub>",
       l4K5: "DIGS / NMP",
       l4K6: "Guard ring &amp; G<sub>m</sub>/ω",
-      l4Done: "標記已探索（約 8 分鐘）",
+      l4Done: "已完成驗證（約 8 分鐘）",
       svgL5Top: "Yang-Hu",
       svgL5Bot: "Roll-off",
       l5Badge1: "Lab 05｜Two-Frequency Calibration",
-      l5Badge2: "Roll-off / Roll-up・5 大假設・6 大地雷",
-      l5Title: "高漏電 C-V Roll-off／Roll-up 與雙頻校正實驗室",
-      l5Sub: "Yang & Hu (1999) 雙頻校正原理 × 5 大核心假設即時亮燈 × 6 大實務地雷與第三頻驗證",
-      l5P1: "對比 high-leakage 下同一顆元件如何因 <code>R<sub>s</sub>·G<sub>ox</sub></code> 發生累積區 <strong>roll-off</strong>，又為何切到 <code>C<sub>s</sub></code> 模式、低頻儀表發散或串聯電感 <code>L</code> 時暴衝成 <strong>roll-up</strong>。",
-      l5P2: "在「電容 + 5 點線性驗證 <code>f<sup>2</sup>C(1+D<sup>2</sup>)</code> + 損耗因數 <code>D &lt; 10</code> 安全視窗」三連圖上，逐一驗證 Yang–Hu 三元件等價與第三頻自我檢查 <code>|C<sub>corr,12</sub> − C<sub>corr,23</sub>|</code>。",
-      l5P3: "自由注入 6 大地雷：<code>D<sub>it</sub>/N<sub>bt</sub></code> 隨頻變、封裝電感 <code>L</code>、頻率太近／雜訊、2D 閘極分布電阻（<code>200 μm</code> vs <code>20 μm</code>）、<code>I·R<sub>s</sub></code> DC 壓降漂移與應力偏壓漏電飄移。",
-      l5Pit: "一鍵開啟「Ideal 雙頻成功校正」看 <code>−53%</code> roll-off 被瞬間救回至 <code>0.002%</code> 誤差；接著點「③ 電感 L 過高」看校正後竟假性過衝 <code>+14%</code>，並點「⑤ 2D Gate RC」把元件從 <code>200 μm</code> 縮到 <code>20 μm</code> 驗證為何分布電阻非面積比例縮放！",
+      l5Badge2: "Roll-off / Roll-up・5 項假設・6 項失效模式",
+      l5Title: "高漏電 C-V Roll-off／Roll-up 與雙頻校正模組",
+      l5Sub: "Yang & Hu (1999) 雙頻校正原理 × 5 項核心假設狀態指標 × 6 項實務失效模式與第三頻驗證",
+      l5P1: "對比 high-leakage 條件下元件因 <code>R<sub>s</sub>·G<sub>ox</sub></code> 發生累積區 <strong>roll-off</strong>，以及切換至串聯 <code>C<sub>s</sub></code> 模式、低頻儀表發散或串聯電感 <code>L</code> 共振所致異常 <strong>roll-up</strong>。",
+      l5P2: "於「電容重建 + 5 點線性度 <code>f<sup>2</sup>C(1+D<sup>2</sup>)</code> + 損耗因數 <code>D &lt; 10</code> 有效視窗」三連圖中，檢驗 Yang–Hu 三元件等效電路假設與第三頻自我檢核 <code>|C<sub>corr,12</sub> − C<sub>corr,23</sub>|</code>。",
+      l5P3: "測試 6 項系統失效模式：<code>D<sub>it</sub>/N<sub>bt</sub></code> 頻率色散、封裝電感 <code>L</code>、頻率間距過近與雜訊、2D 閘極分布電阻（<code>200 μm</code> 與 <code>20 μm</code>）、<code>I·R<sub>s</sub></code> 直流壓降偏移與應力偏壓漏電漂移。",
+      l5Pit: "載入「理想雙頻校正」將 <code>−53%</code> roll-off 恢復至 <code>0.002%</code> 誤差；測試「高電感 L」下校正後產生 <code>+14%</code> 表觀過高估計，以及「2D Gate RC」由 <code>200 μm</code> 縮減至 <code>20 μm</code> 以驗證分布電阻之非面積比例縮放效應。",
       l5K1: "Roll-off / Roll-up",
       l5K2: "Yang–Hu 1999",
       l5K3: "3rd-Freq Check",
       l5K4: "D &lt; 10 Window",
       l5K5: "Inductance L",
       l5K6: "2D Gate RC &amp; IR-Drop",
-      l5Done: "標記已探索（約 8 分鐘）",
-      tlTitle: "推薦 38 分鐘自主探索學習順序時間軸",
-      tlSub: "從能帶直覺出發 → 掌握黃金標準 Conductance Method → 識破 Terman 模型地雷 → 用多頻混音台破案 → 精修高漏電雙頻校正與假設邊界",
-      tlBadge: "全套建議時間：38 分鐘",
-      st1Title: "High-Low & Berglund 打地基",
-      st1Goal: "建立高低頻陷阱跟隨差與「Berglund 面積 = Δψ<sub>s</sub>」幾何直覺，確認 Q<sub>f</sub> 自動消去與 C<sub>ox</sub>／QSCV leakage 失效邊界。",
-      st1Act: "進入 Lab 1 →",
-      st2Title: "Conductance 黃金標準精修",
-      st2Goal: "弄懂 1.98 / 2.5 起源、σ<sub>s</sub> 展寬低估、CET 厚度與 leakage de-embedding 對策，並徹底排掉變溫 Arrhenius 固定 ψ<sub>s</sub> 誤區。",
-      st2Act: "進入 Lab 2 →",
-      st3Title: "Terman 六大地雷實境爆破",
-      st3Goal: "親手引爆 doping 誤差負 D<sub>it</sub>、橫向 Q<sub>f</sub> 偽裝 stretch-out 與 Donor/Acceptor gauge invariance，建立對理想模型減法誤差的警覺。",
-      st3Act: "進入 Lab 3 →",
-      st4Title: "Frequency Dispersion 法醫驗收",
-      st4Goal: "面對真實機台多頻色散混雜波形，活用 area scaling、Yang–Hu two-frequency correction、變溫與 guard ring／G<sub>m</sub>/ω 同步圖拆解真兇！",
-      st4Act: "進入 Lab 4 →",
-      st5Title: "高漏電雙頻校正排雷",
-      st5Goal: "看透 high-leakage 下的 roll-off／roll-up 機制，實測 Yang–Hu 雙頻校正的 5 大假設、第三頻檢查與 6 大失效地雷！",
-      st5Act: "進入 Lab 5 →",
-      st4Act: "進入 Lab 4 →",
-      ftStrong: "延伸參考教材：",
-      ftText: "全套實驗室對齊 <code>MOSCAP_Trap_Characterization_Guide.md</code> 與 <code>08_conductance_qa_notes.md</code> 物理公約，可直接離線雙擊開啟。",
-      ftSlides: "開啟 12 頁雙語互動投影片 ↗"
+      l5Done: "已完成驗證（約 8 分鐘）",
+      tlTitle: "建議實驗驗證順序時間軸（總計 38 分鐘）",
+      tlSub: "能帶與高低頻基礎 → 基準 Conductance Method → Terman 模型誤差源分析 → 多頻色散機制分離 → 高漏電雙頻校正與假設邊界",
+      tlBadge: "建議總時數：38 分鐘",
+      st1Title: "High-Low & Berglund 基礎",
+      st1Goal: "建立高低頻陷阱響應差異與「Berglund 積分 = Δψ<sub>s</sub>」定量關係，驗證 Q<sub>f</sub> 自動消去與 C<sub>ox</sub>／QSCV 漏電失效邊界。",
+      st1Act: "開啟 Lab 1 →",
+      st2Title: "Conductance 基準方法",
+      st2Goal: "解析 1.98 / 2.5 係數推導、σ<sub>s</sub> 展寬低估效應、CET 厚度與漏電 de-embedding 對策，並修正變溫 Arrhenius 固定 ψ<sub>s</sub> 偏差。",
+      st2Act: "開啟 Lab 2 →",
+      st3Title: "Terman 系統誤差源驗證",
+      st3Goal: "重現摻雜誤差所致負 D<sub>it</sub>、橫向 Q<sub>f</sub> 不均勻性產生之表觀 stretch-out 與 Donor/Acceptor gauge invariance，確認理想模型減法限制。",
+      st3Act: "開啟 Lab 3 →",
+      st4Title: "Frequency Dispersion 機制分離",
+      st4Goal: "針對多頻色散疊加波形，應用 area scaling、Yang–Hu two-frequency correction、變溫與 guard ring／G<sub>m</sub>/ω 同步分析分離主導機制。",
+      st4Act: "開啟 Lab 4 →",
+      st5Title: "高漏電雙頻校正與邊界",
+      st5Goal: "解析 high-leakage 下之 roll-off／roll-up 機制，驗證 Yang–Hu 雙頻校正之 5 項假設、第三頻檢核與 6 項失效模式。",
+      st5Act: "開啟 Lab 5 →",
+      ftStrong: "參考技術文件：",
+      ftText: "全套實驗模組依循 <code>MOSCAP_Trap_Characterization_Guide.md</code> 與 <code>08_conductance_qa_notes.md</code> 之符號與物理公約，可離線單機執行。",
+      ftSlides: "開啟 12 頁雙語技術簡報 ↗"
     },
     en: {
-      docTitle: "MOSCAP Interactive Physics Labs Hub | Interface & Oxide Trap Characterization Suite",
-      navAria: "MOSCAP Interactive Labs Navigation",
-      routerAria: "Interactive Question Quick-Locator",
-      timelineAria: "Recommended 38-Minute Self-Guided Learning Path",
-      searchAria: "Filter troubleshooting questions by keyword",
+      docTitle: "MOSCAP Numerical Physics Labs Hub | Interface & Oxide Trap Characterization Suite",
+      navAria: "MOSCAP Numerical Physics Labs Navigation",
+      routerAria: "Phenomena & Error-Source Index",
+      timelineAria: "Recommended 38-Minute Characterization Sequence",
+      searchAria: "Filter characterization topics by keyword",
       searchPlaceholder: "Filter keywords (1.98, leakage, roll-off, Yang-Hu)",
-      progressTitle: "Check off lab cards below to track your self-guided progress",
-      progressPrefix: "Progress: ",
-      navBrand: "MOSCAP Interactive Labs",
+      progressTitle: "Check off lab modules below to record verification progress",
+      progressPrefix: "Completion: ",
+      navBrand: "MOSCAP Characterization Labs",
       navHub: "Hub",
       navLab1: "Lab 1 | High-Low & Berglund",
       navLab2: "Lab 2 | Conductance",
@@ -1240,36 +1257,37 @@
       navLab4: "Lab 4 | C-V Dispersion",
       navLab5: "Lab 5 | Two-Freq Cal",
       heroBadge1: "MOSCAP Interface & Oxide Trap Characterization",
-      heroBadge2: "100% Offline・Zero External CDN",
-      heroBadge3: "5 Real-Time Physics Engines",
-      heroTitle: "MOSCAP Interactive Physics Labs Hub",
-      heroDesc: "Interactively sweep doping, EOT, interface traps (Dit), series resistance (Rs), gate leakage, and temperature to verify the physics and practical failure modes behind High-Low C-V, Berglund integration, the Conductance Method, Terman stretch-out, multi-frequency C-V dispersion, and Yang–Hu two-frequency calibration.",
+      heroBadge2: "Standalone Offline Execution・Zero External CDN",
+      heroBadge3: "5 Numerical Physics Solvers",
+      heroTitle: "MOSCAP Numerical Physics Labs Hub",
+      heroDesc: "Vary doping concentration, EOT, interface traps (D_it), series resistance (R_s), gate leakage, and temperature to quantitatively verify the physical mechanisms and methodological limits of High-Low C-V, Berglund integration, the Conductance Method, Terman stretch-out, multi-frequency C-V dispersion, and Yang–Hu two-frequency calibration.",
       spec1: "Convention: <code>C<sub>it</sub> = q D<sub>it</sub></code> (cm<sup>−2</sup>eV<sup>−1</sup>)",
       spec2: "Polarity: n-type <code>ψ<sub>s</sub> &gt; 0</code> downward band bending (accumulation)",
       spec3: "Normalization: per-area F/cm<sup>2</sup> (μF/cm<sup>2</sup>) or measured pF",
-      btnSlides: "Open 12-Slide Bilingual Deck",
-      btnJumpLabs: "Explore 5 Labs ↓",
-      btnJumpPath: "38-Min Study Path ↓",
-      routerTitle: "What Concept Do You Want to Clarify?",
-      routerSub: "Click a question to spotlight the matching lab & physics preview",
-      btnReset: "Show All Labs",
-      guideDefaultBadge: "Quick Locator",
-      guideDefaultTitle: "No filter active — all five interactive labs are ready below",
-      guideDefaultText: "Click any question chip (e.g., \"What does the Berglund integral area represent?\", \"Where do 1.98 and 2.5 come from?\", or \"Why does high-leakage C-V roll off or roll up?\") to highlight the exact lab and hands-on preset.",
-      guideDefaultTip: "Tip: Follow Lab 1 → Lab 2 → Lab 3 → Lab 4 → Lab 5 for a cohesive 38-minute walkthrough of MOSCAP trap metrology and high-leakage calibration.",
+      scopeNote: "<strong>Model Scope &amp; Cross-Lab Convention:</strong> Labs 01, 02, 04, and 05 employ 1D classical Maxwell–Boltzmann electrostatics without quantum-mechanical (QM) centroid offset, whereas Lab 03 includes an explicit constant QM dark-space capacitance toggle (<code>Z<sub>QM</sub> = 0.6 nm</code>). Consequently, strong-accumulation <code>C<sub>max</sub></code> at identical nominal <code>EOT</code> differs by the QM centroid thickness across modules, and each module lists its specific experimental-model assumptions on-page.",
+      btnSlides: "Open 12-Slide Bilingual Technical Deck",
+      btnJumpLabs: "View 5 Lab Modules ↓",
+      btnJumpPath: "38-Min Sequence ↓",
+      routerTitle: "Characterization Phenomena & Error-Source Index",
+      routerSub: "Select a characterization topic to highlight the corresponding module and view analysis guidance",
+      btnReset: "Show All Modules",
+      guideDefaultBadge: "Index Guide",
+      guideDefaultTitle: "No topic selected — all five interactive modules are displayed below",
+      guideDefaultText: "Select any topic chip (e.g., \"Berglund Integral & Surface-Potential Modulation\", \"Derivation of ωτ<sub>n</sub> = 1.98 and 2.5/q Factors\", or \"High-Leakage C-V Roll-Off & Roll-Up Mechanisms\") to highlight the corresponding module and view analysis guidance.",
+      guideDefaultTip: "Sequence: Follow Lab 1 → Lab 2 → Lab 3 → Lab 4 → Lab 5 for a structured 38-minute walkthrough of MOSCAP trap metrology and high-leakage calibration.",
       guideNoMatchBadge: "No Direct Match",
-      guideNoMatchTitlePrefix: "No preset question matches \"",
+      guideNoMatchTitlePrefix: "No indexed topic matches \"",
       guideNoMatchTitleSuffix: "\"",
-      guideNoMatchText: "Clear the filter or scan the keyword tags across the five lab cards below to jump straight in.",
-      guideNoMatchTip: "Try keywords: Berglund, 1.98, leakage, roll-off, Yang-Hu, D<10, stretch-out, negative Dit, Qf, Rs, Nbt.",
-      guideMatchedPrefix: "Question Spotlight: ",
-      guideTipPrefix: "Hands-On Tip: ",
-      labsSecTitle: "Five Interactive MOSCAP Physics Labs",
-      labsSecSub: "Pure HTML5 / Canvas numerical solvers・click Launch Lab on any card to run locally offline",
-      matchPill: "✓ Matches Your Question",
-      lblPhenom: "What You Will Explore Hands-On",
-      lblPitfall: "Must-Try Pitfall Experiments",
-      btnLaunch: "Launch Lab →",
+      guideNoMatchText: "Clear the search filter or inspect the keyword tags across the five lab modules below.",
+      guideNoMatchTip: "Keywords: Berglund, 1.98, leakage, roll-off, Yang-Hu, D<10, stretch-out, negative Dit, Qf, Rs, Nbt.",
+      guideMatchedPrefix: "Selected Topic: ",
+      guideTipPrefix: "Verification Procedure: ",
+      labsSecTitle: "Five MOSCAP Numerical Physics Lab Modules",
+      labsSecSub: "Pure HTML5 / Canvas numerical solvers・click Open Lab on any module to run locally offline",
+      matchPill: "Selected Topic",
+      lblPhenom: "Configurable Physical Mechanisms & Analyses",
+      lblPitfall: "Critical Failure-Mode Verifications",
+      btnLaunch: "Open Lab →",
       svgL1Top: "LF/QSCV",
       svgL1Bot: "HF 1MHz",
       svgL2Top: "ωτn=1.98",
@@ -1278,104 +1296,103 @@
       svgL3Bot: "ΔVg",
       svgL4Top: "1k–10M",
       svgL4Bot: "Rs / Nbt",
-      l1Badge1: "Lab 01｜High-Low C-V",
+      l1Badge1: "Lab 01 | High-Low C-V",
       l1Badge2: "4 Linked Plots・6 Presets・pF / C/Cox",
-      l1Title: "High-Low C-V & Berglund Integral Interactive Lab",
-      l1Sub: "Dual-Frequency Trap Response × Berglund Area Intuition × Scaled EOT (0.5–1 nm) & 4H-SiC",
-      l1P1: "Drag the V<sub>g</sub> cursor to watch live band bending ψ<sub>s</sub>, LF-following vs. HF-frozen interface traps (D<sub>it</sub>), and the shaded C<sub>LF</sub> − C<sub>HF</sub> capacitance gap.",
-      l1P2: "Visualize the Berglund integrand 1 − C<sub>LF</sub>/C<sub>ox</sub> as a series voltage-divider ratio, verify Δψ<sub>s</sub> and Q<sub>f</sub> cancellation, and toggle capacitance display between pF, μF/cm<sup>2</sup>, and C/C<sub>ox</sub>.",
-      l1P3: "Switch between Si (E<sub>g</sub> = 1.12 eV) and wide-bandgap 4H-SiC (3.26 eV) to observe room-temperature deep-trap freeze-out and deep depletion.",
-      l1Pit: "Underestimate C<sub>ox</sub> by −5% to trigger accumulation D<sub>it</sub> blow-up; raise DC leakage to break QSCV and invert the Berglund integral; test Fermi-level pinning and a 0.25 V anchor ψ<sub>s0</sub> shift.",
+      l1Title: "High-Low C-V & Berglund Integral Lab",
+      l1Sub: "Dual-Frequency Trap Response × Berglund Surface-Potential Integration × Scaled EOT (0.5–1 nm) & 4H-SiC",
+      l1P1: "Adjust the V<sub>g</sub> cursor to observe band bending ψ<sub>s</sub>, LF-following versus HF-frozen (ωτ ≫ 1) interface traps (D<sub>it</sub>), and the integrated C<sub>LF</sub> − C<sub>HF</sub> capacitance difference.",
+      l1P2: "Quantify the Berglund integrand 1 − C<sub>LF</sub>/C<sub>ox</sub> as a capacitive voltage-divider ratio, verify Δψ<sub>s</sub> extraction and Q<sub>f</sub> cancellation, and switch capacitance units between pF, μF/cm<sup>2</sup>, and C/C<sub>ox</sub>.",
+      l1P3: "Switch between Si (E<sub>g</sub> = 1.12 eV) and wide-bandgap 4H-SiC (3.26 eV) to examine room-temperature deep-trap thermal freeze-out and deep depletion.",
+      l1Pit: "Underestimate C<sub>ox</sub> by −5% to observe apparent accumulation D<sub>it</sub> divergence; increase DC gate leakage to evaluate QSCV failure and Berglund integral inversion; test Fermi-level pinning and a 0.25 V anchor ψ<sub>s0</sub> shift.",
       l1K1: "High-Low C-V",
       l1K2: "Berglund Integral",
       l1K3: "Fermi-level pinning",
       l1K4: "QSCV leakage",
       l1K5: "Anchor ψ<sub>s0</sub>",
       l1K6: "Si vs 4H-SiC",
-      l1Done: "Mark explored (~7 min)",
-      l2Badge1: "Lab 02｜Conductance Method",
-      l2Badge2: "5 Interactive Tabs・7 Core Mechanisms",
+      l1Done: "Verified (~7 min)",
+      l2Badge1: "Lab 02 | Conductance Method",
+      l2Badge2: "5 Analysis Tabs・7 Core Mechanisms",
       l2Title: "Conductance Method: 7 Mechanisms & Variable-T Lab",
-      l2Sub: "Gp/ω × CV Panorama × 1.98 / 2.5 Derivation × σs Broadening × CET vs. Leakage De-Embedding × Arrhenius",
-      l2P1: "Tab 1 pairs multi-frequency G<sub>p</sub>/ω(V<sub>g</sub>) with dual-frequency C-V; Tab 2 overlays single-level Debye, continuum integral (ωτ<sub>n</sub> = 1.98, 2.5/q), and σ<sub>s</sub>-broadened peaks while clarifying τ<sub>n</sub> = 2τ<sub>rel</sub>.",
-      l2P2: "Tab 3 sweeps CET (0.8–60 nm), gate leakage G<sub>ox,leak</sub>, R<sub>s</sub>, and area A to contrast naive dI<sub>g</sub>/dV<sub>g</sub> subtraction against exact complex oxide-impedance de-embedding.",
-      l2P3: "Tab 4 separates interface (D<sub>it</sub>), border (N<sub>bt</sub>), and bulk (N<sub>T</sub>) traps via f<sub>p</sub>(V<sub>g</sub>) trajectories; Tab 5 runs 200–450 K Arrhenius analysis.",
-      l2Pit: "Experience the thick-CET (C<sub>it</sub> ≳ C<sub>ox</sub> shielding) vs. thin-oxide leakage squeeze in Tab 3 (proving area scaling cannot fix uniform leakage); expose the fixed-ψ<sub>s</sub> ln(ω<sub>p</sub>/T<sup>2</sup>) Arrhenius trap in Tab 5!",
+      l2Sub: "Gp/ω × C-V Coupling × 1.98 / 2.5 Derivation × σs Broadening × CET vs. Leakage De-Embedding × Arrhenius",
+      l2P1: "Tab 1 couples multi-frequency G<sub>p</sub>/ω(V<sub>g</sub>) with dual-frequency C-V; Tab 2 compares single-level Debye, continuum integral (ωτ<sub>n</sub> = 1.98, 2.5/q), and σ<sub>s</sub>-broadened peaks while clarifying τ<sub>n</sub> = 2τ<sub>rel</sub>.",
+      l2P2: "Tab 3 sweeps CET (0.8–60 nm), gate leakage G<sub>ox,leak</sub>, R<sub>s</sub>, and area A to contrast direct dI<sub>g</sub>/dV<sub>g</sub> subtraction against exact complex oxide-impedance de-embedding.",
+      l2P3: "Tab 4 separates interface (D<sub>it</sub>), border (N<sub>bt</sub>), and bulk (N<sub>T</sub>) traps via f<sub>p</sub>(V<sub>g</sub>) trajectories; Tab 5 performs 200–450 K Arrhenius parameter extraction.",
+      l2Pit: "Evaluate the thick-CET (C<sub>it</sub> ≳ C<sub>ox</sub> voltage-divider shielding) and thin-oxide leakage limits in Tab 3 (confirming area scaling does not mitigate uniform areal leakage); inspect the systematic error of fixed-ψ<sub>s</sub> ln(ω<sub>p</sub>/T<sup>2</sup>) Arrhenius fitting in Tab 5.",
       l2K1: "1.98 &amp; 2.5",
       l2K2: "σ<sub>s</sub> broadening",
       l2K3: "τ<sub>n</sub> = 2τ<sub>rel</sub>",
-      l2K4: "EOT sweet spot",
+      l2K4: "Optimal EOT window",
       l2K5: "De-embedding",
       l2K6: "Variable-T Arrhenius",
-      l2Done: "Mark explored (~9 min)",
-      l3Badge1: "Lab 03｜Terman's Method",
-      l3Badge2: "6 Pitfall Triggers・Gauge Invariance",
-      l3Title: "Terman's Method Principles & Six Pitfalls Lab",
-      l3Sub: "HF C-V Stretch-Out ΔVg(ψs) × Artifact Peaks & Negative Dit × Donor/Acceptor Gauge Invariance",
-      l3P1: "Drag the ψ<sub>s</sub>* cursor to inspect horizontal C<sub>HF</sub> stretch-out arrows ΔV<sub>g</sub> relative to the ideal C-V and extract D<sub>it,Terman</sub> from the local derivative.",
-      l3P2: "Inject modeling errors independently: doping offset ΔN<sub>D</sub>, C<sub>ox</sub> error, neglected quantum-confinement dark space z<sub>qm</sub>, fast/slow N<sub>bt</sub> leakage into DC stretch-out, and 0.3% measurement noise.",
-      l3P3: "Enable Gaussian lateral flat-band averaging to see non-uniform fixed charge (Q<sub>f</sub>) flatten C<sub>HF</sub>(V<sub>g</sub>) into a false stretch-out.",
-      l3Pit: "Trigger a −10% doping error to produce unphysical <strong>negative D<sub>it</sub></strong>; turn on lateral Q<sub>f</sub> non-uniformity at true D<sub>it</sub> = 0 for a 100% indistinguishable fake peak; click the Gauge Swap button to confirm zero-pixel C<sub>HF</sub> invariance!",
+      l2Done: "Verified (~9 min)",
+      l3Badge1: "Lab 03 | Terman's Method",
+      l3Badge2: "6 Systematic Error Sources・Gauge Invariance",
+      l3Title: "Terman's Method Principles & Six Error-Source Verifications",
+      l3Sub: "HF C-V Stretch-Out ΔVg(ψs) × Artifactual Peaks & Negative Dit × Donor/Acceptor Gauge Invariance",
+      l3P1: "Adjust the ψ<sub>s</sub>* cursor to inspect horizontal C<sub>HF</sub> stretch-out ΔV<sub>g</sub> relative to the ideal C-V curve and extract D<sub>it,Terman</sub> from the local derivative.",
+      l3P2: "Independently introduce modeling errors: doping offset ΔN<sub>D</sub>, C<sub>ox</sub> error, omitted quantum-confinement centroid z<sub>qm</sub>, fast/slow N<sub>bt</sub> response in DC stretch-out, and 0.3% measurement noise.",
+      l3P3: "Enable Gaussian lateral flat-band averaging to observe how spatially non-uniform fixed charge (Q<sub>f</sub>) flattens C<sub>HF</sub>(V<sub>g</sub>) into apparent stretch-out.",
+      l3Pit: "Apply a −10% doping error to generate unphysical <strong>negative D<sub>it</sub></strong>; enable lateral Q<sub>f</sub> non-uniformity at true D<sub>it</sub> = 0 to produce an indistinguishable artifactual peak; execute the Donor/Acceptor–Q<sub>f</sub> gauge transformation to verify exact C<sub>HF</sub> invariance.",
       l3K1: "Stretch-out",
       l3K2: "Negative D<sub>it</sub>",
       l3K3: "Lateral Q<sub>f</sub>",
       l3K4: "Quantum confinement",
       l3K5: "Diff. noise",
       l3K6: "Gauge invariance",
-      l3Done: "Mark explored (~6 min)",
-      l4Badge1: "Lab 04｜Frequency Dispersion",
-      l4Badge2: "8-Cause Mixer・4 Forensic Diagnostics",
-      l4Title: "C-V Frequency Dispersion 8-Cause Mixer & Forensics Lab",
-      l4Sub: "5-Frequency Complex Admittance Engine × Acc/Dep/Inv Fingerprints × Area Scaling & Yang–Hu Correction",
-      l4P1: "Mix five accumulation causes (series resistance R<sub>s</sub>, elastic/NMP border traps N<sub>bt</sub>, DIGS, gate leakage, probe inductance L), depletion traps (D<sub>it</sub>, N<sub>T</sub>), and minority-carrier inversion across 1 kHz–10 MHz C<sub>m</sub> and G<sub>m</sub>/ω.",
-      l4P2: "Run four forensic tests: area scaling (1× ↔ 4×), Yang–Hu (1999) two-frequency correction, variable temperature (200–450 K), and an external guard ring.",
-      l4P3: "Click any row in the interactive Cause × Fingerprint × Diagnostic table below to load that exact benchmark scenario instantly.",
-      l4Pit: "Enable R<sub>s</sub> + N<sub>bt</sub> + leakage together, toggle 4× Area to watch R<sub>s</sub> worsen while true N<sub>bt</sub> stays invariant, then apply Yang–Hu two-frequency correction to flatten parasitics and isolate true tunneling N<sub>bt</sub>!",
+      l3Done: "Verified (~6 min)",
+      l4Badge1: "Lab 04 | Frequency Dispersion",
+      l4Badge2: "8 Dispersion Mechanisms・4 Diagnostic Methods",
+      l4Title: "C-V Frequency Dispersion: 8-Mechanism & Deconvolution Lab",
+      l4Sub: "5-Frequency Complex Admittance Solver × Acc/Dep/Inv Signatures × Area Scaling & Yang–Hu Correction",
+      l4P1: "Vary five accumulation mechanisms (series resistance R<sub>s</sub>, elastic/NMP border traps N<sub>bt</sub>, DIGS, gate leakage, probe inductance L), depletion traps (D<sub>it</sub>, N<sub>T</sub>), and minority-carrier inversion across 1 kHz–10 MHz C<sub>m</sub> and G<sub>m</sub>/ω.",
+      l4P2: "Apply four experimental separation tests: area scaling (1× ↔ 4×), Yang–Hu (1999) two-frequency correction, variable temperature (200–450 K), and an external guard ring.",
+      l4P3: "Select any row in the Mechanism × Signature × Diagnostic lookup table below to load the corresponding benchmark scenario.",
+      l4Pit: "Enable R<sub>s</sub>, N<sub>bt</sub>, and leakage simultaneously, toggle 4× Area to observe R<sub>s</sub> degradation while true N<sub>bt</sub> remains invariant, and apply Yang–Hu two-frequency correction to remove parasitic dispersion and isolate true tunneling N<sub>bt</sub>.",
       l4K1: "Frequency dispersion",
       l4K2: "Two-freq correction",
       l4K3: "Area scaling",
       l4K4: "R<sub>s</sub> vs N<sub>bt</sub>",
       l4K5: "DIGS / NMP",
       l4K6: "Guard ring &amp; G<sub>m</sub>/ω",
-      l4Done: "Mark explored (~8 min)",
+      l4Done: "Verified (~8 min)",
       svgL5Top: "Yang-Hu",
       svgL5Bot: "Roll-off",
       l5Badge1: "Lab 05 | Two-Frequency Calibration",
-      l5Badge2: "Roll-off / Roll-up・5 Assumptions・6 Pitfalls",
+      l5Badge2: "Roll-off / Roll-up・5 Assumptions・6 Failure Modes",
       l5Title: "High-Leakage C-V Roll-Off / Roll-Up & Two-Frequency Calibration Lab",
-      l5Sub: "Yang & Hu (1999) Extraction Principle × Live 5-Assumption Diagnostics × 6 Real-World Pitfalls & 3rd-Frequency Check",
-      l5P1: "Contrast how high gate leakage causes accumulation <strong>roll-off</strong> via <code>R<sub>s</sub>·G<sub>ox</sub></code>, and why switching to series <code>C<sub>s</sub></code> mode, low-frequency blowing up, or bondwire inductance <code>L</code> turns it into anomalous <strong>roll-up</strong>.",
-      l5P2: "Inspect the linked C-V restoration, 5-point linearity plot <code>f<sup>2</sup>C(1+D<sup>2</sup>)</code> vs. <code>f<sup>2</sup></code> (<code>R<sup>2</sup></code>), dissipation factor <code>D &lt; 10</code> safe window, and 3rd-frequency check <code>|C<sub>corr,12</sub> − C<sub>corr,23</sub>|</code>.",
-      l5P3: "Inject 6 pitfalls on demand: frequency-dispersive <code>D<sub>it</sub>/N<sub>bt</sub></code>, probe/lead inductance <code>L</code>, closely spaced frequencies + noise, 2D gate RC sheet resistance (<code>200 μm</code> vs. <code>20 μm</code>), <code>I·R<sub>s</sub></code> voltage drift, and stress-induced leakage drift.",
-      l5Pit: "Click \"Ideal Two-Freq Recovery\" to restore a <code>−53%</code> roll-off to <code>0.002%</code> error; then trigger \"③ High Inductance L\" for a false <code>+14%</code> overshoot, or toggle \"⑤ 2D Gate RC\" from <code>200 μm</code> to <code>20 μm</code> to see non-area-scalable distributed RC recovery!",
+      l5Sub: "Yang & Hu (1999) Extraction Principle × Live 5-Assumption Diagnostics × 6 Failure Modes & 3rd-Frequency Check",
+      l5P1: "Contrast accumulation <strong>roll-off</strong> induced by <code>R<sub>s</sub>·G<sub>ox</sub></code> under high gate leakage against anomalous <strong>roll-up</strong> caused by series <code>C<sub>s</sub></code> mode, low-frequency dissipation divergence, or series inductance <code>L</code>.",
+      l5P2: "Inspect reconstructed C-V, 5-point linearity <code>f<sup>2</sup>C(1+D<sup>2</sup>)</code> vs. <code>f<sup>2</sup></code> (<code>R<sup>2</sup></code>), dissipation factor <code>D &lt; 10</code> window, and 3rd-frequency self-consistency <code>|C<sub>corr,12</sub> − C<sub>corr,23</sub>|</code>.",
+      l5P3: "Evaluate six failure modes: dispersive <code>D<sub>it</sub>/N<sub>bt</sub></code>, probe/lead inductance <code>L</code>, closely spaced frequencies with noise, 2D gate RC sheet resistance (<code>200 μm</code> vs. <code>20 μm</code>), <code>I·R<sub>s</sub></code> DC voltage shift, and stress-induced leakage drift.",
+      l5Pit: "Select \"Ideal Two-Freq Recovery\" to restore a <code>−53%</code> roll-off to <code>0.002%</code> error; test \"High Inductance L\" to observe an apparent <code>+14%</code> overestimation, and scale \"2D Gate RC\" from <code>200 μm</code> to <code>20 μm</code> to verify non-area-scalable distributed RC recovery.",
       l5K1: "Roll-off / Roll-up",
       l5K2: "Yang–Hu 1999",
       l5K3: "3rd-Freq Check",
       l5K4: "D &lt; 10 Window",
       l5K5: "Inductance L",
       l5K6: "2D Gate RC &amp; IR-Drop",
-      l5Done: "Mark explored (~8 min)",
-      tlTitle: "Recommended 38-Minute Self-Guided Learning Path",
-      tlSub: "Build band-bending intuition → master the gold-standard Conductance Method → expose Terman artifacts → solve multi-frequency forensics → master high-leakage calibration limits",
+      l5Done: "Verified (~8 min)",
+      tlTitle: "Recommended 38-Minute Characterization Sequence",
+      tlSub: "Band-bending foundations → Benchmark Conductance Method → Terman error-source analysis → Multi-frequency separation → High-leakage calibration limits",
       tlBadge: "Suggested Total: 38 min",
       st1Title: "High-Low & Berglund Foundations",
-      st1Goal: "Master dual-frequency trap response and the geometric meaning of Berglund area = Δψ<sub>s</sub>, Q<sub>f</sub> cancellation, and C<sub>ox</sub> / QSCV leakage limits.",
+      st1Goal: "Establish dual-frequency trap response and Berglund integral = Δψ<sub>s</sub> quantitative relations, Q<sub>f</sub> cancellation, and C<sub>ox</sub> / QSCV leakage limits.",
       st1Act: "Open Lab 1 →",
-      st2Title: "Conductance Gold Standard",
-      st2Goal: "Demystify 1.98 / 2.5, σ<sub>s</sub> broadening, thick-CET vs. thin-leakage de-embedding, and correct variable-T Arrhenius extraction.",
+      st2Title: "Conductance Benchmark Method",
+      st2Goal: "Verify 1.98 / 2.5 derivation, σ<sub>s</sub>-broadening underestimation, thick-CET vs. thin-leakage de-embedding, and variable-T Arrhenius extraction.",
       st2Act: "Open Lab 2 →",
-      st3Title: "Terman Six-Pitfall Stress Test",
-      st3Goal: "Trigger negative D<sub>it</sub> from doping offsets, lateral Q<sub>f</sub> false stretch-out, and gauge invariance to respect model-subtraction limits.",
+      st3Title: "Terman Error-Source Verification",
+      st3Goal: "Reproduce negative D<sub>it</sub> from doping offsets, lateral Q<sub>f</sub> apparent stretch-out, and gauge invariance to bound model-subtraction errors.",
       st3Act: "Open Lab 3 →",
-      st4Title: "Frequency Dispersion Forensics",
-      st4Goal: "Unscramble realistic multi-frequency dispersion using area scaling, Yang–Hu two-frequency correction, temperature sweeps, and guard-ring / G<sub>m</sub>/ω checks.",
+      st4Title: "Frequency Dispersion Separation",
+      st4Goal: "Deconvolve coupled multi-frequency dispersion via area scaling, Yang–Hu two-frequency correction, temperature sweeps, and guard-ring / G<sub>m</sub>/ω diagnostics.",
       st4Act: "Open Lab 4 →",
-      st5Title: "High-Leakage Calibration & Pitfalls",
-      st5Goal: "Distinguish roll-off vs. roll-up physics and stress-test Yang–Hu's 5 core assumptions, 3rd-frequency check, and 6 real-world failure modes.",
+      st5Title: "High-Leakage Calibration & Limits",
+      st5Goal: "Distinguish roll-off vs. roll-up mechanisms and verify Yang–Hu's 5 core assumptions, 3rd-frequency check, and 6 failure modes.",
       st5Act: "Open Lab 5 →",
-      st4Act: "Open Lab 4 →",
-      ftStrong: "Companion Technical Notes:",
-      ftText: "All labs follow the unified conventions in <code>MOSCAP_Trap_Characterization_Guide.md</code> and <code>08_conductance_qa_notes.md</code> and run fully offline.",
+      ftStrong: "Technical Reference:",
+      ftText: "All lab modules adhere to the unified conventions in <code>MOSCAP_Trap_Characterization_Guide.md</code> and <code>08_conductance_qa_notes.md</code> and run offline.",
       ftSlides: "Open 12-Slide Bilingual Deck ↗"
     }
   };
@@ -1386,40 +1403,40 @@
       stateClass: "state-l1",
       ctaClass: "cta-l1",
       href: "01_lab_high_low_berglund.html",
-      zh: { badge: "推薦前往 Lab 1｜High-Low & Berglund", ctaText: "開啟 Lab 1 驗證 →" },
-      en: { badge: "Recommended: Lab 1｜High-Low & Berglund", ctaText: "Verify in Lab 1 →" }
+      zh: { badge: "對應模組：Lab 1｜High-Low & Berglund", ctaText: "開啟 Lab 1 驗證 →" },
+      en: { badge: "Module: Lab 1 | High-Low & Berglund", ctaText: "Verify in Lab 1 →" }
     },
     lab2: {
       badgeClass: "badge-green",
       stateClass: "state-l2",
       ctaClass: "cta-l2",
       href: "02_lab_conductance_method.html",
-      zh: { badge: "推薦前往 Lab 2｜Conductance Method", ctaText: "開啟 Lab 2 驗證 →" },
-      en: { badge: "Recommended: Lab 2｜Conductance Method", ctaText: "Verify in Lab 2 →" }
+      zh: { badge: "對應模組：Lab 2｜Conductance Method", ctaText: "開啟 Lab 2 驗證 →" },
+      en: { badge: "Module: Lab 2 | Conductance Method", ctaText: "Verify in Lab 2 →" }
     },
     lab3: {
       badgeClass: "badge-amber",
       stateClass: "state-l3",
       ctaClass: "cta-l3",
       href: "03_lab_terman_method.html",
-      zh: { badge: "推薦前往 Lab 3｜Terman's Method", ctaText: "開啟 Lab 3 驗證 →" },
-      en: { badge: "Recommended: Lab 3｜Terman's Method", ctaText: "Verify in Lab 3 →" }
+      zh: { badge: "對應模組：Lab 3｜Terman's Method", ctaText: "開啟 Lab 3 驗證 →" },
+      en: { badge: "Module: Lab 3 | Terman's Method", ctaText: "Verify in Lab 3 →" }
     },
     lab4: {
       badgeClass: "badge-red",
       stateClass: "state-l4",
       ctaClass: "cta-l4",
       href: "04_lab_cv_freq_dispersion.html",
-      zh: { badge: "推薦前往 Lab 4｜C-V Frequency Dispersion", ctaText: "開啟 Lab 4 驗證 →" },
-      en: { badge: "Recommended: Lab 4 | C-V Dispersion Forensics", ctaText: "Verify in Lab 4 →" }
+      zh: { badge: "對應模組：Lab 4｜C-V Frequency Dispersion", ctaText: "開啟 Lab 4 驗證 →" },
+      en: { badge: "Module: Lab 4 | C-V Dispersion", ctaText: "Verify in Lab 4 →" }
     },
     lab5: {
       badgeClass: "badge-purple",
       stateClass: "state-l5",
       ctaClass: "cta-l5",
       href: "05_lab_two_freq_calibration.html",
-      zh: { badge: "推薦前往 Lab 5｜Two-Frequency Calibration", ctaText: "開啟 Lab 5 驗證 →" },
-      en: { badge: "Recommended: Lab 5 | Two-Frequency Calibration", ctaText: "Verify in Lab 5 →" }
+      zh: { badge: "對應模組：Lab 5｜Two-Frequency Calibration", ctaText: "開啟 Lab 5 驗證 →" },
+      en: { badge: "Module: Lab 5 | Two-Frequency Calibration", ctaText: "Verify in Lab 5 →" }
     }
   };
 
@@ -1428,32 +1445,32 @@
       id: "q-berglund",
       lab: "lab1",
       dotClass: "dot-l1",
-      keywords: "berglund 積分 面積 表面位勢 費米釘札 調制效率 分壓 integral area surface potential fermi pinning modulation efficiency voltage divider",
+      keywords: "berglund 積分 面積 表面位勢 費米能階釘扎 調制效率 分壓 integral area surface potential fermi pinning modulation efficiency voltage divider",
       zh: {
-        label: "Berglund 積分面積代表什麼？",
-        preview: "dψ<sub>s</sub>/dV<sub>g</sub> = 1 − C<sub>LF</sub>/C<sub>ox</sub> 代表沒被氧化層吃掉、真正讓半導體能帶彎曲的分壓比；積分陰影面積即相對表面位勢爬升量 Δψ<sub>s</sub>，當比值趨近 0 時免摻雜資訊即可直接揪出 Fermi-level pinning。",
-        tip: "進入 Lab 1 後，拖動 V<sub>g</sub> 游標觀察面板 C 陰影面積，並切換「高 D<sub>it</sub> 費米釘札」與「超薄高漏電」對比！"
+        label: "Berglund 積分面積與表面位勢調制",
+        preview: "dψ<sub>s</sub>/dV<sub>g</sub> = 1 − C<sub>LF</sub>/C<sub>ox</sub> 表示未形成氧化層分壓壓降、實際調制半導體能帶彎曲之比例；其積分面積即相對表面位勢變化量 Δψ<sub>s</sub>，當比值趨近 0 時可不依賴摻雜濃度資訊即鑑別 Fermi-level pinning。",
+        tip: "於 Lab 1 調整 V<sub>g</sub> 游標觀察 Panel C 積分面積，並比較「高 D<sub>it</sub> Fermi-level pinning」與「超薄高漏電」預設參數。"
       },
       en: {
-        label: "What does the Berglund area mean?",
-        preview: "dψ<sub>s</sub>/dV<sub>g</sub> = 1 − C<sub>LF</sub>/C<sub>ox</sub> is the voltage-divider fraction not dropped across the oxide that actually bends the semiconductor bands; integrating it gives relative Δψ<sub>s</sub>, and a vanishing ratio flags Fermi-level pinning without knowing doping.",
-        tip: "In Lab 1, drag the V<sub>g</sub> cursor across Panel C and compare the High-D<sub>it</sub> Pinning vs. Ultra-Thin High-Leakage presets."
+        label: "Berglund Integral & Surface-Potential Modulation",
+        preview: "dψ<sub>s</sub>/dV<sub>g</sub> = 1 − C<sub>LF</sub>/C<sub>ox</sub> represents the voltage-divider fraction not dropped across the oxide that modulates semiconductor band bending; its integral yields Δψ<sub>s</sub>, and a vanishing ratio identifies Fermi-level pinning without doping parameters.",
+        tip: "In Lab 1, vary the V<sub>g</sub> cursor across Panel C and compare the High-D<sub>it</sub> Pinning and Ultra-Thin High-Leakage presets."
       }
     },
     {
       id: "q-cox-anchor",
       lab: "lab1",
       dotClass: "dot-l1",
-      keywords: "cox 誤差 發散 錨點 ψs0 能譜 錯位 high-low qf 4h-sic error blow-up divergence anchor shift spectrum sic",
+      keywords: "cox 誤差 發散 錨點 ψs0 能譜 錯位 high-low qf 4h-sic error divergence anchor shift spectrum sic",
       zh: {
-        label: "C<sub>ox</sub> 估錯 5% 或錨點偏 0.25 V 會怎樣？",
-        preview: "C<sub>ox</sub> 低估會讓分母 (C<sub>ox</sub> − C<sub>LF</sub>) 在近 accumulation 區逼近零而觸發 D<sub>it</sub> 假性發散；錨點 ψ<sub>s0</sub> 偏 0.25 V 則會讓整條 D<sub>it</sub>(E) 能譜剛性橫移，而 fixed charge (Q<sub>f</sub>) 在 High-Low 相減時會自動消去。",
-        tip: "進入 Lab 1 後，一鍵點擊預設「④ C<sub>ox</sub> 低估 5%」與「⑤ Berglund 錨點偏 0.25 V」立即對照真值與提取值！"
+        label: "C<sub>ox</sub> −5% 誤差與積分錨點 ψ<sub>s0</sub> 偏移",
+        preview: "C<sub>ox</sub> 低估使分母 (C<sub>ox</sub> − C<sub>LF</sub>) 於近 accumulation 區趨近零，導致 D<sub>it</sub> 表觀發散；積分錨點 ψ<sub>s0</sub> 偏移 0.25 V 將使整條 D<sub>it</sub>(E) 能譜剛性平移，而 fixed charge (Q<sub>f</sub>) 於 High-Low 相減時自動消去。",
+        tip: "於 Lab 1 選取預設參數「4. C<sub>ox</sub> 低估 5%」與「5. Berglund 錨點偏 0.25 V」對照理論真值與萃取結果。"
       },
       en: {
-        label: "C<sub>ox</sub> off 5% or anchor ψ<sub>s0</sub> shifted 0.25 V?",
-        preview: "Underestimating C<sub>ox</sub> drives the denominator (C<sub>ox</sub> − C<sub>LF</sub>) toward zero near accumulation, causing artificial D<sub>it</sub> divergence; a 0.25 V anchor ψ<sub>s0</sub> offset rigidly shifts D<sub>it</sub>(E), whereas fixed charge Q<sub>f</sub> cancels automatically.",
-        tip: "In Lab 1, click presets ④ C<sub>ox</sub> −5% Error and ⑤ Anchor Offset +0.25 V to inspect true vs. extracted D<sub>it</sub>(E)."
+        label: "C<sub>ox</sub> (−5%) Error & Anchor ψ<sub>s0</sub> Offset",
+        preview: "Underestimating C<sub>ox</sub> drives the denominator (C<sub>ox</sub> − C<sub>LF</sub>) toward zero near accumulation, causing apparent D<sub>it</sub> divergence; a 0.25 V anchor ψ<sub>s0</sub> offset rigidly shifts D<sub>it</sub>(E), whereas fixed charge Q<sub>f</sub> cancels automatically.",
+        tip: "In Lab 1, select Presets 4 (C<sub>ox</sub> −5% Error) and 5 (Anchor Offset +0.25 V) to compare true and extracted D<sub>it</sub>(E)."
       }
     },
     {
@@ -1462,46 +1479,46 @@
       dotClass: "dot-l2",
       keywords: "1.98 2.5 debye 連續態 積分 σs 展寬 捕獲時間 弛豫時間 τn τrel continuum broadening capture cross-section relaxation time",
       zh: {
-        label: "1.98 和 2.5 怎麼來的？",
-        preview: "將單態 Debye 峰對連續能階積分得 (qD<sub>it</sub>/2ωτ<sub>n</sub>)ln(1+ω<sup>2</sup>τ<sub>n</sub><sup>2</sup>)，極大值在 ωτ<sub>n</sub> ≈ 1.9803（峰值 0.4024），倒數即 2.5；一旦存在表面位勢起伏 σ<sub>s</sub>，峰被壓扁，盲套 2.5 就會嚴重低估 D<sub>it</sub>！",
-        tip: "進入 Lab 2 的 Tab 2，滑動 σ<sub>s</sub> 觀察多微區子峰疊加壓扁與低估倍率，並核對 τ<sub>n</sub> = 2τ<sub>rel</sub> 來源！"
+        label: "ωτ<sub>n</sub> = 1.98 與 2.5/q 係數推導",
+        preview: "將單能階 Debye 響應對連續介面態積分可得 (qD<sub>it</sub>/2ωτ<sub>n</sub>)ln(1+ω<sup>2</sup>τ<sub>n</sub><sup>2</sup>)，極大值發生於 ωτ<sub>n</sub> ≈ 1.9803（峰值 0.4024，倒數約 2.5）；當存在表面位勢空間起伏 σ<sub>s</sub> 時，峰值受展寬衰減，直接套用 2.5/q 將低估 D<sub>it</sub>。",
+        tip: "於 Lab 2 Tab 2 調整 σ<sub>s</sub> 觀察多微區疊加展寬與低估倍率，並檢視 τ<sub>n</sub> = 2τ<sub>rel</sub> 推導。"
       },
       en: {
-        label: "Where do 1.98 and 2.5 come from?",
-        preview: "Integrating the single-level Debye peak over a continuum yields (qD<sub>it</sub>/2ωτ<sub>n</sub>)ln(1+ω<sup>2</sup>τ<sub>n</sub><sup>2</sup>), peaking at ωτ<sub>n</sub> ≈ 1.9803 (height 0.4024, reciprocal ≈ 2.5). Surface-potential fluctuations σ<sub>s</sub> broaden and suppress the peak, causing blind 2.5/q extraction to underestimate D<sub>it</sub>.",
-        tip: "In Lab 2 Tab 2, sweep σ<sub>s</sub> to observe multi-patch broadening, underestimation ratio, and the factor-of-2 relation τ<sub>n</sub> = 2τ<sub>rel</sub>."
+        label: "Derivation of ωτ<sub>n</sub> = 1.98 and 2.5/q Factors",
+        preview: "Integrating the single-level Debye response over a continuum yields (qD<sub>it</sub>/2ωτ<sub>n</sub>)ln(1+ω<sup>2</sup>τ<sub>n</sub><sup>2</sup>), peaking at ωτ<sub>n</sub> ≈ 1.9803 (amplitude 0.4024, reciprocal ≈ 2.5). Surface-potential fluctuations σ<sub>s</sub> broaden and attenuate the peak, causing uncorrected 2.5/q extraction to underestimate D<sub>it</sub>.",
+        tip: "In Lab 2 Tab 2, sweep σ<sub>s</sub> to observe multi-patch broadening, underestimation factor, and the relation τ<sub>n</sub> = 2τ<sub>rel</sub>."
       }
     },
     {
       id: "q-thin-leakage",
       lab: "lab2",
       dotClass: "dot-l2",
-      keywords: "太薄 漏電 leakage 縮面積 去嵌 複數阻抗 cet 甜蜜點 rs thin oxide area scaling de-embedding complex impedance sweet spot",
+      keywords: "太薄 漏電 leakage 縮面積 去嵌 複數阻抗 cet eot rs thin oxide area scaling de-embedding complex impedance optimal window",
       zh: {
-        label: "太薄漏電怎麼辦？縮面積有用嗎？",
-        preview: "均勻面漏電下 G<sub>leak</sub>/(ωC<sub>ox</sub>) 與面積無關，縮面積救的是 series resistance (R<sub>s</sub>) 與避開針孔！正解須改用複數氧化層阻抗 (G<sub>ox,leak</sub> + jωC<sub>ox</sub>)<sup>−1</sup> de-embedding、拉高量測頻率、適度降溫或選 EOT sweet spot 結構。",
-        tip: "進入 Lab 2 的 Tab 3，對比「錯誤直減 dI<sub>g</sub>/dV<sub>g</sub>」與「正確複數氧化層阻抗 de-embedding」，並切換面積 A 驗證迷思！"
+        label: "超薄氧化層漏電與元件面積縮放效應",
+        preview: "均勻面漏電下 G<sub>leak</sub>/(ωC<sub>ox</sub>) 與面積無關，縮小元件面積僅能降低 series resistance (R<sub>s</sub>) 並避開局部針孔；正確修正須採用複數氧化層阻抗 (G<sub>ox,leak</sub> + jωC<sub>ox</sub>)<sup>−1</sup> de-embedding、提高量測頻率、降低溫度或選用最佳 EOT 視窗。",
+        tip: "於 Lab 2 Tab 3 對照「直接扣除 dI<sub>g</sub>/dV<sub>g</sub>」與「複數氧化層阻抗 de-embedding」，並切換面積 A 驗證其獨立性。"
       },
       en: {
-        label: "Thin-oxide leakage: does shrinking area help?",
-        preview: "For uniform areal leakage, G<sub>leak</sub>/(ωC<sub>ox</sub>) is area-independent—shrinking area fixes series resistance R<sub>s</sub> and pinholes, not uniform leakage. Use complex oxide-impedance (G<sub>ox,leak</sub> + jωC<sub>ox</sub>)<sup>−1</sup> de-embedding, higher frequency, cooling, or an EOT sweet-spot test capacitor.",
-        tip: "In Lab 2 Tab 3, compare naive dI<sub>g</sub>/dV<sub>g</sub> subtraction vs. complex impedance de-embedding while toggling device area A."
+        label: "Thin-Oxide Leakage & Device Area Scaling",
+        preview: "For uniform areal leakage, G<sub>leak</sub>/(ωC<sub>ox</sub>) is area-independent—area scaling mitigates series resistance R<sub>s</sub> and pinholes rather than uniform leakage. Accurate correction requires complex oxide-impedance (G<sub>ox,leak</sub> + jωC<sub>ox</sub>)<sup>−1</sup> de-embedding, higher frequency, cooling, or an optimal EOT window.",
+        tip: "In Lab 2 Tab 3, compare direct dI<sub>g</sub>/dV<sub>g</sub> subtraction against complex impedance de-embedding while toggling device area A."
       }
     },
     {
       id: "q-thick-cet",
       lab: "lab2",
       dotClass: "dot-l2",
-      keywords: "cet 太厚 cox cit 分壓 屏蔽 低估 eot 甜蜜點 thick oxide voltage divider shielding underestimate",
+      keywords: "cet 太厚 cox cit 分壓 屏蔽 低估 eot thick oxide voltage divider shielding underestimate",
       zh: {
-        label: "CET 太厚為什麼會低估 D<sub>it</sub>？",
-        preview: "當氧化層過厚導致 C<sub>it</sub> ≳ C<sub>ox</sub> 時，交流測試訊號幾乎全數降在氧化層上，表面位勢調制 δψ<sub>s</sub> 被壓死，使 G<sub>p</sub>/ω 提取落入分壓屏蔽與奇異低估區。",
-        tip: "進入 Lab 2 的 Tab 3，把 CET 從 3 nm 拉高至 50 nm，親眼看提取靈敏度撞上 C<sub>it</sub> ≳ C<sub>ox</sub> 天花板！"
+        label: "厚 CET 條件下之 C<sub>it</sub> ≳ C<sub>ox</sub> 分壓屏蔽",
+        preview: "當介電層厚度增加使 C<sub>it</sub> ≳ C<sub>ox</sub> 時，交流小訊號電壓幾乎全數降落於氧化層兩端，抑制表面位勢調制 δψ<sub>s</sub>，導致 G<sub>p</sub>/ω 萃取因分壓屏蔽而顯著低估 D<sub>it</sub>。",
+        tip: "於 Lab 2 Tab 3 將 CET 由 3 nm 調升至 50 nm，觀察萃取靈敏度受限於 C<sub>it</sub> ≳ C<sub>ox</sub> 之物理邊界。"
       },
       en: {
-        label: "Why does thick CET underestimate D<sub>it</sub>?",
-        preview: "When a thick dielectric makes C<sub>it</sub> ≳ C<sub>ox</sub>, nearly all AC small-signal voltage drops across the oxide, starving surface-potential modulation δψ<sub>s</sub> and pushing G<sub>p</sub>/ω extraction into numerical shielding and underestimation.",
-        tip: "In Lab 2 Tab 3, sweep CET from 3 nm up to 50 nm to watch extraction hit the C<sub>it</sub> ≳ C<sub>ox</sub> ceiling."
+        label: "Thick-CET C<sub>it</sub> ≳ C<sub>ox</sub> Voltage-Divider Shielding",
+        preview: "When a thick dielectric makes C<sub>it</sub> ≳ C<sub>ox</sub>, nearly all AC small-signal voltage drops across the oxide, suppressing surface-potential modulation δψ<sub>s</sub> and causing G<sub>p</sub>/ω extraction to underestimate D<sub>it</sub>.",
+        tip: "In Lab 2 Tab 3, sweep CET from 3 nm to 50 nm to observe extraction sensitivity reaching the C<sub>it</sub> ≳ C<sub>ox</sub> limit."
       }
     },
     {
@@ -1510,14 +1527,14 @@
       dotClass: "dot-l2",
       keywords: "變溫 arrhenius 固定 ψs t2 t1/2 活化能 eb vg 溫度 variable temperature fixed psi_s activation energy",
       zh: {
-        label: "變溫電導為什麼不能固定 ψ<sub>s</sub>？",
-        preview: "固定 ψ<sub>s</sub> 時表面電子濃度 n<sub>s</sub> = N<sub>D</sub>·exp(qψ<sub>s</sub>/k<sub>B</sub>T) 會消去有效態密度 N<sub>c</sub>(T)，若仍畫 ln(ω<sub>p</sub>/T<sup>2</sup>) 會把前置與活化能全算錯！正解須逐溫調 V<sub>g</sub>(T) 鎖定 E<sub>c</sub> − E<sub>Fs</sub>，或固定 ψ<sub>s</sub> 改畫 ln(ω<sub>p</sub>/T<sup>1/2</sup>)。",
-        tip: "進入 Lab 2 的 Tab 5 變溫 Arrhenius 模擬器，三條回歸直線並排對照假活化能與真活化能！"
+        label: "變溫電導 Arrhenius 分析與固定 ψ<sub>s</sub> 偏差",
+        preview: "維持固定 ψ<sub>s</sub> 時表面電子濃度 n<sub>s</sub> = N<sub>D</sub>·exp(qψ<sub>s</sub>/k<sub>B</sub>T) 會消去有效態密度 N<sub>c</sub>(T) 項，若仍繪製 ln(ω<sub>p</sub>/T<sup>2</sup>) 將產生錯誤前置因子與活化能偏差；正確作法應隨溫度調整 V<sub>g</sub>(T) 以鎖定 E<sub>c</sub> − E<sub>Fs</sub>，或於固定 ψ<sub>s</sub> 下改繪製 ln(ω<sub>p</sub>/T<sup>1/2</sup>)。",
+        tip: "於 Lab 2 Tab 5 變溫 Arrhenius 模組中對照三條回歸線之活化能萃取結果。"
       },
       en: {
-        label: "Why avoid fixed-ψ<sub>s</sub> ln(ω<sub>p</sub>/T<sup>2</sup>) vs. T?",
-        preview: "Holding ψ<sub>s</sub> constant makes n<sub>s</sub> = N<sub>D</sub>·exp(qψ<sub>s</sub>/k<sub>B</sub>T), canceling N<sub>c</sub>(T) so plotting ln(ω<sub>p</sub>/T<sup>2</sup>) yields the wrong prefactor and activation energy. Dynamically tune V<sub>g</sub>(T) to lock E<sub>c</sub> − E<sub>Fs</sub>, or plot ln(ω<sub>p</sub>/T<sup>1/2</sup>) at fixed ψ<sub>s</sub>.",
-        tip: "In Lab 2 Tab 5, compare all three Arrhenius lines side by side to see the biased vs. exact activation energies."
+        label: "Variable-T Conductance & Fixed-ψ<sub>s</sub> Arrhenius Bias",
+        preview: "Holding ψ<sub>s</sub> constant makes n<sub>s</sub> = N<sub>D</sub>·exp(qψ<sub>s</sub>/k<sub>B</sub>T), canceling N<sub>c</sub>(T) so plotting ln(ω<sub>p</sub>/T<sup>2</sup>) yields biased prefactors and activation energies. Tune V<sub>g</sub>(T) to hold E<sub>c</sub> − E<sub>Fs</sub> constant, or plot ln(ω<sub>p</sub>/T<sup>1/2</sup>) at fixed ψ<sub>s</sub>.",
+        tip: "In Lab 2 Tab 5, compare all three Arrhenius regressions side by side to examine biased versus exact activation energies."
       }
     },
     {
@@ -1526,46 +1543,46 @@
       dotClass: "dot-l3",
       keywords: "terman 負 dit 負值 摻雜 nd 誤差 量子侷限 雜訊 微分 stretch-out negative doping quantum confinement noise",
       zh: {
-        label: "Terman 為什麼會算出負 D<sub>it</sub>？",
-        preview: "Terman 將實測 C<sub>HF</sub> 與『假設 ideal C-V』求水平 stretch-out 再微分：只要近表面摻雜估錯 ±10% 或忽略 quantum confinement，實測斜率就會比理想更陡，微分立刻炸出非物理的負 D<sub>it</sub> 或假山峰！",
-        tip: "進入 Lab 3 後，一鍵按下「② 摻雜誤 −10%」與「④ C<sub>ox</sub>／量子侷限誤差」，看右圖紅線直接墜入負值禁區！"
+        label: "Terman 法負值 D<sub>it</sub> 成因與模型誤差",
+        preview: "Terman 法藉由比對實測 C<sub>HF</sub> 與理論 ideal C-V 之水平 stretch-out 並微分萃取 D<sub>it</sub>；若近表面摻雜濃度估計偏差 ±10% 或忽略 quantum confinement 效應，實測曲線斜率將大於假設理想曲線，經微分後即產生非物理負值 D<sub>it</sub> 或表觀假峰。",
+        tip: "於 Lab 3 選取預設「2. 摻雜誤 −10%」與「4. C<sub>ox</sub>／量子侷限誤差」，檢視負值 D<sub>it</sub> 與誤差能譜。"
       },
       en: {
-        label: "Why can Terman give negative D<sub>it</sub>?",
-        preview: "Terman extracts D<sub>it</sub> by differentiating horizontal stretch-out against an assumed ideal C-V: even a ±10% near-surface doping error or omitted quantum confinement makes the measured curve steeper than assumed, generating unphysical negative D<sub>it</sub>.",
-        tip: "In Lab 3, click Preset ② Doping Error or ④ C<sub>ox</sub> / Quantum Confinement to watch the red trace plunge into the negative forbidden zone."
+        label: "Origin of Negative D<sub>it</sub> in Terman's Method",
+        preview: "Terman extracts D<sub>it</sub> by differentiating horizontal stretch-out against an assumed ideal C-V curve: a ±10% near-surface doping error or omitted quantum confinement makes the measured slope steeper than assumed, generating unphysical negative D<sub>it</sub> or artifactual peaks.",
+        tip: "In Lab 3, select Preset 2 (Doping Error) or Preset 4 (C<sub>ox</sub> / Quantum Confinement) to examine negative D<sub>it</sub> artifacts."
       }
     },
     {
       id: "q-terman-qf",
       lab: "lab3",
       dotClass: "dot-l3",
-      keywords: "橫向 qf 不均勻 偽裝 donor acceptor 規範不變性 魔術師 terman stretch-out lateral fixed charge non-uniformity gauge invariance",
+      keywords: "橫向 qf 不均勻 表觀假性 donor acceptor 規範不變性 等效轉換 terman stretch-out lateral fixed charge non-uniformity gauge invariance",
       zh: {
-        label: "橫向 Q<sub>f</sub> 不均勻為何會偽裝成 D<sub>it</sub>？",
-        preview: "介面各微區若具高斯分佈的 fixed charge (Q<sub>f</sub>)，平帶電壓不齊造成面積平均後的 C<sub>HF</sub>(V<sub>g</sub>) 產生假性 stretch-out，在 Terman 法中與真 D<sub>it</sub> 數學上 100% 無法區分；且調包 Donor/Acceptor 與 Q<sub>f</sub> 具 gauge invariance。",
-        tip: "進入 Lab 3 後，按「③ 橫向 Q<sub>f</sub> 不均勻偽裝」與右上角「🎩 魔術師調包」按鈕親眼驗證！"
+        label: "橫向 Q<sub>f</sub> 不均勻性與 Gauge Invariance",
+        preview: "介面各微區若存在高斯分佈之 fixed charge (Q<sub>f</sub>)，平帶電壓局部偏移經面積平均後使 C<sub>HF</sub>(V<sub>g</sub>) 產生表觀 stretch-out，在 Terman 法中與真實 D<sub>it</sub> 數學上完全不可區分；此外，施體／受體型態與 Q<sub>f</sub> 之等效轉換具 gauge invariance。",
+        tip: "於 Lab 3 選取「3. 橫向 Q<sub>f</sub> 不均勻性」並執行「施體／受體與 Q<sub>f</sub> 等效轉換」按鈕驗證 C<sub>HF</sub> 完全不變。"
       },
       en: {
-        label: "How does lateral Q<sub>f</sub> mimic D<sub>it</sub>?",
-        preview: "Spatially varying fixed charge Q<sub>f</sub> shifts local V<sub>FB</sub> across patches; area averaging flattens C<sub>HF</sub>(V<sub>g</sub>) into stretch-out mathematically indistinguishable from true D<sub>it</sub> in Terman analysis—and swapping Donor/Acceptor with Q<sub>f</sub> is gauge-invariant.",
-        tip: "In Lab 3, run Preset ③ Lateral Q<sub>f</sub> Non-Uniformity and click the Gauge Invariance Swap button to verify zero curve shift."
+        label: "Lateral Q<sub>f</sub> Non-Uniformity & Gauge Invariance",
+        preview: "Spatially varying fixed charge Q<sub>f</sub> shifts local V<sub>FB</sub> across patches; area averaging flattens C<sub>HF</sub>(V<sub>g</sub>) into apparent stretch-out mathematically indistinguishable from true D<sub>it</sub> in Terman analysis—and swapping Donor/Acceptor types with Q<sub>f</sub> is gauge-invariant.",
+        tip: "In Lab 3, select Preset 3 (Lateral Q<sub>f</sub> Non-Uniformity) and apply the Gauge Invariance transformation to verify exact C<sub>HF</sub> invariance."
       }
     },
     {
       id: "q-acc-rs-nbt",
       lab: "lab4",
       dotClass: "dot-l4",
-      keywords: "累積區 往下掉 色散 rs nbt yang-hu 雙頻校正 面積 縮放 digs 電感 accumulation roll-off dispersion series resistance border traps two-frequency correction area scaling inductance",
+      keywords: "累積區 衰減 色散 rs nbt yang-hu 雙頻校正 面積 縮放 digs 電感 accumulation roll-off dispersion series resistance border traps two-frequency correction area scaling inductance",
       zh: {
-        label: "C-V accumulation 區往下掉是 R<sub>s</sub> 還是 N<sub>bt</sub>？",
-        preview: "兩招法醫測試立判真兇：將面積放大 1× → 4× 若單位面積 C<sub>m</sub>/A 嚴重惡化就是 series resistance (R<sub>s</sub>)，真 border traps (N<sub>bt</sub>) 紋絲不動；套用 Yang–Hu two-frequency correction 能壓平回 C<sub>ox</sub> 的是 R<sub>s</sub>／leakage，修不掉的 ln f 衰減才是真 N<sub>bt</sub>！",
-        tip: "進入 Lab 4 後，混開 R<sub>s</sub> 與 N<sub>bt</sub>，依序測試「面積 1× ↔ 4×」與「Yang–Hu 1999 雙頻校正」！"
+        label: "累積區 C-V 衰減：R<sub>s</sub> 與 N<sub>bt</sub> 之分離",
+        preview: "可透過兩項判準分離：將元件面積放大 1× → 4× 時，若單位面積電容 C<sub>m</sub>/A 顯著惡化則為主導機制 series resistance (R<sub>s</sub>)，真實 border traps (N<sub>bt</sub>) 則不隨面積改變；套用 Yang–Hu two-frequency correction 可將 R<sub>s</sub> 與漏電恢復至 C<sub>ox</sub>，而不可消除之 ln f 衰減即為真實穿隧 N<sub>bt</sub>。",
+        tip: "於 Lab 4 同時啟用 R<sub>s</sub> 與 N<sub>bt</sub>，依序測試「面積 1× ↔ 4×」與「Yang–Hu 1999 雙頻校正」。"
       },
       en: {
-        label: "Accumulation roll-off: R<sub>s</sub> or N<sub>bt</sub>?",
-        preview: "Two forensic tests separate them cleanly: scaling area 1× → 4× worsens normalized C<sub>m</sub>/A for series resistance R<sub>s</sub> while leaving true border traps N<sub>bt</sub> invariant; Yang–Hu two-frequency correction flattens R<sub>s</sub>/leakage back to C<sub>ox</sub> but cannot remove true tunneling N<sub>bt</sub>.",
-        tip: "In Lab 4, mix R<sub>s</sub> and N<sub>bt</sub>, then toggle 4× Area Scaling and Yang–Hu Two-Frequency Correction."
+        label: "Accumulation Roll-Off: Separating R<sub>s</sub> and N<sub>bt</sub>",
+        preview: "Two diagnostics separate them: scaling area 1× → 4× degrades normalized C<sub>m</sub>/A for series resistance R<sub>s</sub> while leaving true border traps N<sub>bt</sub> invariant; Yang–Hu two-frequency correction restores R<sub>s</sub>/leakage back to C<sub>ox</sub>, whereas residual ln f dispersion indicates true tunneling N<sub>bt</sub>.",
+        tip: "In Lab 4, combine R<sub>s</sub> and N<sub>bt</sub>, then toggle 4× Area Scaling and Yang–Hu Two-Frequency Correction."
       }
     },
     {
@@ -1574,13 +1591,13 @@
       dotClass: "dot-l4",
       keywords: "空乏區 駝峰 hump 反轉 少數載子 guard ring 保護環 體陷阱 nt dit gm/w 變溫 depletion inversion minority carrier bulk traps interface traps temperature",
       zh: {
-        label: "空乏區 hump 與反轉回升怎麼拆解？",
-        preview: "搭配同步 G<sub>m</sub>/ω 圖、變溫與外圍 guard ring 拆解：interface traps (D<sub>it</sub>) 損耗峰頻隨 V<sub>g</sub> 指數飛奔，bulk traps (N<sub>T</sub>) 峰位幾乎停滯，而 inversion 區低頻回升可用 guard ring 與降溫分離外圍反轉與少數載子產生。",
-        tip: "進入 Lab 4 後，點擊底部速查表空乏／反轉區案例，同步開啟 Guard Ring 與 200 K ↔ 450 K 溫度測試！"
+        label: "空乏區駝峰 (D<sub>it</sub> vs. N<sub>T</sub>) 與反轉區色散解析",
+        preview: "結合同步 G<sub>m</sub>/ω 圖、變溫量測與外圍 guard ring 進行分離：interface traps (D<sub>it</sub>) 損耗峰頻率隨 V<sub>g</sub> 指數偏移，bulk traps (N<sub>T</sub>) 峰位幾乎固定；inversion 區低頻電容回升則可透過 guard ring 與降溫區分外圍反轉層與少數載子產生效應。",
+        tip: "於 Lab 4 點選底部對照表之空乏／反轉區案例，同步啟用 Guard Ring 與 200 K ↔ 450 K 溫度切換。"
       },
       en: {
-        label: "Depletion hump (D<sub>it</sub> vs. N<sub>T</sub>) & inversion?",
-        preview: "Use synchronized G<sub>m</sub>/ω, temperature sweeps, and a guard ring: interface D<sub>it</sub> loss peaks shift exponentially in frequency with V<sub>g</sub>, bulk N<sub>T</sub> peaks stay nearly pinned in f<sub>p</sub>, and low-frequency inversion upturn separates via guard-ring gating and cooling.",
+        label: "Depletion Hump (D<sub>it</sub> vs. N<sub>T</sub>) & Inversion Dispersion",
+        preview: "Combine synchronized G<sub>m</sub>/ω, temperature sweeps, and a guard ring: interface D<sub>it</sub> loss peaks shift exponentially in frequency with V<sub>g</sub>, bulk N<sub>T</sub> peaks remain nearly pinned in f<sub>p</sub>, and low-frequency inversion upturn separates via guard-ring gating and cooling.",
         tip: "In Lab 4, click depletion/inversion rows in the bottom lookup table and toggle Guard Ring plus 200 K ↔ 450 K."
       }
     },
@@ -1588,32 +1605,32 @@
       id: "q-rolloff-rollup",
       lab: "lab5",
       dotClass: "dot-l5",
-      keywords: "高漏電 roll-off roll-up 往下掉 往上衝 暴衝 cs cp 並聯 串聯 電感 leakage high leak",
+      keywords: "高漏電 roll-off roll-up 衰減 發散 cs cp 並聯 串聯 電感 leakage high leak",
       zh: {
-        label: "為什麼 High-Leakage C-V 會 Roll-off 或 Roll-up？",
-        preview: "並聯 C<sub>p</sub> 模式下，強累積區直流穿隧電導 G<sub>ox</sub> 與 R<sub>s</sub> 形成分壓衰減 1/(1 + R<sub>s</sub>G<sub>ox</sub>)<sup>2</sup>，造成異常 <strong>roll-off</strong>；若誤切串聯 C<sub>s</sub> 模式、低頻損耗因數 D 過大或寄生電感 L 共振，分母趨近零就會暴衝成 <strong>roll-up</strong>。",
-        tip: "進入 Lab 5 後，先看預設①「Ideal 雙頻校正」的 −53% roll-off，再點預設②「Roll-up 暴衝」直接對比 C<sub>s</sub> 與電感共振！"
+        label: "高漏電 C-V Roll-Off 與 Roll-Up 機制",
+        preview: "並聯 C<sub>p</sub> 模式下，強累積區直流穿隧電導 G<sub>ox</sub> 與 R<sub>s</sub> 形成分壓衰減 1/(1 + R<sub>s</sub>G<sub>ox</sub>)<sup>2</sup>，導致表觀 <strong>roll-off</strong>；若誤設為串聯 C<sub>s</sub> 模式、低頻損耗因數 D 過高或受寄生電感 L 共振影響，分母趨近零將導致電容發散為異常 <strong>roll-up</strong>。",
+        tip: "於 Lab 5 檢視預設 1「理想雙頻校正」之 −53% roll-off，再切換至預設 2「異常 Roll-up」對比 C<sub>s</sub> 與電感共振效應。"
       },
       en: {
-        label: "Why does high-leakage C-V roll off or roll up?",
-        preview: "In parallel C<sub>p</sub> mode, tunneling conductance G<sub>ox</sub> and R<sub>s</sub> attenuate measured capacitance by 1/(1 + R<sub>s</sub>G<sub>ox</sub>)<sup>2</sup>, causing severe <strong>roll-off</strong>; switching to series C<sub>s</sub> mode or hitting probe inductance L drives denominator terms small and causes anomalous <strong>roll-up</strong>.",
-        tip: "In Lab 5, inspect Preset ① (Ideal Recovery from −53% roll-off) and switch to Preset ② (Anomalous Roll-Up) to see C<sub>s</sub> & inductance blow-up."
+        label: "High-Leakage C-V Roll-Off & Roll-Up Mechanisms",
+        preview: "In parallel C<sub>p</sub> mode, tunneling conductance G<sub>ox</sub> and R<sub>s</sub> attenuate measured capacitance by 1/(1 + R<sub>s</sub>G<sub>ox</sub>)<sup>2</sup>, causing pronounced <strong>roll-off</strong>; switching to series C<sub>s</sub> mode or encountering probe inductance L drives denominator terms small and causes anomalous <strong>roll-up</strong>.",
+        tip: "In Lab 5, inspect Preset 1 (Ideal Recovery from −53% roll-off) and switch to Preset 2 (Anomalous Roll-Up) to observe C<sub>s</sub> and inductance divergence."
       }
     },
     {
       id: "q-twofreq-cal",
       lab: "lab5",
       dotClass: "dot-l5",
-      keywords: "雙頻校正 yang-hu 1999 核心假設 盲點 地雷 第三頻 2d gate rc ir drop silc d<10 two-frequency calibration assumptions pitfalls",
+      keywords: "雙頻校正 yang-hu 1999 核心假設 失效模式 第三頻 2d gate rc ir drop silc d<10 two-frequency calibration assumptions failure modes",
       zh: {
-        label: "Yang–Hu 雙頻校正有哪些核心假設與實務地雷？",
-        preview: "Yang & Hu (1999) 嚴格假設三元件 (C∥G<sub>ox</sub>)+R<sub>s</sub> 與頻率無關且僅 1D 集中參數；實際上 <strong>D<sub>it</sub>/N<sub>bt</sub> 隨頻變、封裝電感 L、D &gt; 10（f 太近）、2D 閘極分布電阻、I·R<sub>s</sub> 壓降與 SILC 飄移</strong>都會騙過雙頻公式，必須用「第三頻自我檢核 + Plot B 線性度 R<sup>2</sup>」抓鬼！",
-        tip: "進入 Lab 5，逐一點擊預設③–⑧，並把 2D Gate RC 的元件尺寸從 200 μm 縮到 20 μm 實測保護效應！"
+        label: "Yang–Hu 雙頻校正核心假設與失效模式",
+        preview: "Yang & Hu (1999) 嚴格假設三元件 (C∥G<sub>ox</sub>)+R<sub>s</sub> 與頻率無關且符合 1D 集中參數模型；實務上 <strong>D<sub>it</sub>/N<sub>bt</sub> 頻率色散、封裝電感 L、D &gt; 10（頻率過近）、2D 閘極分布電阻、I·R<sub>s</sub> 壓降與 SILC 漏電漂移</strong>皆會破壞雙頻公式，必須以「第三頻自我檢核 + Plot B 線性度 R<sup>2</sup>」驗證。",
+        tip: "於 Lab 5 依序測試預設 3–8，並將 2D Gate RC 元件尺寸由 200 μm 縮減至 20 μm 驗證版圖縮放效應。"
       },
       en: {
-        label: "What are Yang–Hu's core assumptions & real pitfalls?",
-        preview: "Yang & Hu (1999) strictly require a frequency-independent, lumped 3-element (C∥G<sub>ox</sub>)+R<sub>s</sub> circuit. In practice, dispersive D<sub>it</sub>/N<sub>bt</sub>, bondwire inductance L, D &gt; 10 / close frequencies, 2D gate sheet resistance, DC IR drop, and SILC drift all break it—use the 3rd-frequency check &amp; Plot B linearity R<sup>2</sup>!",
-        tip: "In Lab 5, click Presets ③–⑧ and shrink the 2D Gate RC test pad from 200 μm down to 20 μm to verify layout recovery."
+        label: "Yang–Hu Two-Frequency Assumptions & Failure Modes",
+        preview: "Yang & Hu (1999) strictly require a frequency-independent, lumped 3-element (C∥G<sub>ox</sub>)+R<sub>s</sub> circuit. In practice, dispersive D<sub>it</sub>/N<sub>bt</sub>, bondwire inductance L, D &gt; 10 / closely spaced frequencies, 2D gate sheet resistance, DC IR drop, and SILC drift compromise extraction—verify via the 3rd-frequency check and Plot B linearity R<sup>2</sup>.",
+        tip: "In Lab 5, inspect Presets 3–8 and scale the 2D Gate RC test pad from 200 μm down to 20 μm to verify layout recovery."
       }
     }
   ];

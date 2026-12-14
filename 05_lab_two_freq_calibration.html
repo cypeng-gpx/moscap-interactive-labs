@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Lab 05｜高漏電 C-V Roll-off／Roll-up 與雙頻校正互動物理實驗室</title>
+<title>Lab 05｜高漏電 C-V Roll-off／Roll-up 與雙頻校正物理實驗室</title>
 <style>
   :root {
     --bg: #F8FAFC;
@@ -556,26 +556,26 @@
       <div class="hero-title-group">
         <div class="hero-kicker">
           <span class="pill pill-purple" data-i18n="pillLab">Lab 05｜Yang &amp; Hu (1999) Two-Frequency Calibration</span>
-          <span class="pill pill-blue" data-i18n-html="pillConv">統一公約：n-type Si (ψ<sub>s</sub> &gt; 0 accumulation) ｜ C<sub>it</sub> = q·D<sub>it</sub></span>
-          <span class="pill pill-green" data-i18n="pillOffline">100% 離線數值引擎・3 頻交叉驗證</span>
+          <span class="pill pill-blue" data-i18n-html="pillConv">統一符號公約：n-type Si (ψ<sub>s</sub> &gt; 0 accumulation) ｜ C<sub>it</sub> = q·D<sub>it</sub></span>
+          <span class="pill pill-green" data-i18n="pillOffline">100% 離線數值求解器・三頻交叉驗證</span>
         </div>
         <h1 data-i18n="heroTitle">高漏電 C-V Roll-off／Roll-up 物理機制與雙頻校正（Two-Frequency Calibration）實驗室</h1>
         <p class="hero-sub" data-i18n-html="heroSub">
-          為什麼高漏電有時讓 C-V 向下崩跌（<strong>Roll-off</strong>）、有時卻向上沖天（<strong>Roll-up</strong>）？為何 <strong>Yang–Hu (1999) 雙頻法</strong>能同時消去未知的 <strong>R<sub>s</sub></strong> 與 <strong>G<sub>ox</sub></strong>？親手打破它的 <strong>5 大核心假設</strong>、引爆 <strong>6 大實戰地雷</strong>，並用第 3 頻率與 <code>f²C(1+D²)</code> 線性度做真偽檢驗！
+          解析高閘極漏電導致 C-V 曲線向下衰減（<strong>Roll-off</strong>）或向上發散（<strong>Roll-up</strong>）的等效電路機制。說明 <strong>Yang–Hu (1999) 雙頻校正法</strong>如何消去未知串聯電阻 <strong>R<sub>s</sub></strong> 與氧化層並聯電導 <strong>G<sub>ox</sub></strong>，並透過五項核心假設、六類系統誤差源、第三頻率交叉驗證及 <code>f²C(1+D²)</code> 線性度檢核評估校正有效性。
         </p>
       </div>
     </div>
     <div class="preset-strip" id="presetStrip">
-      <span class="preset-lbl" data-i18n="presetLbl">一鍵情境預設：</span>
-      <button type="button" class="preset-btn is-ideal active" data-preset="ideal" data-i18n="prIdeal">① 理想 3 元件修復</button>
-      <button type="button" class="preset-btn is-warn" data-preset="rollup" data-i18n="prRollup">② Roll-up 兩大元兇</button>
-      <button type="button" class="preset-btn is-warn" data-preset="traps" data-i18n="prTraps">③ 地雷1：Trap 色散</button>
-      <button type="button" class="preset-btn is-warn" data-preset="inductance" data-i18n="prInd">④ 地雷2：寄生電感 L</button>
-      <button type="button" class="preset-btn is-warn" data-preset="badfreq" data-i18n="prBadf">⑤ 地雷3：頻率選錯+相位誤差</button>
-      <button type="button" class="preset-btn is-warn" data-preset="dist2d" data-i18n="prDist">⑥ 地雷4：2D 分散式閘極 RC</button>
-      <button type="button" class="preset-btn is-warn" data-preset="irdrop" data-i18n="prIr">⑦ 地雷5：DC I_g·R_s 壓降</button>
-      <button type="button" class="preset-btn is-warn" data-preset="silc" data-i18n="prSilc">⑧ 地雷6：掃描間 SILC 漂移</button>
-      <button type="button" class="preset-btn is-warn" data-preset="subeat" data-i18n="prSubeat">⑨ 極高漏電：基板吃壓+失真</button>
+      <span class="preset-lbl" data-i18n="presetLbl">預設情境組態：</span>
+      <button type="button" class="preset-btn is-ideal active" data-preset="ideal" data-i18n="prIdeal">1. 理想三元件模型校正</button>
+      <button type="button" class="preset-btn is-warn" data-preset="rollup" data-i18n="prRollup">2. Roll-up 主要誤差源</button>
+      <button type="button" class="preset-btn is-warn" data-preset="traps" data-i18n="prTraps">3. 誤差源 1：Trap 色散</button>
+      <button type="button" class="preset-btn is-warn" data-preset="inductance" data-i18n="prInd">4. 誤差源 2：寄生電感 L</button>
+      <button type="button" class="preset-btn is-warn" data-preset="badfreq" data-i18n="prBadf">5. 誤差源 3：頻率間距與相位誤差</button>
+      <button type="button" class="preset-btn is-warn" data-preset="dist2d" data-i18n="prDist">6. 誤差源 4：2D 分散式閘極 RC</button>
+      <button type="button" class="preset-btn is-warn" data-preset="irdrop" data-i18n="prIr">7. 誤差源 5：DC I_g·R_s 壓降</button>
+      <button type="button" class="preset-btn is-warn" data-preset="silc" data-i18n="prSilc">8. 誤差源 6：掃描間 SILC 漂移</button>
+      <button type="button" class="preset-btn is-warn" data-preset="subeat" data-i18n="prSubeat">9. 極高漏電：基板分壓損耗與失真</button>
     </div>
   </section>
 
@@ -587,12 +587,12 @@
       <div class="ctrl-section">
         <div class="sec-head">
           <span class="sec-title" data-i18n="secDevice">元件幾何、漏電與串聯電阻</span>
-          <button type="button" class="btn-mini" id="btnResetIdeal" data-i18n="btnReset">重設理想</button>
+          <button type="button" class="btn-mini" id="btnResetIdeal" data-i18n="btnReset">重設理想組態</button>
         </div>
 
         <div class="ctrl-row">
           <div class="ctrl-top">
-            <span class="ctrl-name" data-i18n="lblCursor">探測閘壓游標 V<sub>g</sub>（可點圖拖移）</span>
+            <span class="ctrl-name" data-i18n="lblCursor">探測閘極偏壓游標 V<sub>g</sub>（支援圖面拖曳）</span>
             <span class="ctrl-val val-purple" id="valVg">+1.65 V</span>
           </div>
           <input type="range" id="slVg" class="purple-sl" min="-1.5" max="2.0" step="0.02" value="1.65" />
@@ -620,7 +620,7 @@
 
         <div class="ctrl-row">
           <div class="ctrl-top">
-            <span class="ctrl-name" id="lblLeakModeTitle" data-i18n="lblLeakModeTitle">氧化層漏電設定基準</span>
+            <span class="ctrl-name" id="lblLeakModeTitle" data-i18n="lblLeakModeTitle">氧化層漏電輸入基準</span>
           </div>
           <div class="seg-group" id="leakModeBtns">
             <button type="button" class="seg-btn active" data-lmode="gpeak" data-i18n="lmodeG">G<sub>peak</sub> (S/cm²)</button>
@@ -631,11 +631,11 @@
 
         <div class="ctrl-row">
           <div class="ctrl-top">
-            <span class="ctrl-name" id="lblLeakMain">氧化層峰值漏電 G<sub>peak</sub>（對數）</span>
+            <span class="ctrl-name" id="lblLeakMain">氧化層峰值漏電導 G<sub>peak</sub>（對數）</span>
             <span class="ctrl-val val-red" id="valGpeak">25.1 S/cm²</span>
           </div>
           <input type="range" id="slGpeak" class="red-sl" min="-3" max="3" step="0.05" value="1.40" />
-          <div class="ctrl-hint" id="hintLeakMain">0.001 – 1000 S/cm²（於 V<sub>ox</sub> = 1.45 V；累積區造成 R<sub>s</sub>·G<sub>ox</sub> Roll-off）</div>
+          <div class="ctrl-hint" id="hintLeakMain">0.001 – 1000 S/cm²（定義於 V<sub>ox</sub> = 1.45 V；於累積區引發 R<sub>s</sub>·G<sub>ox</sub> Roll-off）</div>
         </div>
 
         <div class="ctrl-row">
@@ -644,7 +644,7 @@
             <span class="ctrl-val val-amber" id="valSj">0.68 V/dec (k=3.4)</span>
           </div>
           <input type="range" id="slSj" class="amber-sl" min="0.20" max="1.00" step="0.02" value="0.68" />
-          <div class="ctrl-hint" data-i18n-html="hintSj">越陡（S<sub>J</sub> 越小），相同 DC I<sub>g</sub> 對應的交流電導 G<sub>ox</sub> = (ln10/S<sub>J</sub>)·J<sub>g</sub> 越高</div>
+          <div class="ctrl-hint" data-i18n-html="hintSj">S<sub>J</sub> 越小（IV 曲線越陡峭），相同 DC I<sub>g</sub> 對應的交流微分電導 G<sub>ox</sub> = (ln10/S<sub>J</sub>)·J<sub>g</sub> 越高</div>
         </div>
 
         <div class="leak-conv-box" id="leakConvBox">
@@ -658,16 +658,20 @@
               <span class="leak-conv-val" id="convIgVal">550 μA / 5.5 A/cm²</span>
             </div>
             <div class="leak-conv-item">
-              <span class="leak-conv-lbl" data-i18n="convGoxLbl">AC 小訊號 G<sub>ox</sub></span>
+              <span class="leak-conv-lbl" data-i18n="convGoxLbl">AC 微分電導 G<sub>ox</sub></span>
               <span class="leak-conv-val" style="color:var(--red);" id="convGoxVal">20.0 S/cm²</span>
             </div>
             <div class="leak-conv-item">
-              <span class="leak-conv-lbl" data-i18n="convChordLbl">誤算 |J<sub>g</sub> / V<sub>ox</sub>|</span>
+              <span class="leak-conv-lbl" data-i18n="convChordLbl">靜態割線 |J<sub>g</sub> / V<sub>ox</sub>|</span>
               <span class="leak-conv-val" style="color:var(--amber-dk);" id="convChordVal">3.8 S/cm²</span>
             </div>
             <div class="leak-conv-item">
               <span class="leak-conv-lbl" data-i18n="convSlopeLbl">端點斜率 ∂J<sub>g</sub>/∂V<sub>g,app</sub></span>
               <span class="leak-conv-val" style="color:var(--blue);" id="convSlopeVal">14.7 S/cm²</span>
+            </div>
+            <div class="leak-conv-item" style="grid-column: 1 / -1; border-top: 1px dashed var(--border); padding-top: 3px; margin-top: 1px; flex-direction: row; justify-content: space-between; align-items: baseline;">
+              <span class="leak-conv-lbl" data-i18n-html="convTerm1VLbl">端點實測 J<sub>g</sub> @ V<sub>g</sub>=1V</span>
+              <span class="leak-conv-val" id="convTerm1VVal">0.35 A/cm² (35.0 μA)</span>
             </div>
           </div>
         </div>
@@ -684,7 +688,7 @@
       <!-- Frequency Pair + 3rd Check + Mode -->
       <div class="ctrl-section">
         <div class="sec-head">
-          <span class="sec-title" data-i18n="secFreqMode">量測頻率配對與 LCR 讀取模式</span>
+          <span class="sec-title" data-i18n="secFreqMode">量測頻率配對與 LCR 儀表模式</span>
         </div>
 
         <div class="ctrl-row">
@@ -712,7 +716,7 @@
               </select>
             </div>
             <div class="freq-box">
-              <label for="selF3" data-i18n="lblF3">第3頻 f<sub>3</sub> 驗證</label>
+              <label for="selF3" data-i18n="lblF3">第三驗證頻率 f<sub>3</sub></label>
               <select id="selF3">
                 <option value="2000000">2 MHz</option>
                 <option value="1000000">1 MHz</option>
@@ -726,27 +730,27 @@
 
         <div class="ctrl-row">
           <div class="ctrl-top">
-            <span class="ctrl-name" data-i18n="lblMode">LCR 表等效模式（觀察 Roll-off vs Roll-up）</span>
+            <span class="ctrl-name" data-i18n="lblMode">LCR 等效電路模式（Roll-off 與 Roll-up 比較）</span>
           </div>
           <div class="seg-group" id="modeBtns">
-            <button type="button" class="seg-btn active" data-mode="cp" data-i18n="modeCp">平行 C<sub>p</sub>-G<sub>p</sub></button>
+            <button type="button" class="seg-btn active" data-mode="cp" data-i18n="modeCp">並聯 C<sub>p</sub>-G<sub>p</sub></button>
             <button type="button" class="seg-btn" data-mode="cs" data-i18n="modeCs">串聯 C<sub>s</sub>-R<sub>s</sub></button>
             <button type="button" class="seg-btn" data-mode="qscv">QSCV</button>
           </div>
         </div>
       </div>
 
-      <!-- 6 Real-World Pitfalls -->
+      <!-- 6 Systematic Error Sources -->
       <div class="ctrl-section">
         <div class="sec-head">
-          <span class="sec-title" data-i18n="secPitfalls">六大實戰地雷與假設破壞旋鈕</span>
+          <span class="sec-title" data-i18n="secPitfalls">六類系統誤差源與假設限制控制</span>
         </div>
 
         <div class="ctrl-row">
           <div class="chk-row">
             <label class="chk-label">
               <input type="checkbox" id="chkTraps" />
-              <span data-i18n="lblTraps">地雷1｜加入 Trap 色散（D<sub>it</sub> + N<sub>bt</sub>）</span>
+              <span data-i18n="lblTraps">誤差源 1｜加入 Trap 頻率色散（D<sub>it</sub> + N<sub>bt</sub>）</span>
             </label>
             <span class="ctrl-val val-amber" id="valTraps">關閉</span>
           </div>
@@ -755,7 +759,7 @@
 
         <div class="ctrl-row">
           <div class="ctrl-top">
-            <span class="ctrl-name" data-i18n="lblInd">地雷2｜探針寄生電感 L</span>
+            <span class="ctrl-name" data-i18n="lblInd">誤差源 2｜探針寄生電感 L</span>
             <span class="ctrl-val val-red" id="valInd">0 nH</span>
           </div>
           <input type="range" id="slInd" class="red-sl" min="0" max="100" step="2" value="0" />
@@ -763,7 +767,7 @@
 
         <div class="ctrl-row">
           <div class="ctrl-top">
-            <span class="ctrl-name" data-i18n="lblPhase">地雷3｜LCR 校準殘留相位誤差 δθ</span>
+            <span class="ctrl-name" data-i18n="lblPhase">誤差源 3｜LCR 校準殘留相位誤差 δθ</span>
             <span class="ctrl-val val-red" id="valPhase">+0.00°</span>
           </div>
           <input type="range" id="slPhase" class="red-sl" min="-0.5" max="0.5" step="0.02" value="0" />
@@ -777,7 +781,7 @@
 
         <div class="ctrl-row">
           <div class="ctrl-top">
-            <span class="ctrl-name" data-i18n="lblRsheet">地雷4｜2D 分散式閘極薄層電阻 R<sub>sheet</sub></span>
+            <span class="ctrl-name" data-i18n="lblRsheet">誤差源 4｜2D 分散式閘極薄層電阻 R<sub>sheet</sub></span>
             <span class="ctrl-val val-amber" id="valRsheet">0 Ω/sq</span>
           </div>
           <input type="range" id="slRsheet" class="amber-sl" min="0" max="300" step="10" value="0" />
@@ -787,20 +791,20 @@
           <div class="chk-row">
             <label class="chk-label">
               <input type="checkbox" id="chkIrDrop" />
-              <span data-i18n="lblIrDrop">地雷5｜啟用強直流 I<sub>g</sub>·R<sub>s</sub> X 軸拉偏</span>
+              <span data-i18n="lblIrDrop">誤差源 5｜啟用強直流 I<sub>g</sub>·R<sub>s</sub> X 軸偏移</span>
             </label>
           </div>
           <div class="chk-row" style="padding-left:20px;">
             <label class="chk-label">
               <input type="checkbox" id="chkIrFix" />
-              <span data-i18n="lblIrFix">同步以 V<sub>int</sub> = V<sub>g</sub> − I<sub>g</sub>·R<sub>s</sub> 校正 X 軸</span>
+              <span data-i18n="lblIrFix">以 V<sub>int</sub> = V<sub>g</sub> − I<sub>g</sub>·R<sub>s</sub> 校正 X 軸</span>
             </label>
           </div>
         </div>
 
         <div class="ctrl-row">
           <div class="ctrl-top">
-            <span class="ctrl-name" data-i18n="lblDrift">地雷6｜f<sub>1</sub>→f<sub>2</sub> 掃描間 SILC／自熱漂移</span>
+            <span class="ctrl-name" data-i18n="lblDrift">誤差源 6｜f<sub>1</sub>→f<sub>2</sub> 掃描間 SILC／自熱漂移</span>
             <span class="ctrl-val val-red" id="valDrift">0%</span>
           </div>
           <input type="range" id="slDrift" class="red-sl" min="0" max="25" step="1" value="0" />
@@ -813,22 +817,22 @@
       <!-- 4 Live KPI Cards -->
       <div class="kpi-row">
         <div class="kpi-card">
-          <div class="kpi-lbl" data-i18n="kpi1Lbl">游標校正 C<sub>corr,12</sub> vs 真值 C<sub>true</sub></div>
+          <div class="kpi-lbl" data-i18n="kpi1Lbl">游標校正 C<sub>corr,12</sub> 與真值 C<sub>true</sub></div>
           <div class="kpi-val c-green" id="kpi1Val">2.805 μF/cm²</div>
-          <div class="kpi-sub" id="kpi1Sub">誤差 0.00% ｜ 原始 C<sub>m</sub>(f<sub>1</sub>) 下墜 −52%</div>
+          <div class="kpi-sub" id="kpi1Sub">誤差 0.00% ｜ 原始 C<sub>m</sub>(f<sub>1</sub>) 衰減 −52%</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-lbl" data-i18n="kpi2Lbl">第 3 頻交叉檢核 &amp; 線性度 R²</div>
+          <div class="kpi-lbl" data-i18n="kpi2Lbl">第三頻交叉驗證 &amp; 線性度 R²</div>
           <div class="kpi-val c-purple" id="kpi2Val">PASS (0.00%)</div>
           <div class="kpi-sub" id="kpi2Sub">|C<sub>12</sub> − C<sub>23</sub>| = 0.00% ｜ R² = 1.0000</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-lbl" data-i18n="kpi3Lbl">游標耗散因子 D(f<sub>2</sub>) &amp; 相位 θ</div>
+          <div class="kpi-lbl" data-i18n="kpi3Lbl">游標耗散因子 D(f<sub>2</sub>) &amp; 相位角 θ</div>
           <div class="kpi-val c-blue" id="kpi3Val">D = 8.9 (6.4°)</div>
-          <div class="kpi-sub" id="kpi3Sub">D &lt; 10 安全窗 ｜ R<sub>s</sub>·G<sub>ox</sub> = 0.45</div>
+          <div class="kpi-sub" id="kpi3Sub">D &lt; 10 安全視窗 ｜ R<sub>s</sub>·A·G<sub>ox</sub> = 0.45</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-lbl" data-i18n="kpi4Lbl">雙頻反推寄生 R<sub>s,ext</sub> / G<sub>ox,ext</sub></div>
+          <div class="kpi-lbl" data-i18n="kpi4Lbl">雙頻萃取寄生參數 R<sub>s,ext</sub> / G<sub>ox,ext</sub></div>
           <div class="kpi-val c-amber" id="kpi4Val">180 Ω / 25.1 S/cm²</div>
           <div class="kpi-sub" id="kpi4Sub">真值：180 Ω / 25.1 S/cm²</div>
         </div>
@@ -836,7 +840,7 @@
 
       <!-- Live Diagnostic Verdict -->
       <div class="verdict-bar" id="verdictBar">
-        <div class="verdict-title" id="verdictTitle">狀態診斷載入中...</div>
+        <div class="verdict-title" id="verdictTitle">狀態診斷計算中...</div>
         <div id="verdictText"></div>
       </div>
 
@@ -845,8 +849,8 @@
         <div class="plot-card">
           <div class="plot-head">
             <div>
-              <div class="plot-title" data-i18n="plotATitle">圖 A｜原始 Roll-off／Roll-up C-V vs 雙頻校正與第 3 頻驗證</div>
-              <div class="plot-sub" data-i18n="plotASub">單位面積電容 C (μF/cm²) vs 閘壓（可點擊或拖曳圖面移動 V<sub>g</sub> 游標）</div>
+              <div class="plot-title" data-i18n="plotATitle">圖 A｜原始 Roll-off／Roll-up C-V 與雙頻校正及第三頻驗證</div>
+              <div class="plot-sub" data-i18n="plotASub">單位面積電容 C (μF/cm²) 與閘極偏壓關係（點擊或拖曳圖面可移動 V<sub>g</sub> 游標）</div>
             </div>
           </div>
           <div class="canvas-wrap tall">
@@ -857,15 +861,15 @@
             <span class="leg-item"><span class="leg-sw" style="background:#DC2626;"></span><span data-i18n="legCm1">原始 C<sub>m</sub>(f<sub>1</sub>)</span></span>
             <span class="leg-item"><span class="leg-sw" style="background:#D97706;"></span><span data-i18n="legCm2">原始 C<sub>m</sub>(f<sub>2</sub>)</span></span>
             <span class="leg-item"><span class="leg-sw" style="background:#059669; height:3.5px;"></span><span data-i18n="legC12">Yang–Hu C<sub>corr,12</sub></span></span>
-            <span class="leg-item"><span class="leg-dash" style="border-color:#7C3AED;"></span><span data-i18n="legC23">第3頻檢核 C<sub>corr,23</sub></span></span>
+            <span class="leg-item"><span class="leg-dash" style="border-color:#7C3AED;"></span><span data-i18n="legC23">第三頻檢核 C<sub>corr,23</sub></span></span>
           </div>
         </div>
 
         <div class="plot-card">
           <div class="plot-head">
             <div>
-              <div class="plot-title" data-i18n="plotBTitle">圖 B｜Yang–Hu 幾何本質驗證：f²·C<sub>m</sub>(1+D<sub>m</sub>²) vs f²</div>
-              <div class="plot-sub" data-i18n="plotBSub">於游標 V<sub>g</sub> 處檢驗 5 頻點：斜率 = C<sub>true</sub>，截距 = G<sub>ox</sub>²/(4π²C<sub>true</sub>)</div>
+              <div class="plot-title" data-i18n="plotBTitle">圖 B｜Yang–Hu 線性關係驗證：f²·C<sub>m</sub>(1+D<sub>m</sub>²) 與 f²</div>
+              <div class="plot-sub" data-i18n="plotBSub">於游標 V<sub>g</sub> 處檢驗五個頻率點：斜率 = C<sub>true</sub>，截距 = G<sub>ox</sub>²/(4π²C<sub>true</sub>)</div>
             </div>
           </div>
           <div class="canvas-wrap tall">
@@ -874,7 +878,7 @@
           <div class="legend-row">
             <span class="leg-item"><span class="leg-dash" style="border-color:#1D4ED8;"></span><span data-i18n="legLinIdeal">理想直線（斜率 C<sub>true</sub>）</span></span>
             <span class="leg-item"><span class="leg-sw" style="background:#059669;"></span><span data-i18n="legLinFit">f₁–f₂ 雙頻連線</span></span>
-            <span class="leg-item"><span class="leg-sw" style="background:#DC2626;"></span><span data-i18n="legLinPts">5 頻實測點（偏離 = 假設破裂）</span></span>
+            <span class="leg-item"><span class="leg-sw" style="background:#DC2626;"></span><span data-i18n="legLinPts">五頻實測點（偏離表徵假設失效）</span></span>
           </div>
         </div>
       </div>
@@ -883,13 +887,13 @@
       <div class="plot-card">
         <div class="plot-head">
           <div>
-            <div class="plot-title" id="plotCTitleEl" data-i18n="plotCTitle">圖 C｜實戰安全操作視窗：耗散因子 D(V<sub>g</sub>) 與 Roll-off 驅動強度 R<sub>s</sub>·G<sub>ox</sub></div>
-            <div class="plot-sub" id="plotCSubEl" data-i18n="plotCSub">當 D &gt; 10–20（紅區）時相位角 θ &lt; 3°–6°，極小 LCR 誤差 δθ 會透過 D·δθ 劇烈炸毀雙頻校正！</div>
+            <div class="plot-title" id="plotCTitleEl" data-i18n="plotCTitle">圖 C｜有效操作視窗：耗散因子 D(V<sub>g</sub>) 與 Roll-off 因子 R<sub>s</sub>·A·G<sub>ox</sub></div>
+            <div class="plot-sub" id="plotCSubEl" data-i18n="plotCSub">當 D &gt; 10–20（高損耗區）時相位角 θ &lt; 3°–6°，微小相位誤差 δθ 經 D·δθ 放大後導致雙頻校正發散。</div>
           </div>
           <div class="plot-mode-tabs" id="plotCModeBtns" role="tablist" aria-label="Plot C view mode">
-            <button type="button" class="plot-tab-btn active" data-pmode="safe" data-i18n="pmodeSafe">安全窗 D(V_g)</button>
-            <button type="button" class="plot-tab-btn" data-pmode="igvg" data-i18n="pmodeIgvg">DC I_g–V_g ↔ G_ox 轉換</button>
-            <button type="button" class="plot-tab-btn" data-pmode="vsplit" data-i18n="pmodeVsplit">基板吃壓 V_int/V_sub</button>
+            <button type="button" class="plot-tab-btn active" data-pmode="safe" data-i18n="pmodeSafe">安全視窗 D(V_g)</button>
+            <button type="button" class="plot-tab-btn" data-pmode="igvg" data-i18n="pmodeIgvg">DC I_g–V_g ↔ G_ox</button>
+            <button type="button" class="plot-tab-btn" data-pmode="vsplit" data-i18n="pmodeVsplit">基板分壓 V_int/V_sub</button>
           </div>
         </div>
         <div class="canvas-wrap short">
@@ -904,14 +908,14 @@
           <span class="leg-item"><span class="leg-sw" style="background:#1D4ED8;"></span><span data-i18n="legJgInt">DC |J<sub>g</sub>|(V<sub>int</sub>) [A/cm²]</span></span>
           <span class="leg-item"><span class="leg-dash" style="border-color:#0F766E;"></span><span data-i18n="legJgApp">DC 端點 |J<sub>g</sub>|(V<sub>g,app</sub>)</span></span>
           <span class="leg-item"><span class="leg-sw" style="background:#DC2626; height:3.5px;"></span><span data-i18n="legGoxDiff">AC 微分 G<sub>ox</sub> = ∂J<sub>g</sub>/∂V<sub>ox</sub> [S/cm²]</span></span>
-          <span class="leg-item"><span class="leg-dash" style="border-color:#D97706;"></span><span data-i18n="legGchord">誤算 |J<sub>g</sub> / V<sub>ox</sub>| [S/cm²]</span></span>
+          <span class="leg-item"><span class="leg-dash" style="border-color:#D97706;"></span><span data-i18n="legGchord">靜態割線 |J<sub>g</sub> / V<sub>ox</sub>| [S/cm²]</span></span>
         </div>
         <div class="legend-row" id="legendPlotCVsplit" style="display:none;">
           <span class="leg-item"><span class="leg-dash" style="border-color:#94A3B8;"></span><span data-i18n="legVdiag">1:1 理想無壓降 (V<sub>int</sub> = V<sub>g,app</sub>)</span></span>
           <span class="leg-item"><span class="leg-sw" style="background:#1D4ED8; height:3px;"></span><span data-i18n="legVint">內部真跨壓 V<sub>int</sub> = V<sub>ox</sub>+ψ<sub>s</sub> (左軸 V)</span></span>
-          <span class="leg-item"><span class="leg-sw" style="background:#DC2626; height:3px;"></span><span data-i18n="legVsub">基板吃壓 V<sub>sub</sub> = I<sub>g</sub>·R<sub>sub</sub> (左軸 V)</span></span>
+          <span class="leg-item"><span class="leg-sw" style="background:#DC2626; height:3px;"></span><span data-i18n="legVsub">基板串聯壓降 V<sub>sub</sub> = I<sub>g</sub>·R<sub>sub</sub> (左軸 V)</span></span>
           <span class="leg-item"><span class="leg-dash" style="border-color:#7C3AED;"></span><span data-i18n="legEtaV">增量傳遞率 1/(1+γ) (右軸 %)</span></span>
-          <span class="leg-item"><span class="leg-dash" style="border-color:#D97706;"></span><span data-i18n="legRollRet">C-V Roll-off 殘留 C<sub>m</sub>/C<sub>true</sub> (右軸 %)</span></span>
+          <span class="leg-item"><span class="leg-dash" style="border-color:#D97706;"></span><span data-i18n="legRollRet">C-V Roll-off 比值 C<sub>m</sub>/C<sub>true</sub> (右軸 %)</span></span>
         </div>
       </div>
     </div>
@@ -920,8 +924,8 @@
   <!-- Section 2: Principle, Circuit SVG, Algebraic Proof & 5 Live Assumption Cards -->
   <section class="theory-grid">
     <div class="section-card">
-      <div class="section-title" data-i18n="thTitle">雙頻校正原理：3 元件簡化電路 vs 真實元件 6 大偏差源</div>
-      <div class="section-sub" data-i18n="thSub">為何 2 個頻率（4 個實數 C₁, G₁, C₂, G₂）正好解開 3 個未知數（C, G_ox, R_s）？</div>
+      <div class="section-title" data-i18n="thTitle">雙頻校正原理：三元件等效電路與六類真實元件偏差源</div>
+      <div class="section-sub" data-i18n="thSub">雙頻量測提供四個實數觀測量（C₁, G₁, C₂, G₂），可唯一求解三個未知參數（C, G_ox, R_s）。</div>
 
       <div class="circuit-svg-wrap">
         <svg viewBox="0 0 700 225" width="700" height="225" role="img" aria-label="Yang-Hu 3-element circuit vs real non-ideal circuit">
@@ -930,7 +934,7 @@
           <rect x="10" y="10" width="328" height="205" rx="8" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1.5"/>
           <rect x="10" y="10" width="328" height="28" rx="8" fill="#ECFDF5"/>
           <rect x="10" y="30" width="328" height="8" fill="#ECFDF5"/>
-          <text id="svgLTitle" x="20" y="28" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="800" fill="#047857">Yang–Hu 理想 3 元件模型 (假設嚴格成立)</text>
+          <text id="svgLTitle" x="20" y="28" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="800" fill="#047857">Yang–Hu 理想三元件模型 (假設成立)</text>
 
           <!-- Circuit Drawing Left -->
           <line x1="26" y1="108" x2="62" y2="108" stroke="#334155" stroke-width="2"/>
@@ -960,14 +964,14 @@
           <text id="svgLSub" x="282" y="96" font-family="Microsoft JhengHei, sans-serif" font-size="11" font-weight="700" fill="#0F172A">Sub</text>
 
           <rect x="22" y="168" width="304" height="36" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
-          <text id="svgLNote1" x="28" y="183" font-family="Microsoft JhengHei, sans-serif" font-size="9.8" font-weight="700" fill="#0F172A">1. Roll-off 機制：C_m = C / [(1+R_s·G_ox)² + (ωCR_s)²]</text>
-          <text id="svgLNote2" x="28" y="198" font-family="Microsoft JhengHei, sans-serif" font-size="9.8" font-weight="700" fill="#047857">2. 與頻率無關的 C, G_ox, R_s → 雙頻精確 0% 誤差還原</text>
+          <text id="svgLNote1" x="28" y="183" font-family="Microsoft JhengHei, sans-serif" font-size="9.8" font-weight="700" fill="#0F172A">1. Roll-off 關係式：C_m = C / [(1+R_s·G_ox)² + (ωCR_s)²]</text>
+          <text id="svgLNote2" x="28" y="198" font-family="Microsoft JhengHei, sans-serif" font-size="9.8" font-weight="700" fill="#047857">2. 與頻率無關之 C, G_ox, R_s → 雙頻精確 0% 誤差還原</text>
 
           <!-- Right Box: Real Non-Idealities -->
           <rect x="352" y="10" width="338" height="205" rx="8" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.5"/>
           <rect x="352" y="10" width="338" height="28" rx="8" fill="#FEF2F2"/>
           <rect x="352" y="30" width="338" height="8" fill="#FEF2F2"/>
-          <text id="svgRTitle" x="362" y="28" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="800" fill="#B91C1C">真實 MOSCAP 現場：被打破假設的 6 大元兇</text>
+          <text id="svgRTitle" x="362" y="28" font-family="Microsoft JhengHei, sans-serif" font-size="11.5" font-weight="800" fill="#B91C1C">真實 MOSCAP：破壞假設的六類誤差源</text>
 
           <!-- Real Circuit Elements -->
           <circle cx="368" cy="96" r="3.5" fill="#DC2626"/>
@@ -994,26 +998,26 @@
           <circle cx="684" cy="96" r="3.5" fill="#DC2626"/>
 
           <rect x="364" y="142" width="314" height="62" rx="6" fill="#FEF2F2" stroke="#FECACA"/>
-          <text id="svgRNote1" x="370" y="158" font-family="Microsoft JhengHei, sans-serif" font-size="9.8" font-weight="700" fill="#B91C1C">• L 混入 −ωL 電抗；2D R_sheet 使面積放大後等效 R_s(f) 變動</text>
-          <text id="svgRNote2" x="370" y="175" font-family="Microsoft JhengHei, sans-serif" font-size="9.8" font-weight="700" fill="#B91C1C">• D_it / N_bt 使 C(f₁) ≠ C(f₂)；空乏區 G_ox 僅並聯 C_ox 破 3 元件</text>
-          <text id="svgRNote3" x="370" y="192" font-family="Microsoft JhengHei, sans-serif" font-size="9.8" font-weight="700" fill="#B91C1C">• δθ 經 D²·δθ 放大；忘了 X 軸 I_g·R_s 與掃描間漂移同樣失真</text>
+          <text id="svgRNote1" x="370" y="158" font-family="Microsoft JhengHei, sans-serif" font-size="9.8" font-weight="700" fill="#B91C1C">• L 引入 +jωL 電抗；2D R_sheet 使大面積等效 R_s(f) 隨頻率變動</text>
+          <text id="svgRNote2" x="370" y="175" font-family="Microsoft JhengHei, sans-serif" font-size="9.8" font-weight="700" fill="#B91C1C">• D_it / N_bt 使 C(f₁) ≠ C(f₂)；空乏區 G_ox 僅並聯 C_ox 破壞三元件</text>
+          <text id="svgRNote3" x="370" y="192" font-family="Microsoft JhengHei, sans-serif" font-size="9.8" font-weight="700" fill="#B91C1C">• δθ 經 D²·δθ 放大；未校正 I_g·R_s 與掃描漂移亦造成失真</text>
         </svg>
       </div>
 
       <div class="proof-steps">
         <div class="proof-box">
-          <strong data-i18n="prStep1T">Step 1｜利用阻抗虛部先殺掉未知串聯電阻 R<sub>s</sub>：</strong>
-          <span data-i18n-html="prStep1D">因為 R<sub>s</sub> 是純實數電阻，串聯電阻完全不改變總阻抗 Z<sub>m</sub> = R<sub>s</sub> + (G<sub>ox</sub> + jωC)<sup>−1</sup> 的虛部！</span>
-          <code class="eq-line" data-i18n="eqStep1">X_m(ω) = −Im(Z_m) = ω·C / (G_ox² + ω²C²) = 1 / [ω·C_m(1 + D_m²)]  （與 R_s 完全無關！）</code>
+          <strong data-i18n="prStep1T">步驟一｜利用阻抗虛部消去未知串聯電阻 R<sub>s</sub>：</strong>
+          <span data-i18n-html="prStep1D">R<sub>s</sub> 為純實數電阻，因此不影響總阻抗 Z<sub>m</sub> = R<sub>s</sub> + (G<sub>ox</sub> + jωC)<sup>−1</sup> 的虛部：</span>
+          <code class="eq-line" data-i18n="eqStep1">X_m(ω) = −Im(Z_m) = ω·C / (G_ox² + ω²C²) = 1 / [ω·C_m(1 + D_m²)]  （與 R_s 無關）</code>
         </div>
         <div class="proof-box is-green">
-          <strong data-i18n="prStep2T">Step 2｜化成 f² 的線性函數，再相減殺掉漏電 G<sub>ox</sub>：</strong>
-          <span data-i18n-html="prStep2D">把上式取倒數並同乘 f²，漏電項變成與頻率無關的常數截距 G<sub>ox</sub>²/(4π²C)；用兩頻相減即可消除 G<sub>ox</sub>，斜率正是 C<sub>true</sub>：</span>
+          <strong data-i18n="prStep2T">步驟二｜轉換為 f² 線性函數並相減以消去漏電導 G<sub>ox</sub>：</strong>
+          <span data-i18n-html="prStep2D">對上式取倒數並同乘 f²，漏電項轉為與頻率無關之常數截距 G<sub>ox</sub>²/(4π²C)；將兩頻率量測值相減即可消去 G<sub>ox</sub>，斜率即為 C<sub>true</sub>：</span>
           <code class="eq-line">C_corr = [ f₁²·C₁·(1 + D₁²) − f₂²·C₂·(1 + D₂²) ] / (f₁² − f₂²) ,   D_i = G_i / (2π f_i C_i)</code>
         </div>
         <div class="proof-box is-amber">
-          <strong data-i18n="prStep3T">補充｜DC I<sub>g</sub>–V<sub>g</sub> 曲線如何精確換算 AC 小訊號 G<sub>ox</sub>？</strong>
-          <span data-i18n-html="prStep3D">AC 導納看到的 G<sub>ox</sub> 是「微分切線斜率」而非靜態割線 I<sub>g</sub>/V<sub>g</sub>：在指數區 J<sub>g</sub> ∝ 10<sup>V<sub>ox</sub>/S<sub>J</sub></sup>，切線比割線高出 <strong>k·V<sub>ox</sub> ≈ 5–10×</strong>；且強漏電區端點斜率還會被 R<sub>s</sub> 壓扁成 g<sub>ox</sub>/(1 + R<sub>s</sub>g<sub>ox</sub>)：</span>
+          <strong data-i18n="prStep3T">補充推導｜DC I<sub>g</sub>–V<sub>g</sub> 曲線與 AC 小訊號微分電導 G<sub>ox</sub> 之換算：</strong>
+          <span data-i18n-html="prStep3D">小訊號 AC 導納量測對應的 G<sub>ox</sub> 為「微分切線斜率」而非靜態割線 I<sub>g</sub>/V<sub>ox</sub>：在指數穿隧區 J<sub>g</sub> ∝ 10<sup>V<sub>ox</sub>/S<sub>J</sub></sup>，微分斜率高於靜態割線 <strong>k·V<sub>ox</sub> ≈ 5–10×</strong>；在強漏電區，端點量測斜率會受 R<sub>s</sub> 分壓衰減為 g<sub>ox</sub>/(1 + R<sub>s</sub>g<sub>ox</sub>)：</span>
           <code class="eq-line" data-i18n="eqStep3">G_ox = ∂J_g / ∂V_ox = (ln 10 / S_J)·J_g  (≠ J_g / V_ox) ,   ∂I_g / ∂V_g,app = (A·G_ox) / (1 + R_s·A·G_ox)</code>
         </div>
       </div>
@@ -1021,70 +1025,80 @@
 
     <!-- Right: 5 Live Assumption Cards -->
     <div class="section-card">
-      <div class="section-title" data-i18n="asTitle">五大核心假設即時監控清單（隨左側旋鈕動態亮燈）</div>
-      <div class="section-sub" data-i18n="asSub">只要任何一條核心假設被打破，線性度 R² 就會下降或 C_corr,12 與第 3 頻 C_corr,23 立刻分家</div>
+      <div class="section-title" data-i18n="asTitle">五項核心假設即時監控（隨參數動態更新狀態）</div>
+      <div class="section-sub" data-i18n="asSub">若任一核心假設不成立，圖 B 線性度 R² 將下降，或 C_corr,12 與第三頻結果 C_corr,23 產生分歧。</div>
 
       <div class="assump-list" id="assumpList">
         <div class="assump-card" id="as1">
           <div class="assump-top">
-            <span class="assump-name" data-i18n="as1Name">假設 ①｜嚴格集中 3 元件拓撲（無寄生電感 L）</span>
+            <span class="assump-name" data-i18n="as1Name">假設 1｜嚴格集中三元件拓撲（無寄生電感 L）</span>
             <span class="assump-badge" id="as1Badge">成立 PASS</span>
           </div>
-          <div class="assump-desc" id="as1Desc">模型只含 (C ∥ G_ox) + R_s；若探針具寄生電感 L，會於高頻引入 +jωL 電抗，導致 Yang–Hu 系統性高估 C_ox（低估 EOT）。</div>
+          <div class="assump-desc" id="as1Desc">模型僅包含 (C ∥ G_ox) + R_s；若探針存在寄生電感 L，將於高頻引入 +jωL 電抗，導致 Yang–Hu 法系統性高估 C_ox（低估 EOT）。</div>
         </div>
 
         <div class="assump-card" id="as2">
           <div class="assump-top">
-            <span class="assump-name" data-i18n="as2Name">假設 ②｜C, G_ox, R_s 在 f₁ 與 f₂ 間與頻率無關</span>
+            <span class="assump-name" data-i18n="as2Name">假設 2｜C, G_ox, R_s 於 f₁ 與 f₂ 間與頻率無關且無漂移</span>
             <span class="assump-badge" id="as2Badge">成立 PASS</span>
           </div>
-          <div class="assump-desc" id="as2Desc">兩頻之間不可存在 D_it、N_bt 穿隧或反轉少數載子色散，且掃描間不能有 SILC／自熱漂移；否則會把真實缺陷頻率變化當寄生錯扣。</div>
+          <div class="assump-desc" id="as2Desc">兩頻率間不得存在 D_it、N_bt 穿隧或反轉層少數載子色散，且掃描間不得發生 SILC／自熱漂移；否則真實缺陷頻率相依性將被誤判為寄生參數。</div>
         </div>
 
         <div class="assump-card" id="as3">
           <div class="assump-top">
-            <span class="assump-name" data-i18n="as3Name">假設 ③｜強累積單層電容等效（C_s ≫ C_ox）</span>
+            <span class="assump-name" data-i18n="as3Name">假設 3｜強累積單層電容等效（C_s ≫ C_ox）</span>
             <span class="assump-badge" id="as3Badge">成立 PASS</span>
           </div>
-          <div class="assump-desc" id="as3Desc">強累積區載子層近似短路才可把 G_ox 並聯於總電容 C_true；進入空乏區後物理拓撲分裂為 (C_ox ∥ G_ox) 串聯 (C_s ∥ Y_it)，3 元件近似失準。</div>
+          <div class="assump-desc" id="as3Desc">須於強累積區使半導體表面電容 C_s 近似短路，方可將 G_ox 並聯於總電容 C_true；進入空乏區後等效拓撲分裂為 (C_ox ∥ G_ox) 串聯 (C_s ∥ Y_it)，三元件模型不再適用。</div>
         </div>
 
         <div class="assump-card" id="as4">
           <div class="assump-top">
-            <span class="assump-name" data-i18n="as4Name">假設 ④｜幾何均勻單點等效（無 2D 分散式閘極 RC）</span>
+            <span class="assump-name" data-i18n="as4Name">假設 4｜均勻一維電位分佈（無 2D 分散式閘極 RC）</span>
             <span class="assump-badge" id="as4Badge">成立 PASS</span>
           </div>
-          <div class="assump-desc" id="as4Desc">須滿足 R_sheet·G_ox·L² ≪ 1；若大面積元件（如 200 μm）配高薄層電阻閘極，沿途漏光使等效 R_s(f) 隨頻率變，唯有縮小元件面積才能救回！</div>
+          <div class="assump-desc" id="as4Desc">須滿足 R_sheet·G_ox·L² ≪ 1；若大面積元件（如 200 μm）搭配高薄層電阻閘極，漏電流沿閘極衰減將使等效 R_s(f) 隨頻率變化，須縮小元件面積方能恢復集中等效。</div>
         </div>
 
         <div class="assump-card" id="as5">
           <div class="assump-top">
-            <span class="assump-name" data-i18n="as5Name">假設 ⑤｜安全 D &lt; 10–20、頻率拉開且修整 X 軸 I_g·R_s</span>
+            <span class="assump-name" data-i18n="as5Name">假設 5｜安全耗散因子 D &lt; 10–20、適當頻率比與 X 軸 I_g·R_s 校正</span>
             <span class="assump-badge" id="as5Badge">成立 PASS</span>
           </div>
-          <div class="assump-desc" id="as5Desc">須用平行 C_p-G_p 模式、f₁/f₂ ≥ 2–5×、低頻 D₂ 勿過大以免 δθ 經 D² 爆炸；若強直流漏電 I_g 達 mA 級，必須同步以 V_int = V_g − I_g·R_s 修正 X 軸。</div>
+          <div class="assump-desc" id="as5Desc">須採用並聯 C_p-G_p 模式、f₁/f₂ ≥ 2–5×，並維持低頻 D₂ 處於安全範圍以避免 δθ 經 D² 放大；若強直流漏電 I_g 達 mA 等級，須同步以 V_int = V_g − I_g·R_s 校正 X 軸。</div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Section 3: Clickable Pitfall & Roll-off/Roll-up Quick Reference Table -->
+  <!-- Section 3: Clickable Error Source & Roll-off/Roll-up Quick Reference Table -->
   <section class="section-card">
-    <div class="section-title" data-i18n="tblTitle">高漏電異常與雙頻校正地雷速查總表（點擊任一列一鍵載入模擬！）</div>
-    <div class="section-sub" data-i18n="tblSub">快速對照 Roll-off vs Roll-up 成因、雙頻法會出現什麼特徵錯誤，以及工程上的正確排解對策</div>
+    <div class="section-title" data-i18n="tblTitle">高漏電異常與雙頻校正限制速查表（點擊任一列可載入對應組態）</div>
+    <div class="section-sub" data-i18n="tblSub">對照 Roll-off 與 Roll-up 物理成因、對雙頻法造成之特徵誤差及工程校正對策</div>
 
     <div class="table-wrap">
       <table class="ref-table" id="refTable">
         <thead>
           <tr>
-            <th data-i18n="thType">現象 / 地雷類別</th>
-            <th data-i18n="thMech">物理成因與圖形特徵</th>
+            <th data-i18n="thType">現象 / 誤差類別</th>
+            <th data-i18n="thMech">物理成因與曲線特徵</th>
             <th data-i18n="thEffect">對 Yang–Hu 雙頻校正的影響</th>
-            <th data-i18n="thFix">實戰判別與排解對策</th>
+            <th data-i18n="thFix">鑑別方法與工程對策</th>
           </tr>
         </thead>
         <tbody id="refTbody"></tbody>
       </table>
+    </div>
+  </section>
+
+  <!-- Section 4: Model Assumptions & Scope -->
+  <section class="section-card" style="margin-top: 14px; padding: 12px 18px;">
+    <div class="section-title" style="font-size: 14px; margin-bottom: 6px;" data-i18n="modelScopeTitle">模擬器物理模型假設與適用範圍</div>
+    <div style="font-size: 11.8px; color: var(--body); line-height: 1.55;" data-i18n-html="modelScopeBody">
+      <strong>(a) 靜電模型：</strong>採用一維古典 Maxwell–Boltzmann 靜電近似（<em>n</em>-type Si，N<sub>D</sub> = 1×10<sup>17</sup> cm<sup>−3</sup>，T = 300 K），未計入量子力學載子質心偏移與簡併 Fermi–Dirac 統計。<br>
+      <strong>(b) 氧化層漏電：</strong>採用準靜態指數穿隧模型 G<sub>ox</sub> = dI<sub>g</sub>/dV<sub>ox</sub>（單位面積 ∂J<sub>g</sub>/∂V<sub>ox</sub>），其 J<sub>g</sub>／I<sub>g</sub> 輸入基準錨定於無 R<sub>s</sub> 壓降與無 Q<sub>it</sub> 之內部參考電壓 V<sub>int</sub> = 1.0 V。<br>
+      <strong>(c) 2D 閘極 RC 階梯：</strong>16 節點分散式閘極 RC 階梯於空間均勻之直流 V<sub>ox</sub> 下求解小訊號交流橫向衰減，未計入沿 R<sub>sheet</sub> 耦合之橫向直流 IR 壓降。
     </div>
   </section>
 </main>
@@ -1202,7 +1216,7 @@
   // ==================== I18N Dictionary ====================
   const I18N = {
     zh: {
-      docTitle: "Lab 05｜高漏電 C-V Roll-off／Roll-up 與雙頻校正互動物理實驗室",
+      docTitle: "Lab 05｜高漏電 C-V Roll-off／Roll-up 與雙頻校正物理實驗室",
       navAria: "MOSCAP 互動物理實驗室導覽",
       navBrand: "MOSCAP 互動物理實驗室套件",
       navHub: "總入口 Hub",
@@ -1212,139 +1226,140 @@
       navLab4: "04 Freq. Dispersion",
       navLab5: "05 雙頻校正",
       pillLab: "Lab 05｜Yang & Hu (1999) Two-Frequency Calibration",
-      pillConv: "統一公約：n-type Si (ψ<sub>s</sub> &gt; 0 accumulation) ｜ C<sub>it</sub> = q·D<sub>it</sub>",
-      pillOffline: "100% 離線數值引擎・3 頻交叉驗證",
+      pillConv: "統一符號公約：n-type Si (ψ<sub>s</sub> &gt; 0 accumulation) ｜ C<sub>it</sub> = q·D<sub>it</sub>",
+      pillOffline: "100% 離線數值求解器・三頻交叉驗證",
       heroTitle: "高漏電 C-V Roll-off／Roll-up 物理機制與雙頻校正（Two-Frequency Calibration）實驗室",
-      heroSub: "為什麼高漏電有時讓 C-V 向下崩跌（<strong>Roll-off</strong>）、有時卻向上沖天（<strong>Roll-up</strong>）？為何 <strong>Yang–Hu (1999) 雙頻法</strong>能同時消去未知的 <strong>R<sub>s</sub></strong> 與 <strong>G<sub>ox</sub></strong>？親手打破它的 <strong>5 大核心假設</strong>、引爆 <strong>6 大實戰地雷</strong>，並用第 3 頻率與 <code>f²C(1+D²)</code> 線性度做真偽檢驗！",
-      presetLbl: "一鍵情境預設：",
-      prIdeal: "① 理想 3 元件修復",
-      prRollup: "② Roll-up 兩大元兇",
-      prTraps: "③ 地雷1：Trap 色散",
-      prInd: "④ 地雷2：寄生電感 L",
-      prBadf: "⑤ 地雷3：頻率選錯+相位誤差",
-      prDist: "⑥ 地雷4：2D 分散式閘極 RC",
-      prIr: "⑦ 地雷5：DC I_g·R_s 壓降",
-      prSilc: "⑧ 地雷6：掃描間 SILC 漂移",
-      prSubeat: "⑨ 極高漏電：基板吃壓+失真",
+      heroSub: "解析高閘極漏電導致 C-V 曲線向下衰減（<strong>Roll-off</strong>）或向上發散（<strong>Roll-up</strong>）的等效電路機制。說明 <strong>Yang–Hu (1999) 雙頻校正法</strong>如何消去未知串聯電阻 <strong>R<sub>s</sub></strong> 與氧化層並聯電導 <strong>G<sub>ox</sub></strong>，並透過五項核心假設、六類系統誤差源、第三頻率交叉驗證及 <code>f²C(1+D²)</code> 線性度檢核評估校正有效性。",
+      presetLbl: "預設情境組態：",
+      prIdeal: "1. 理想三元件模型校正",
+      prRollup: "2. Roll-up 主要誤差源",
+      prTraps: "3. 誤差源 1：Trap 色散",
+      prInd: "4. 誤差源 2：寄生電感 L",
+      prBadf: "5. 誤差源 3：頻率間距與相位誤差",
+      prDist: "6. 誤差源 4：2D 分散式閘極 RC",
+      prIr: "7. 誤差源 5：DC I_g·R_s 壓降",
+      prSilc: "8. 誤差源 6：掃描間 SILC 漂移",
+      prSubeat: "9. 極高漏電：基板分壓損耗與失真",
       secDevice: "元件幾何、漏電與串聯電阻",
-      btnReset: "重設理想",
-      lblCursor: "探測閘壓游標 V<sub>g</sub>（可點圖拖移）",
+      btnReset: "重設理想組態",
+      lblCursor: "探測閘極偏壓游標 V<sub>g</sub>（支援圖面拖曳）",
       lblEot: "等效氧化層厚度 EOT",
       lblArea: "元件邊長 L<sub>dev</sub>（面積 A = L²）",
-      lblLeakModeTitle: "氧化層漏電設定基準",
+      lblLeakModeTitle: "氧化層漏電輸入基準",
       lmodeG: "G<sub>peak</sub> (S/cm²)",
       lmodeJ: "DC J<sub>g</sub> (A/cm²)",
       lmodeI: "DC I<sub>g</sub> (實測)",
-      lblGpeak: "氧化層峰值漏電 G<sub>peak</sub>（對數）",
-      lblJgMain: "參考直流密度 J<sub>g</sub>（對數 @ V<sub>g</sub>=1V）",
-      lblIgMain: "參考實測直流電流 I<sub>g</sub>（對數 @ V<sub>g</sub>=1V）",
-      hintGpeak: "0.001 – 1000 S/cm²（於 V<sub>ox</sub> = 1.45 V；累積區造成 R<sub>s</sub>·G<sub>ox</sub> Roll-off）",
-      hintJg: "0.1 mA/cm² – 316 A/cm²（於內部 V<sub>g</sub> = 1 V；固定 J<sub>g</sub> 調 S<sub>J</sub> 可見 G<sub>ox</sub> 劇變）",
-      hintIg: "於 V<sub>g</sub> = 1 V 依面積 L² 換算實測電流 I<sub>g</sub> = J<sub>g</sub>·A（切換面積維持 I<sub>g</sub> 不變）",
+      lblGpeak: "氧化層峰值漏電導 G<sub>peak</sub>（對數）",
+      lblJgMain: "基準直流漏電密度 J<sub>g</sub>（對數 @ V<sub>int</sub>=1.0V）",
+      lblIgMain: "基準直流電流 I<sub>g</sub>（對數 @ V<sub>int</sub>=1.0V）",
+      hintGpeak: "0.001 – 1000 S/cm²（定義於 V<sub>ox</sub> = 1.45 V；於累積區引發 R<sub>s</sub>·G<sub>ox</sub> Roll-off）",
+      hintJg: "0.1 mA/cm² – 316 A/cm²（錨定於無 R<sub>s</sub> 壓降、無 Q<sub>it</sub> 之 V<sub>int</sub> = 1.0 V；固定 J<sub>g</sub> 調 S<sub>J</sub> 將改變 G<sub>ox</sub>）",
+      hintIg: "錨定於無 R<sub>s</sub> 壓降、無 Q<sub>it</sub> 之 V<sub>int</sub> = 1.0 V 並依 I<sub>g</sub> = J<sub>g</sub>·A 換算（切換面積時維持基準 I<sub>g</sub> 固定）",
       lblSj: "DC 漏電指數斜率 S<sub>J</sub>",
-      hintSj: "越陡（S<sub>J</sub> 越小），相同 DC I<sub>g</sub> 對應的交流電導 G<sub>ox</sub> = (ln10/S<sub>J</sub>)·J<sub>g</sub> 越高",
+      hintSj: "S<sub>J</sub> 越小（IV 曲線越陡峭），相同 DC I<sub>g</sub> 對應的交流微分電導 G<sub>ox</sub> = (ln10/S<sub>J</sub>)·J<sub>g</sub> 越高",
       convTitle: "游標 V<sub>g</sub> 處 DC ↔ AC 換算",
       convIgLbl: "DC 實測 |I<sub>g</sub>| / |J<sub>g</sub>|",
-      convGoxLbl: "AC 小訊號 G<sub>ox</sub>",
-      convChordLbl: "誤算 |J<sub>g</sub> / V<sub>ox</sub>|",
+      convGoxLbl: "AC 微分電導 G<sub>ox</sub>",
+      convChordLbl: "靜態割線 |J<sub>g</sub> / V<sub>ox</sub>|",
       convSlopeLbl: "端點斜率 ∂J<sub>g</sub>/∂V<sub>g,app</sub>",
+      convTerm1VLbl: "端點實測 J<sub>g</sub> @ V<sub>g</sub>=1V",
       lblRs: "集中串聯電阻 R<sub>s</sub>",
-      secFreqMode: "量測頻率配對與 LCR 讀取模式",
+      secFreqMode: "量測頻率配對與 LCR 儀表模式",
       lblF1: "高頻 f<sub>1</sub>",
       lblF2: "低頻 f<sub>2</sub>",
-      lblF3: "第3頻 f<sub>3</sub> 驗證",
-      lblMode: "LCR 表等效模式（觀察 Roll-off vs Roll-up）",
-      modeCp: "平行 C<sub>p</sub>-G<sub>p</sub>",
+      lblF3: "第三驗證頻率 f<sub>3</sub>",
+      lblMode: "LCR 等效電路模式（Roll-off 與 Roll-up 比較）",
+      modeCp: "並聯 C<sub>p</sub>-G<sub>p</sub>",
       modeCs: "串聯 C<sub>s</sub>-R<sub>s</sub>",
-      secPitfalls: "六大實戰地雷與假設破壞旋鈕",
-      lblTraps: "地雷1｜加入 Trap 色散（D<sub>it</sub> + N<sub>bt</sub>）",
-      lblInd: "地雷2｜探針寄生電感 L",
-      lblPhase: "地雷3｜LCR 校準殘留相位誤差 δθ",
+      secPitfalls: "六類系統誤差源與假設限制控制",
+      lblTraps: "誤差源 1｜加入 Trap 頻率色散（D<sub>it</sub> + N<sub>bt</sub>）",
+      lblInd: "誤差源 2｜探針寄生電感 L",
+      lblPhase: "誤差源 3｜LCR 校準殘留相位誤差 δθ",
       lblNoise: "疊加 0.25% LCR 隨機量測雜訊",
-      lblRsheet: "地雷4｜2D 分散式閘極薄層電阻 R<sub>sheet</sub>",
-      lblIrDrop: "地雷5｜啟用強直流 I<sub>g</sub>·R<sub>s</sub> X 軸拉偏",
-      lblIrFix: "同步以 V<sub>int</sub> = V<sub>g</sub> − I<sub>g</sub>·R<sub>s</sub> 校正 X 軸",
-      lblDrift: "地雷6｜f<sub>1</sub>→f<sub>2</sub> 掃描間 SILC／自熱漂移",
+      lblRsheet: "誤差源 4｜2D 分散式閘極薄層電阻 R<sub>sheet</sub>",
+      lblIrDrop: "誤差源 5｜啟用強直流 I<sub>g</sub>·R<sub>s</sub> X 軸偏移",
+      lblIrFix: "以 V<sub>int</sub> = V<sub>g</sub> − I<sub>g</sub>·R<sub>s</sub> 校正 X 軸",
+      lblDrift: "誤差源 6｜f<sub>1</sub>→f<sub>2</sub> 掃描間 SILC／自熱漂移",
       offText: "關閉",
       onText: "開啟",
-      kpi1Lbl: "游標校正 C<sub>corr,12</sub> vs 真值 C<sub>true</sub>",
-      kpi2Lbl: "第 3 頻交叉檢核 &amp; 線性度 R²",
-      kpi3Lbl: "游標耗散因子 D(f<sub>2</sub>) &amp; 相位 θ",
-      kpi4Lbl: "雙頻反推寄生 R<sub>s,ext</sub> / G<sub>ox,ext</sub>",
-      plotATitle: "圖 A｜原始 Roll-off／Roll-up C-V vs 雙頻校正與第 3 頻驗證",
-      plotASub: "單位面積電容 C (μF/cm²) vs 閘壓（可點擊或拖曳圖面移動 V<sub>g</sub> 游標）",
-      plotBTitle: "圖 B｜Yang–Hu 幾何本質驗證：f²·C<sub>m</sub>(1+D<sub>m</sub>²) vs f²",
-      plotBSub: "於游標 V<sub>g</sub> 處檢驗 5 頻點：斜率 = C<sub>true</sub>，截距 = G<sub>ox</sub>²/(4π²C<sub>true</sub>)",
-      plotCTitle: "圖 C｜實戰安全操作視窗：耗散因子 D(V<sub>g</sub>) 與 Roll-off 驅動強度 R<sub>s</sub>·G<sub>ox</sub>",
-      plotCSub: "當 D &gt; 10–20（紅區）時相位角 θ &lt; 3°–6°，極小 LCR 誤差 δθ 會透過 D·δθ 劇烈炸毀雙頻校正！",
-      plotCTitleIg: "圖 C｜DC I<sub>g</sub>–V<sub>g</sub> 實測曲線 vs. AC 微分電導 G<sub>ox</sub> 轉換對照（對數 Y 軸）",
-      plotCSubIg: "紅線 G<sub>ox</sub> = ∂J<sub>g</sub>/∂V<sub>ox</sub> = (ln10/S<sub>J</sub>)·J<sub>g</sub> 比靜態割線 |J<sub>g</sub>/V<sub>ox</sub>|（橘虛線）高 5–10×；高漏電下端點斜率會受 R<sub>s</sub> 壓縮！",
-      plotCTitleVsplit: "圖 C｜極高漏電基板吃壓分配 V<sub>int</sub> vs. V<sub>sub</sub> × Roll-off 耦合驗證",
-      plotCSubVsplit: "紅色陰影為基板吃掉的跨壓 V<sub>sub</sub> = I<sub>g</sub>·R<sub>sub</sub>；當 γ = R<sub>s</sub>·A·G<sub>ox</sub> 衝高，電壓傳遞率 1/(1+γ) 與電容 1/(1+γ)² 同時暴跌！",
-      pmodeSafe: "安全窗 D(V_g)",
-      pmodeIgvg: "DC I_g–V_g ↔ G_ox 轉換",
-      pmodeVsplit: "基板吃壓 V_int/V_sub",
+      kpi1Lbl: "游標校正 C<sub>corr,12</sub> 與真值 C<sub>true</sub>",
+      kpi2Lbl: "第三頻交叉驗證 &amp; 線性度 R²",
+      kpi3Lbl: "游標耗散因子 D(f<sub>2</sub>) &amp; 相位角 θ",
+      kpi4Lbl: "雙頻萃取寄生參數 R<sub>s,ext</sub> / G<sub>ox,ext</sub>",
+      plotATitle: "圖 A｜原始 Roll-off／Roll-up C-V 與雙頻校正及第三頻驗證",
+      plotASub: "單位面積電容 C (μF/cm²) 與閘極偏壓關係（點擊或拖曳圖面可移動 V<sub>g</sub> 游標）",
+      plotBTitle: "圖 B｜Yang–Hu 線性關係驗證：f²·C<sub>m</sub>(1+D<sub>m</sub>²) 與 f²",
+      plotBSub: "於游標 V<sub>g</sub> 處檢驗五個頻率點：斜率 = C<sub>true</sub>，截距 = G<sub>ox</sub>²/(4π²C<sub>true</sub>)",
+      plotCTitle: "圖 C｜有效操作視窗：耗散因子 D(V<sub>g</sub>) 與 Roll-off 因子 R<sub>s</sub>·A·G<sub>ox</sub>",
+      plotCSub: "當 D &gt; 10–20（高損耗區）時相位角 θ &lt; 3°–6°，微小相位誤差 δθ 經 D·δθ 放大後導致雙頻校正發散。",
+      plotCTitleIg: "圖 C｜DC I<sub>g</sub>–V<sub>g</sub> 曲線與 AC 微分電導 G<sub>ox</sub> 轉換對照（對數 Y 軸）",
+      plotCSubIg: "紅線 AC G<sub>ox</sub> = ∂J<sub>g</sub>/∂V<sub>ox</sub> = (ln10/S<sub>J</sub>)·J<sub>g</sub> 高於靜態割線 |J<sub>g</sub>/V<sub>ox</sub>|（橘虛線）5–10×；高漏電下端點斜率受 R<sub>s</sub> 壓降衰減。",
+      plotCTitleVsplit: "圖 C｜極高漏電下基板串聯壓降分配 V<sub>int</sub> vs. V<sub>sub</sub> 與 Roll-off 耦合分析",
+      plotCSubVsplit: "紅色陰影區為被基板串聯電阻分壓損耗之壓降 V<sub>sub</sub> = I<sub>g</sub>·R<sub>sub</sub>；當 γ = R<sub>s</sub>·A·G<sub>ox</sub> 增大時，增量電壓傳遞率 1/(1+γ) 與電容比值 C<sub>m</sub>/C<sub>true</sub> ≈ 1/(1+γ)² 同步衰減。",
+      pmodeSafe: "安全視窗 D(V_g)",
+      pmodeIgvg: "DC I_g–V_g ↔ G_ox",
+      pmodeVsplit: "基板分壓 V_int/V_sub",
       legTrue: "真值 C<sub>true</sub>",
       legCm1: "原始 C<sub>m</sub>(f<sub>1</sub>)",
       legCm2: "原始 C<sub>m</sub>(f<sub>2</sub>)",
       legC12: "Yang–Hu C<sub>corr,12</sub>",
-      legC23: "第3頻檢核 C<sub>corr,23</sub>",
+      legC23: "第三頻檢核 C<sub>corr,23</sub>",
       legLinIdeal: "理想直線（斜率 C<sub>true</sub>）",
       legLinFit: "f₁–f₂ 雙頻連線",
-      legLinPts: "5 頻實測點（偏離 = 假設破裂）",
+      legLinPts: "五頻實測點（偏離表徵假設失效）",
       legDf2: "低頻 D(f<sub>2</sub>)（對數左軸）",
       legDf1: "高頻 D(f<sub>1</sub>)（對數左軸）",
       legRsGox: "Roll-off 無因次因子 R<sub>s</sub>·A·G<sub>ox</sub>（右軸）",
       legJgInt: "DC |J<sub>g</sub>|(V<sub>int</sub>) [A/cm²]",
       legJgApp: "DC 端點 |J<sub>g</sub>|(V<sub>g,app</sub>)",
       legGoxDiff: "AC 微分 G<sub>ox</sub> = ∂J<sub>g</sub>/∂V<sub>ox</sub> [S/cm²]",
-      legGchord: "誤算 |J<sub>g</sub> / V<sub>ox</sub>| [S/cm²]",
+      legGchord: "靜態割線 |J<sub>g</sub> / V<sub>ox</sub>| [S/cm²]",
       legVdiag: "1:1 理想無壓降 (V<sub>int</sub> = V<sub>g,app</sub>)",
       legVint: "內部真跨壓 V<sub>int</sub> = V<sub>ox</sub>+ψ<sub>s</sub> (左軸 V)",
-      legVsub: "基板吃壓 V<sub>sub</sub> = I<sub>g</sub>·R<sub>sub</sub> (左軸 V)",
+      legVsub: "基板串聯壓降 V<sub>sub</sub> = I<sub>g</sub>·R<sub>sub</sub> (左軸 V)",
       legEtaV: "增量傳遞率 1/(1+γ) (右軸 %)",
-      legRollRet: "C-V Roll-off 殘留 C<sub>m</sub>/C<sub>true</sub> (右軸 %)",
-      thTitle: "雙頻校正原理：3 元件簡化電路 vs 真實元件 6 大偏差源",
-      thSub: "為何 2 個頻率（4 個實數 C₁, G₁, C₂, G₂）正好解開 3 個未知數（C, G_ox, R_s）？",
-      svgLTitle: "Yang–Hu 理想 3 元件模型 (假設嚴格成立)",
+      legRollRet: "C-V Roll-off 比值 C<sub>m</sub>/C<sub>true</sub> (右軸 %)",
+      thTitle: "雙頻校正原理：三元件等效電路與六類真實元件偏差源",
+      thSub: "雙頻量測提供四個實數觀測量（C₁, G₁, C₂, G₂），可唯一求解三個未知參數（C, G_ox, R_s）。",
+      svgLTitle: "Yang–Hu 理想三元件模型 (假設成立)",
       svgLRs: "串聯 R_s",
       svgLCox: "真電容 C_true ≈ C_ox",
       svgLSub: "Sub",
-      svgLNote1: "1. Roll-off 機制：C_m = C / [(1+R_s·G_ox)² + (ωCR_s)²]",
-      svgLNote2: "2. 與頻率無關的 C, G_ox, R_s → 雙頻精確 0% 誤差還原",
-      svgRTitle: "真實 MOSCAP 現場：被打破假設的 6 大元兇",
+      svgLNote1: "1. Roll-off 關係式：C_m = C / [(1+R_s·G_ox)² + (ωCR_s)²]",
+      svgLNote2: "2. 與頻率無關之 C, G_ox, R_s → 雙頻精確 0% 誤差還原",
+      svgRTitle: "真實 MOSCAP：破壞假設的六類誤差源",
       svgRInd: "電感 L",
       svgRNbt: "+ N_bt(ω)",
       svgRSilc: "+ SILC漂移",
-      svgRNote1: "• L 混入 −ωL 電抗；2D R_sheet 使面積放大後等效 R_s(f) 變動",
-      svgRNote2: "• D_it / N_bt 使 C(f₁) ≠ C(f₂)；空乏區 G_ox 僅並聯 C_ox 破 3 元件",
-      svgRNote3: "• δθ 經 D²·δθ 放大；忘了 X 軸 I_g·R_s 與掃描間漂移同樣失真",
-      prStep1T: "Step 1｜利用阻抗虛部先殺掉未知串聯電阻 R<sub>s</sub>：",
-      prStep1D: "因為 R<sub>s</sub> 是純實數電阻，串聯電阻完全不改變總阻抗 Z<sub>m</sub> = R<sub>s</sub> + (G<sub>ox</sub> + jωC)<sup>−1</sup> 的虛部！",
-      eqStep1: "X_m(ω) = −Im(Z_m) = ω·C / (G_ox² + ω²C²) = 1 / [ω·C_m(1 + D_m²)]  （與 R_s 完全無關！）",
-      prStep2T: "Step 2｜化成 f² 的線性函數，再相減殺掉漏電 G<sub>ox</sub>：",
-      prStep2D: "把上式取倒數並同乘 f²，漏電項變成與頻率無關的常數截距 G<sub>ox</sub>²/(4π²C)；用兩頻相減即可消除 G<sub>ox</sub>，斜率正是 C<sub>true</sub>：",
-      prStep3T: "補充｜DC I<sub>g</sub>–V<sub>g</sub> 曲線如何精確換算 AC 小訊號 G<sub>ox</sub>？",
-      prStep3D: "AC 導納看到的 G<sub>ox</sub> 是「微分切線斜率」而非靜態割線 I<sub>g</sub>/V<sub>g</sub>：在指數區 J<sub>g</sub> ∝ 10<sup>V<sub>ox</sub>/S<sub>J</sub></sup>，切線比割線高出 <strong>k·V<sub>ox</sub> ≈ 5–10×</strong>；且強漏電區端點斜率還會被 R<sub>s</sub> 壓扁成 g<sub>ox</sub>/(1 + R<sub>s</sub>g<sub>ox</sub>)：",
+      svgRNote1: "• L 引入 +jωL 電抗；2D R_sheet 使大面積等效 R_s(f) 隨頻率變動",
+      svgRNote2: "• D_it / N_bt 使 C(f₁) ≠ C(f₂)；空乏區 G_ox 僅並聯 C_ox 破壞三元件",
+      svgRNote3: "• δθ 經 D²·δθ 放大；未校正 I_g·R_s 與掃描漂移亦造成失真",
+      prStep1T: "步驟一｜利用阻抗虛部消去未知串聯電阻 R<sub>s</sub>：",
+      prStep1D: "R<sub>s</sub> 為純實數電阻，因此不影響總阻抗 Z<sub>m</sub> = R<sub>s</sub> + (G<sub>ox</sub> + jωC)<sup>−1</sup> 的虛部：",
+      eqStep1: "X_m(ω) = −Im(Z_m) = ω·C / (G_ox² + ω²C²) = 1 / [ω·C_m(1 + D_m²)]  （與 R_s 無關）",
+      prStep2T: "步驟二｜轉換為 f² 線性函數並相減以消去漏電導 G<sub>ox</sub>：",
+      prStep2D: "對上式取倒數並同乘 f²，漏電項轉為與頻率無關之常數截距 G<sub>ox</sub>²/(4π²C)；將兩頻率量測值相減即可消去 G<sub>ox</sub>，斜率即為 C<sub>true</sub>：",
+      prStep3T: "補充推導｜DC I<sub>g</sub>–V<sub>g</sub> 曲線與 AC 小訊號微分電導 G<sub>ox</sub> 之換算：",
+      prStep3D: "小訊號 AC 導納量測對應的 G<sub>ox</sub> 為「微分切線斜率」而非靜態割線 I<sub>g</sub>/V<sub>ox</sub>：在指數穿隧區 J<sub>g</sub> ∝ 10<sup>V<sub>ox</sub>/S<sub>J</sub></sup>，微分斜率高於靜態割線 <strong>k·V<sub>ox</sub> ≈ 5–10×</strong>；在強漏電區，端點量測斜率會受 R<sub>s</sub> 分壓衰減為 g<sub>ox</sub>/(1 + R<sub>s</sub>g<sub>ox</sub>)：",
       eqStep3: "G_ox = ∂J_g / ∂V_ox = (ln 10 / S_J)·J_g  (≠ J_g / V_ox) ,   ∂I_g / ∂V_g,app = (A·G_ox) / (1 + R_s·A·G_ox)",
-      asTitle: "五大核心假設即時監控清單（隨左側旋鈕動態亮燈）",
-      asSub: "只要任何一條核心假設被打破，線性度 R² 就會下降或 C_corr,12 與第 3 頻 C_corr,23 立刻分家",
-      as1Name: "假設 ①｜嚴格集中 3 元件拓撲（無寄生電感 L）",
-      as2Name: "假設 ②｜C, G_ox, R_s 在 f₁ 與 f₂ 間與頻率無關",
-      as3Name: "假設 ③｜強累積單層電容等效（C_s ≫ C_ox）",
-      as4Name: "假設 ④｜幾何均勻單點等效（無 2D 分散式閘極 RC）",
-      as5Name: "假設 ⑤｜安全 D < 10–20、頻率拉開且修整 X 軸 I_g·R_s",
-      tblTitle: "高漏電異常與雙頻校正地雷速查總表（點擊任一列一鍵載入模擬！）",
-      tblSub: "快速對照 Roll-off vs Roll-up 成因、雙頻法會出現什麼特徵錯誤，以及工程上的正確排解對策",
-      thType: "現象 / 地雷類別",
-      thMech: "物理成因與圖形特徵",
+      asTitle: "五項核心假設即時監控（隨參數動態更新狀態）",
+      asSub: "若任一核心假設不成立，圖 B 線性度 R² 將下降，或 C_corr,12 與第三頻結果 C_corr,23 產生分歧。",
+      as1Name: "假設 1｜嚴格集中三元件拓撲（無寄生電感 L）",
+      as2Name: "假設 2｜C, G_ox, R_s 於 f₁ 與 f₂ 間與頻率無關且無漂移",
+      as3Name: "假設 3｜強累積單層電容等效（C_s ≫ C_ox）",
+      as4Name: "假設 4｜均勻一維電位分佈（無 2D 分散式閘極 RC）",
+      as5Name: "假設 5｜安全耗散因子 D < 10–20、適當頻率比與 X 軸 I_g·R_s 校正",
+      tblTitle: "高漏電異常與雙頻校正限制速查表（點擊任一列可載入對應組態）",
+      tblSub: "對照 Roll-off 與 Roll-up 物理成因、對雙頻法造成之特徵誤差及工程校正對策",
+      thType: "現象 / 誤差類別",
+      thMech: "物理成因與曲線特徵",
       thEffect: "對 Yang–Hu 雙頻校正的影響",
-      thFix: "實戰判別與排解對策",
+      thFix: "鑑別方法與工程對策",
       passBadge: "成立 PASS",
       failBadge: "違反 FAIL",
-      warnBadge: "注意 WARN",
+      warnBadge: "警示 WARN",
       axVg: "閘極偏壓 V_g (V)",
-      axVgCorr: "校正內部電壓 V_int = V_g − I_g·R_s (V)",
+      axVgCorr: "IR 校正後內部電壓 V_int = V_g − I_g·R_s (V)",
       axC: "單位面積電容 C (μF/cm²)",
       axF2: "頻率平方 f² (MHz²)",
       axYlin: "f²·C_m·(1 + D_m²) [MHz²·μF/cm²]",
@@ -1352,10 +1367,12 @@
       axRsG: "Roll-off 因子 R_s·A·G_ox",
       axIgVg: "|J_g| (A/cm²) 或 G_ox (S/cm²)",
       axVsplitL: "電壓分配 V_int / V_sub (V)",
-      axVsplitR: "傳遞率 / Roll-off 殘留 (%)",
-      safeZone: "安全窗 D < 10",
-      dangerZone: "高 D 放大誤差區 (D > 10)",
-      clipNotice: "↑ 曲線超出畫面（Roll-up 爆衝）"
+      axVsplitR: "傳遞率 / Roll-off 比值 (%)",
+      safeZone: "安全操作區 D < 10",
+      dangerZone: "高 D 相位誤差放大區 (D > 10)",
+      clipNotice: "↑ 曲線超出顯示範圍（Roll-up 發散）",
+      modelScopeTitle: "模擬器物理模型假設與適用範圍",
+      modelScopeBody: "<strong>(a) 靜電模型：</strong>採用一維古典 Maxwell–Boltzmann 靜電近似（<em>n</em>-type Si，N<sub>D</sub> = 1×10<sup>17</sup> cm<sup>−3</sup>，T = 300 K），未計入量子力學載子質心偏移與簡併 Fermi–Dirac 統計。<br><strong>(b) 氧化層漏電：</strong>採用準靜態指數穿隧模型 G<sub>ox</sub> = dI<sub>g</sub>/dV<sub>ox</sub>（單位面積 ∂J<sub>g</sub>/∂V<sub>ox</sub>），其 J<sub>g</sub>／I<sub>g</sub> 輸入基準錨定於無 R<sub>s</sub> 壓降與無 Q<sub>it</sub> 之內部參考電壓 V<sub>int</sub> = 1.0 V。<br><strong>(c) 2D 閘極 RC 階梯：</strong>16 節點分散式閘極 RC 階梯於空間均勻之直流 V<sub>ox</sub> 下求解小訊號交流橫向衰減，未計入沿 R<sub>sheet</sub> 耦合之橫向直流 IR 壓降。"
     },
     en: {
       docTitle: "Lab 05 | High-Leakage C-V Roll-off/Roll-up & Two-Frequency Calibration Lab",
@@ -1371,16 +1388,16 @@
       pillConv: "Convention: n-type Si (ψ<sub>s</sub> &gt; 0 accumulation) | C<sub>it</sub> = q·D<sub>it</sub>",
       pillOffline: "100% Offline Solver & 3-Freq Cross-Check",
       heroTitle: "High-Leakage C-V Roll-off / Roll-up Physics & Two-Frequency Calibration Lab",
-      heroSub: "Why does high gate leakage make C-V curves collapse downward (<strong>Roll-off</strong>) or rocket upward (<strong>Roll-up</strong>)? How does <strong>Yang–Hu (1999) two-frequency correction</strong> simultaneously cancel unknown <strong>R<sub>s</sub></strong> and <strong>G<sub>ox</sub></strong>? Break its <strong>5 core assumptions</strong>, trigger all <strong>6 real-world pitfalls</strong>, and audit accuracy via a 3rd frequency plus <code>f²C(1+D²)</code> linearity!",
+      heroSub: "Analyze the equivalent-circuit mechanisms by which high gate leakage induces downward C-V attenuation (<strong>Roll-off</strong>) or upward divergence (<strong>Roll-up</strong>). Demonstrate how <strong>Yang–Hu (1999) two-frequency calibration</strong> eliminates unknown <strong>R<sub>s</sub></strong> and <strong>G<sub>ox</sub></strong>, and evaluate calibration validity under five core assumptions, six systematic error sources, third-frequency cross-checking, and <code>f²C(1+D²)</code> linearity analysis.",
       presetLbl: "Presets:",
-      prIdeal: "1. Ideal 3-Element Rescue",
-      prRollup: "2. Roll-up Culprits",
-      prTraps: "3. Pitfall 1: Trap Dispersion",
-      prInd: "4. Pitfall 2: Inductance L",
-      prBadf: "5. Pitfall 3: Bad Pair + Phase",
-      prDist: "6. Pitfall 4: 2D Dist. RC",
-      prIr: "7. Pitfall 5: DC I_g·R_s Shift",
-      prSilc: "8. Pitfall 6: SILC Drift",
+      prIdeal: "1. Ideal 3-Element Calibration",
+      prRollup: "2. Primary Roll-up Sources",
+      prTraps: "3. Error 1: Trap Dispersion",
+      prInd: "4. Error 2: Inductance L",
+      prBadf: "5. Error 3: Close Freq. + Phase",
+      prDist: "6. Error 4: 2D Dist. RC",
+      prIr: "7. Error 5: DC I_g·R_s Shift",
+      prSilc: "8. Error 6: SILC Drift",
       prSubeat: "9. Extreme Leak: Sub. IR+Distortion",
       secDevice: "Geometry, Leakage & Series Resistance",
       btnReset: "Reset Ideal",
@@ -1391,19 +1408,20 @@
       lmodeG: "G<sub>peak</sub> (S/cm²)",
       lmodeJ: "DC J<sub>g</sub> (A/cm²)",
       lmodeI: "DC I<sub>g</sub> (Meas.)",
-      lblGpeak: "Peak Oxide Leakage G<sub>peak</sub> (Log)",
-      lblJgMain: "Ref. DC Density J<sub>g</sub> (Log @ V<sub>g</sub>=1V)",
-      lblIgMain: "Ref. DC Current I<sub>g</sub> (Log @ V<sub>g</sub>=1V)",
+      lblGpeak: "Peak Oxide Conductance G<sub>peak</sub> (Log)",
+      lblJgMain: "Ref. DC Density J<sub>g</sub> (Log @ V<sub>int</sub>=1.0V)",
+      lblIgMain: "Ref. DC Current I<sub>g</sub> (Log @ V<sub>int</sub>=1.0V)",
       hintGpeak: "0.001 – 1000 S/cm² at V<sub>ox</sub> = 1.45 V (drives R<sub>s</sub>·G<sub>ox</sub> roll-off)",
-      hintJg: "0.1 mA/cm² – 316 A/cm² at internal V<sub>g</sub> = 1 V (hold J<sub>g</sub> & vary S<sub>J</sub> to see G<sub>ox</sub> jump)",
-      hintIg: "Scaled to measured I<sub>g</sub> = J<sub>g</sub>·A at V<sub>g</sub> = 1 V (area clicks preserve I<sub>g</sub>)",
+      hintJg: "0.1 mA/cm² – 316 A/cm² anchored to intrinsic V<sub>int</sub> = 1.0 V (R<sub>s</sub>=0, Q<sub>it</sub>=0); varying S<sub>J</sub> alters G<sub>ox</sub>",
+      hintIg: "Anchored to intrinsic V<sub>int</sub> = 1.0 V (R<sub>s</sub>=0, Q<sub>it</sub>=0), scaled via I<sub>g</sub> = J<sub>g</sub>·A (area changes preserve I<sub>g</sub>)",
       lblSj: "DC Leakage IV Slope S<sub>J</sub>",
-      hintSj: "Steeper S<sub>J</sub> yields higher AC conductance G<sub>ox</sub> = (ln10/S<sub>J</sub>)·J<sub>g</sub> at the same DC I<sub>g</sub>",
+      hintSj: "Smaller S<sub>J</sub> (steeper IV) yields higher AC conductance G<sub>ox</sub> = (ln10/S<sub>J</sub>)·J<sub>g</sub> at the same DC I<sub>g</sub>",
       convTitle: "Cursor V<sub>g</sub>: DC ↔ AC Conversion",
       convIgLbl: "Meas. DC |I<sub>g</sub>| / |J<sub>g</sub>|",
       convGoxLbl: "AC Differential G<sub>ox</sub>",
-      convChordLbl: "Naive |J<sub>g</sub> / V<sub>ox</sub>|",
+      convChordLbl: "Static Chord |J<sub>g</sub> / V<sub>ox</sub>|",
       convSlopeLbl: "Terminal ∂J<sub>g</sub>/∂V<sub>g,app</sub>",
+      convTerm1VLbl: "Term. J<sub>g</sub> @ V<sub>g</sub>=1V",
       lblRs: "Lumped Series Resistance R<sub>s</sub>",
       secFreqMode: "Frequency Pair & LCR Meter Mode",
       lblF1: "High Freq f<sub>1</sub>",
@@ -1412,31 +1430,31 @@
       lblMode: "LCR Equivalent Mode (Roll-off vs. Roll-up)",
       modeCp: "Parallel C<sub>p</sub>-G<sub>p</sub>",
       modeCs: "Series C<sub>s</sub>-R<sub>s</sub>",
-      secPitfalls: "Six Practical Pitfalls & Assumption Breakers",
-      lblTraps: "Pitfall 1 | Trap Dispersion (D<sub>it</sub> + N<sub>bt</sub>)",
-      lblInd: "Pitfall 2 | Probe Parasitic Inductance L",
-      lblPhase: "Pitfall 3 | Residual LCR Phase Error δθ",
-      lblNoise: "Add 0.25% LCR Measurement Jitter",
-      lblRsheet: "Pitfall 4 | 2D Gate Sheet Resistance R<sub>sheet</sub>",
-      lblIrDrop: "Pitfall 5 | Strong DC I<sub>g</sub>·R<sub>s</sub> X-Axis Shift",
+      secPitfalls: "Six Systematic Error Sources & Assumption Controls",
+      lblTraps: "Error 1 | Trap Dispersion (D<sub>it</sub> + N<sub>bt</sub>)",
+      lblInd: "Error 2 | Probe Parasitic Inductance L",
+      lblPhase: "Error 3 | Residual LCR Phase Error δθ",
+      lblNoise: "Add 0.25% LCR Measurement Noise",
+      lblRsheet: "Error 4 | 2D Gate Sheet Resistance R<sub>sheet</sub>",
+      lblIrDrop: "Error 5 | Strong DC I<sub>g</sub>·R<sub>s</sub> X-Axis Shift",
       lblIrFix: "Apply V<sub>int</sub> = V<sub>g</sub> − I<sub>g</sub>·R<sub>s</sub> X-Axis Fix",
-      lblDrift: "Pitfall 6 | Inter-Sweep SILC / Thermal Drift",
+      lblDrift: "Error 6 | Inter-Sweep SILC / Thermal Drift",
       offText: "OFF",
       onText: "ON",
-      kpi1Lbl: "Restored C<sub>corr,12</sub> vs. True C<sub>true</sub>",
+      kpi1Lbl: "Corrected C<sub>corr,12</sub> vs. True C<sub>true</sub>",
       kpi2Lbl: "3rd-Freq Cross-Check & R²",
       kpi3Lbl: "Cursor D(f<sub>2</sub>) & Phase Angle θ",
       kpi4Lbl: "Extracted Parasitics R<sub>s,ext</sub> / G<sub>ox,ext</sub>",
-      plotATitle: "Plot A | Raw Roll-off / Roll-up C-V vs. Two-Freq Restored & 3rd-Freq Check",
-      plotASub: "Area-normalized C (μF/cm²) vs. Gate Bias (click or drag to move V<sub>g</sub> cursor)",
-      plotBTitle: "Plot B | Yang–Hu Linearity Proof: f²·C<sub>m</sub>(1+D<sub>m</sub>²) vs. f²",
+      plotATitle: "Plot A | Raw Roll-off / Roll-up C-V vs. Two-Freq Corrected & 3rd-Freq Check",
+      plotASub: "Area-normalized C (μF/cm²) vs. Gate Bias (click or drag to position V<sub>g</sub> cursor)",
+      plotBTitle: "Plot B | Yang–Hu Linearity Verification: f²·C<sub>m</sub>(1+D<sub>m</sub>²) vs. f²",
       plotBSub: "5-frequency check at cursor V<sub>g</sub>: slope = C<sub>true</sub>, intercept = G<sub>ox</sub>²/(4π²C<sub>true</sub>)",
-      plotCTitle: "Plot C | Safe Operating Window: Dissipation D(V<sub>g</sub>) & Roll-off Factor R<sub>s</sub>·G<sub>ox</sub>",
-      plotCSub: "When D &gt; 10–20 (red zone), phase θ &lt; 3°–6° and tiny δθ errors blow up via D·δθ!",
+      plotCTitle: "Plot C | Valid Operating Window: Dissipation D(V<sub>g</sub>) & Roll-off Factor R<sub>s</sub>·A·G<sub>ox</sub>",
+      plotCSub: "When D &gt; 10–20 (high-dissipation zone), phase angle θ &lt; 3°–6° and small δθ errors amplify via D·δθ, causing calibration divergence.",
       plotCTitleIg: "Plot C | DC I<sub>g</sub>–V<sub>g</sub> Curve vs. AC Differential Conductance G<sub>ox</sub> (Log Y)",
-      plotCSubIg: "Red AC G<sub>ox</sub> = ∂J<sub>g</sub>/∂V<sub>ox</sub> = (ln10/S<sub>J</sub>)·J<sub>g</sub> lies 5–10× above naive |J<sub>g</sub>/V<sub>ox</sub>| (amber dashed); high R<sub>s</sub> compresses terminal ∂I<sub>g</sub>/∂V<sub>g,app</sub>!",
-      plotCTitleVsplit: "Plot C | Substrate Voltage Eating V<sub>int</sub> vs. V<sub>sub</sub> & Roll-Off Coupling",
-      plotCSubVsplit: "Red shading shows voltage eaten by the substrate (V<sub>sub</sub> = I<sub>g</sub>·R<sub>sub</sub>); rising γ = R<sub>s</sub>·A·G<sub>ox</sub> crushes both transfer ratio 1/(1+γ) and C<sub>m</sub>/C<sub>true</sub>!",
+      plotCSubIg: "Red AC G<sub>ox</sub> = ∂J<sub>g</sub>/∂V<sub>ox</sub> = (ln10/S<sub>J</sub>)·J<sub>g</sub> exceeds static chord |J<sub>g</sub>/V<sub>ox</sub>| (amber dashed) by 5–10×; high R<sub>s</sub> attenuates terminal ∂I<sub>g</sub>/∂V<sub>g,app</sub>.",
+      plotCTitleVsplit: "Plot C | Substrate Series Voltage Drop V<sub>int</sub> vs. V<sub>sub</sub> & Roll-Off Coupling",
+      plotCSubVsplit: "Red shading shows voltage dropped across the substrate series resistance (V<sub>sub</sub> = I<sub>g</sub>·R<sub>sub</sub>); rising γ = R<sub>s</sub>·A·G<sub>ox</sub> attenuates both transfer ratio 1/(1+γ) and C<sub>m</sub>/C<sub>true</sub>.",
       pmodeSafe: "Safe Window D(V_g)",
       pmodeIgvg: "DC I_g–V_g ↔ G_ox",
       pmodeVsplit: "Substrate V_int/V_sub",
@@ -1447,55 +1465,55 @@
       legC23: "3rd-Freq C<sub>corr,23</sub>",
       legLinIdeal: "Ideal Line (Slope C<sub>true</sub>)",
       legLinFit: "f₁–f₂ Two-Freq Line",
-      legLinPts: "5 Measured Points (Bend = Violation)",
+      legLinPts: "5 Measured Points (Deviation = Violation)",
       legDf2: "Low-Freq D(f<sub>2</sub>) (Left Log Axis)",
       legDf1: "High-Freq D(f<sub>1</sub>) (Left Log Axis)",
       legRsGox: "Roll-off Driver R<sub>s</sub>·A·G<sub>ox</sub> (Right Axis)",
       legJgInt: "DC |J<sub>g</sub>|(V<sub>int</sub>) [A/cm²]",
       legJgApp: "Terminal |J<sub>g</sub>|(V<sub>g,app</sub>)",
       legGoxDiff: "AC G<sub>ox</sub> = ∂J<sub>g</sub>/∂V<sub>ox</sub> [S/cm²]",
-      legGchord: "Naive |J<sub>g</sub> / V<sub>ox</sub>| [S/cm²]",
+      legGchord: "Static Chord |J<sub>g</sub> / V<sub>ox</sub>| [S/cm²]",
       legVdiag: "Ideal 1:1 (V<sub>sub</sub> = 0)",
       legVint: "Internal V<sub>int</sub> (Left V)",
       legVsub: "Substrate Drop V<sub>sub</sub> = I<sub>g</sub>·R<sub>sub</sub> (Left V)",
       legEtaV: "dV<sub>int</sub>/dV<sub>app</sub> = 1/(1+γ) (Right %)",
       legRollRet: "Roll-off C<sub>m</sub>/C<sub>true</sub> (Right %)",
       thTitle: "Two-Frequency Principle: 3-Element Lumped Model vs. 6 Real-World Deviations",
-      thSub: "How do 2 frequencies (4 real numbers C₁, G₁, C₂, G₂) uniquely solve 3 unknowns (C, G_ox, R_s)?",
+      thSub: "Two-frequency measurement provides four real observables (C₁, G₁, C₂, G₂) to uniquely solve three unknowns (C, G_ox, R_s).",
       svgLTitle: "Yang–Hu 3-Element Model (Assumptions Hold)",
       svgLRs: "Series R_s",
       svgLCox: "True Cap C_true ≈ C_ox",
       svgLSub: "Sub",
       svgLNote1: "1. Roll-off: C_m = C / [(1+R_s·G_ox)² + (ωCR_s)²]",
       svgLNote2: "2. Freq-invariant C, G_ox, R_s -> exact 0% recovery",
-      svgRTitle: "Real MOSCAP: 6 Pitfalls Breaking the Model",
+      svgRTitle: "Real MOSCAP: 6 Error Sources Breaking Model",
       svgRInd: "Ind. L",
       svgRNbt: "+ N_bt(ω)",
       svgRSilc: "+ SILC Drift",
-      svgRNote1: "• L adds -ωL reactance; 2D R_sh distorts large-pad R_s(f)",
+      svgRNote1: "• L adds +jωL reactance; 2D R_sh makes large-pad R_s(f) freq-dependent",
       svgRNote2: "• D_it/N_bt make C(f₁)≠C(f₂); depletion G_ox shunts C_ox",
-      svgRNote3: "• δθ scales via D²·δθ; DC I_g·R_s & SILC drift skew C-V",
-      prStep1T: "Step 1 | Eliminate unknown R<sub>s</sub> using imaginary impedance X<sub>m</sub>:",
-      prStep1D: "Since R<sub>s</sub> is purely real, it never enters the imaginary part of Z<sub>m</sub> = R<sub>s</sub> + (G<sub>ox</sub> + jωC)<sup>−1</sup>!",
+      svgRNote3: "• δθ scales via D²·δθ; uncorrected I_g·R_s & SILC skew C-V",
+      prStep1T: "Step 1 | Eliminate unknown R<sub>s</sub> via imaginary impedance X<sub>m</sub>:",
+      prStep1D: "Since R<sub>s</sub> is purely real, it does not affect the imaginary part of Z<sub>m</sub> = R<sub>s</sub> + (G<sub>ox</sub> + jωC)<sup>−1</sup>:",
       prStep2T: "Step 2 | Linearize in f² and subtract two frequencies to cancel G<sub>ox</sub>:",
-      prStep2D: "Inverting X<sub>m</sub> and multiplying by f² turns leakage into a freq-independent intercept G<sub>ox</sub>²/(4π²C); subtraction leaves pure C<sub>true</sub>:",
-      eqStep1: "X_m(ω) = −Im(Z_m) = ω·C / (G_ox² + ω²C²) = 1 / [ω·C_m(1 + D_m²)]  (completely independent of R_s!)",
-      prStep3T: "Note | Converting a DC I_g–V_g Curve into AC Conductance G_ox",
-      prStep3D: "Small-signal LCR admittance senses the <strong>differential slope</strong> G_ox = ∂J_g/∂V_ox, not the DC chord J_g/V_ox. For exponential tunneling J_g ∝ 10^(V_ox/S_J), tangent exceeds chord by <strong>k·V_ox ≈ 5–10×</strong>, while terminal slope is compressed by R_s into g_ox/(1+R_s·g_ox):",
+      prStep2D: "Inverting X<sub>m</sub> and multiplying by f² converts leakage into a frequency-independent intercept G<sub>ox</sub>²/(4π²C); subtraction leaves pure C<sub>true</sub> as the slope:",
+      eqStep1: "X_m(ω) = −Im(Z_m) = ω·C / (G_ox² + ω²C²) = 1 / [ω·C_m(1 + D_m²)]  (independent of R_s)",
+      prStep3T: "Note | Converting a DC I_g–V_g Curve into AC Differential Conductance G_ox:",
+      prStep3D: "Small-signal LCR admittance senses the <strong>differential slope</strong> G_ox = ∂J_g/∂V_ox rather than the static chord J_g/V_ox. For exponential tunneling J_g ∝ 10^(V_ox/S_J), the differential slope exceeds the chord by <strong>k·V_ox ≈ 5–10×</strong>, while the terminal slope is attenuated by R_s into g_ox/(1+R_s·g_ox):",
       eqStep3: "G_ox = ∂J_g / ∂V_ox = (ln 10 / S_J)·J_g  (≠ J_g / V_ox) ,   ∂I_g / ∂V_g,app = (A·G_ox) / (1 + R_s·A·G_ox)",
-      asTitle: "Five Core Assumptions Live Monitor (Updates Dynamically)",
-      asSub: "Breaking any assumption bends Plot B linearity R² or splits C_corr,12 from the 3rd-frequency check C_corr,23",
-      as1Name: "Assumption 1 | Strict 3-Element Lumped Topology (No L)",
+      asTitle: "Five Core Assumptions Live Monitor",
+      asSub: "Violating any core assumption degrades Plot B linearity R² or causes C_corr,12 to diverge from the 3rd-frequency check C_corr,23.",
+      as1Name: "Assumption 1 | Strict 3-Element Lumped Topology (L = 0)",
       as2Name: "Assumption 2 | Freq-Independent C, G_ox, R_s & Zero Drift",
-      as3Name: "Assumption 3 | Strong Accumulation Regime (C_s >> C_ox)",
+      as3Name: "Assumption 3 | Strong Accumulation Regime (C_s ≫ C_ox)",
       as4Name: "Assumption 4 | Uniform 1D Potential (No 2D Gate RC)",
-      as5Name: "Assumption 5 | Safe D < 10–20, Well-Spaced Pair & IR-Drop Fix",
-      tblTitle: "High-Leakage & Two-Frequency Calibration Reference Table (Click Any Row to Simulate!)",
-      tblSub: "Compare Roll-off vs. Roll-up mechanisms, resulting Yang–Hu artifacts, and practical engineering remedies",
-      thType: "Phenomenon / Pitfall",
+      as5Name: "Assumption 5 | Safe D < 10–20, Sufficient Freq. Ratio & IR-Drop Fix",
+      tblTitle: "High-Leakage & Two-Frequency Calibration Reference Table (Click Row to Simulate)",
+      tblSub: "Compare Roll-off vs. Roll-up physical mechanisms, resulting Yang–Hu artifacts, and engineering remedies",
+      thType: "Phenomenon / Error Source",
       thMech: "Physical Mechanism & Signature",
       thEffect: "Impact on Yang–Hu Calibration",
-      thFix: "Diagnostic & Engineering Fix",
+      thFix: "Diagnostic & Engineering Remedy",
       passBadge: "PASS",
       failBadge: "VIOLATED",
       warnBadge: "CAUTION",
@@ -1509,9 +1527,11 @@
       axIgVg: "|J_g| (A/cm²) or G_ox (S/cm²)",
       axVsplitL: "Voltage Split V_int / V_sub (V)",
       axVsplitR: "Transfer / Roll-off (%)",
-      safeZone: "Safe Window D < 10",
+      safeZone: "Safe Operating Window D < 10",
       dangerZone: "High-D Amplification Zone (D > 10)",
-      clipNotice: "↑ Curve off-scale (Roll-up blowout)"
+      clipNotice: "↑ Curve exceeds axis scale (Roll-up divergence)",
+      modelScopeTitle: "Model Assumptions & Scope",
+      modelScopeBody: "<strong>(a) Electrostatics:</strong> 1D classical Maxwell–Boltzmann electrostatics (<em>n</em>-type Si, N<sub>D</sub> = 1×10<sup>17</sup> cm<sup>−3</sup>, T = 300 K), omitting quantum-mechanical centroid offset and Fermi–Dirac degeneracy.<br><strong>(b) Oxide Tunneling:</strong> Quasi-static exponential tunneling conductance G<sub>ox</sub> = dI<sub>g</sub>/dV<sub>ox</sub> (area-normalized ∂J<sub>g</sub>/∂V<sub>ox</sub>), with J<sub>g</sub>/I<sub>g</sub> input bases anchored to intrinsic V<sub>int</sub> = 1.0 V (zero R<sub>s</sub> drop, zero Q<sub>it</sub>).<br><strong>(c) 2D Gate RC Ladder:</strong> The 16-segment 2D distributed gate RC ladder solves small-signal AC lateral gate attenuation under spatially uniform DC V<sub>ox</sub>, omitting coupled lateral DC IR drop along R<sub>sheet</sub>."
     }
   };
 
@@ -1520,153 +1540,153 @@
       preset: "ideal", tagClass: "tag-rolloff",
       zh: {
         tag: "Roll-off 經典機制",
-        title: "高漏電 × R<sub>s</sub> 聯手反折下墜",
-        mech: "平行模式下 C<sub>m</sub> = C<sub>ox</sub> / [(1+R<sub>s</sub>G<sub>ox</sub>)² + (ωC<sub>ox</sub>R<sub>s</sub>)²]。即使 R<sub>s</sub>=0 時純漏電不壓低 C<sub>m</sub>，但與 R<sub>s</sub> 相乘會在低頻就出現 (1+R<sub>s</sub>G<sub>ox</sub>)<sup>−2</sup> 劇烈崩跌！",
-        effect: "只要符合五大假設，Yang–Hu 雙頻校正精確還原真實 C<sub>ox</sub>（誤差 &lt; 0.05%），Plot B 呈現完美直線（R² = 1.0000）。",
-        fix: "使用 Cp-Gp 模式於強累積區測 3 頻驗證（C<sub>12</sub> ≈ C<sub>23</sub>），並用縮小元件面積降低 R<sub>s</sub>·A。"
+        title: "高漏電與 R<sub>s</sub> 乘積效應導致電容衰減",
+        mech: "並聯模式下 C<sub>m</sub> = C<sub>ox</sub> / [(1+R<sub>s</sub>G<sub>ox</sub>)² + (ωC<sub>ox</sub>R<sub>s</sub>)²]。當 R<sub>s</sub> = 0 時純漏電不壓低 C<sub>m</sub>，但當 R<sub>s</sub>·G<sub>ox</sub> 顯著時，即使低頻亦出現 (1+R<sub>s</sub>G<sub>ox</sub>)<sup>−2</sup> 衰減。",
+        effect: "在符合五項假設下，Yang–Hu 雙頻校正可精確還原真實 C<sub>ox</sub>（誤差 &lt; 0.05%），圖 B 呈現嚴格線性（R² = 1.0000）。",
+        fix: "於強累積區以並聯 Cp-Gp 模式執行三頻量測驗證（C<sub>12</sub> ≈ C<sub>23</sub>），並可藉由縮小元件面積降低 R<sub>s</sub>·A。"
       },
       en: {
         tag: "Classic Roll-off",
-        title: "High G_ox × R_s Multiplier Collapse",
-        mech: "In Cp-Gp mode, C_m = C_ox / [(1+R_s·G_ox)² + (ωC_ox·R_s)²]. Pure G_ox with R_s=0 never drops C_m, but multiplying with R_s triggers severe (1+R_s·G_ox)^(-2) collapse even at low frequency.",
+        title: "High G_ox × R_s Multiplier Attenuation",
+        mech: "In parallel Cp-Gp mode, C_m = C_ox / [(1+R_s·G_ox)² + (ωC_ox·R_s)²]. Pure G_ox with R_s = 0 does not attenuate C_m, whereas significant R_s·G_ox produces severe (1+R_s·G_ox)^(-2) roll-off even at low frequencies.",
         effect: "When all 5 assumptions hold, Yang–Hu recovers exact C_ox (<0.05% error) with R² = 1.0000.",
-        fix: "Measure Cp-Gp in strong accumulation, cross-check a 3rd frequency, and shrink area to reduce R_s·A."
+        fix: "Measure Cp-Gp in strong accumulation, cross-check a 3rd frequency, and reduce device area to lower R_s·A."
       }
     },
     {
       preset: "rollup", tagClass: "tag-rollup",
       zh: {
-        tag: "Roll-up 兩大元兇",
+        tag: "Roll-up 主要機制",
         title: "C<sub>s</sub>-R<sub>s</sub> 串聯模式 / QSCV / 正相位誤差",
-        mech: "① LCR 誤設串聯模式 C<sub>s</sub>=C<sub>p</sub>(1+D²) 隨 D² 沖天；② QSCV 疊加 I<sub>leak</sub>/(dV/dt)；③ 高 D 下正相位誤差 +δθ 透過 (1+D·δθ) 讓 C<sub>m</sub> 暴衝！",
-        effect: "誤把 C<sub>s</sub>-R<sub>s</sub> 數據餵入 Yang–Hu 公式或正 δθ 過大，會讓修正電容嚴重發散或翻負。",
-        fix: "務必改回平行 C<sub>p</sub>-G<sub>p</sub> 模式、捨棄 QSCV、重做 Open/Short 相位校準並控制 D &lt; 10。"
+        mech: "(1) LCR 儀表設為串聯模式時，C<sub>s</sub> = C<sub>p</sub>(1+D²) 隨 D² 發散；(2) QSCV 疊加寄生項 I<sub>leak</sub>/(dV/dt)；(3) 高 D 條件下正相位誤差 +δθ 透過 (1+D·δθ) 放大表觀 C<sub>m</sub>。",
+        effect: "將 C<sub>s</sub>-R<sub>s</sub> 數據代入 Yang–Hu 公式或存在過大正 δθ 時，萃取電容將嚴重發散或呈現負值。",
+        fix: "切換回並聯 C<sub>p</sub>-G<sub>p</sub> 模式、避免於高漏電元件使用 QSCV、重新執行 Open/Short 相位校準並維持 D &lt; 10。"
       },
       en: {
-        tag: "Roll-up Culprits",
+        tag: "Roll-up Mechanisms",
         title: "C_s-R_s Series Mode / QSCV / +δθ Phase Error",
-        mech: "(1) Series mode C_s=C_p(1+D²) skyrockets as D²; (2) QSCV adds I_leak/(dV/dt); (3) Positive phase offset +δθ amplifies via (1 + D·δθ)!",
-        effect: "Feeding C_s-R_s into Yang–Hu or excessive +δθ corrupts extracted C_corr wildly.",
-        fix: "Switch to parallel Cp-Gp mode, abandon QSCV, re-run Open/Short phase calibration, and keep D < 10."
+        mech: "(1) Series mode C_s = C_p(1+D²) diverges as D²; (2) QSCV superimposes I_leak/(dV/dt); (3) Positive phase offset +δθ amplifies apparent C_m via (1 + D·δθ).",
+        effect: "Applying Yang–Hu extraction to C_s-R_s data or excessive +δθ yields severely diverged or negative capacitance.",
+        fix: "Select parallel Cp-Gp mode, avoid QSCV under high leakage, re-run Open/Short phase calibration, and maintain D < 10."
       }
     },
     {
       preset: "traps", tagClass: "tag-pitfall",
       zh: {
-        tag: "地雷 1｜Trap 色散",
+        tag: "誤差源 1｜Trap 色散",
         title: "存在介面態 D<sub>it</sub> 與邊界陷阱 N<sub>bt</sub>",
-        mech: "真實陷阱讓 C(f₁) ≠ C(f₂) 且空乏區漏電僅並聯 C<sub>ox</sub>，打破「元件與頻率無關＋3 元件拓撲」假設。",
-        effect: "Yang–Hu 把真 N<sub>bt</sub> 當寄生扣減造成 Plot B 彎曲與 C<sub>12</sub> ≠ C<sub>23</sub>，空乏區 D<sub>it</sub> 駝峰亦會被扭曲或削平。",
-        fix: "用第 3 頻檢核與變面積（1× ↔ 4×）區分：縮面積仍不消且 R² 彎曲即為真陷阱色散！"
+        mech: "陷阱響應導致 C(f₁) ≠ C(f₂)，且空乏區漏電僅並聯於 C<sub>ox</sub>，違反「元件參數與頻率無關」及「三元件等效拓撲」兩項假設。",
+        effect: "Yang–Hu 將真實 N<sub>bt</sub> 色散誤判為寄生參數扣除，使圖 B 偏離線性並導致 C<sub>12</sub> ≠ C<sub>23</sub>；空乏區 D<sub>it</sub> 特徵峰亦遭扭曲或衰減。",
+        fix: "利用第三頻率驗證與變面積量測（1× 與 4× 比較）鑑別：若縮小面積後色散仍存在且 R² 下降，即為真實陷阱色散。"
       },
       en: {
-        tag: "Pitfall 1 | Traps",
-        title: "Interface (D_it) & Border Traps (N_bt)",
-        mech: "Real traps make C(f₁) ≠ C(f₂), and depletion leakage shunts C_ox only, violating frequency-invariance and the 3-element circuit.",
-        effect: "Yang–Hu subtracts real trap dispersion as parasitics, bending Plot B and splitting C_12 vs. C_23.",
-        fix: "Verify with a 3rd frequency & area scaling: area-invariant dispersion that fails Yang–Hu is genuine N_bt / D_it."
+        tag: "Error 1 | Traps",
+        title: "Interface Traps (D_it) & Border Traps (N_bt)",
+        mech: "Trap response causes C(f₁) ≠ C(f₂), and depletion leakage shunts C_ox only, violating frequency invariance and the 3-element lumped topology.",
+        effect: "Yang–Hu subtracts genuine trap dispersion as parasitics, curving Plot B and separating C_12 from C_23.",
+        fix: "Verify using a 3rd frequency and area scaling: area-invariant dispersion that fails Yang–Hu indicates genuine N_bt / D_it."
       }
     },
     {
       preset: "inductance", tagClass: "tag-pitfall",
       zh: {
-        tag: "地雷 2｜寄生電感",
-        title: "探針電感 L 在 MHz 高頻顯現",
-        mech: "高頻串聯 +jωL 電抗部分抵消負容抗，使實測 C<sub>m</sub> 在高頻異常上翹甚至衝近自諧振。",
-        effect: "Yang–Hu 系統性高估 C<sub>true</sub>（低估 EOT），且越接近高頻越嚴重、C<sub>12</sub> ≠ C<sub>23</sub>。",
-        fix: "執行完整 Short 去嵌、降低 f₁ 至 500 kHz–1 MHz，或改採含 L 的 4 元件 3 頻法（Luo–Ma 2000）。"
+        tag: "誤差源 2｜寄生電感",
+        title: "探針寄生電感 L 於 MHz 高頻顯現",
+        mech: "高頻串聯 +jωL 電抗部分抵消負容抗，使實測 C<sub>m</sub> 於高頻異常升高並接近自諧振頻率。",
+        effect: "Yang–Hu 系統性高估 C<sub>true</sub>（低估 EOT），高頻偏差尤為顯著，且導致 C<sub>12</sub> ≠ C<sub>23</sub>。",
+        fix: "執行嚴謹之 Short 去嵌校準、降低高頻 f₁ 至 500 kHz–1 MHz，或改用含電感項之四元件三頻模型（Luo–Ma 2000）。"
       },
       en: {
-        tag: "Pitfall 2 | Inductance",
+        tag: "Error 2 | Inductance",
         title: "Parasitic Probe Inductance L at MHz",
-        mech: "Series +jωL reactance offsets capacitive reactance at high f, pushing raw C_m upward toward self-resonance.",
-        effect: "Yang–Hu systematically overestimates C_true (underestimating EOT) and breaks 3rd-freq consistency.",
-        fix: "Perform rigorous Short de-embedding, lower f₁, or adopt 4-element 3-frequency extraction."
+        mech: "Series +jωL reactance partially cancels capacitive reactance at high f, elevating raw C_m toward self-resonance.",
+        effect: "Yang–Hu systematically overestimates C_true (underestimating EOT) and breaks 3rd-frequency consistency.",
+        fix: "Perform rigorous Short de-embedding, lower f₁, or adopt a 4-element 3-frequency extraction (Luo–Ma 2000)."
       }
     },
     {
       preset: "badfreq", tagClass: "tag-pitfall",
       zh: {
-        tag: "地雷 3｜頻配＋高 D",
-        title: "f₁/f₂ 太近或低頻 D 過大（D &gt; 20）",
-        mech: "f₁≈f₂ 使分母 (f₁²−f₂²) 逼近零；低頻 D₂ 過高時微弱 δθ 經 D₂² 放大百倍，雜訊瞬間炸成刺蝟！",
-        effect: "校正曲線劇烈震盪、出現負值或荒謬尖峰，完全喪失可信度。",
-        fix: "挑選 f₁/f₂ ≈ 2–5× 且確保累積區 D(f₂) &lt; 10（多測第 3 頻檢驗穩定性）。"
+        tag: "誤差源 3｜頻配與高 D",
+        title: "f₁/f₂ 過近或低頻耗散因子過高（D &gt; 20）",
+        mech: "f₁ ≈ f₂ 使分母 (f₁²−f₂²) 趨近於零；低頻 D₂ 過高時，微小相位誤差 δθ 經 D₂² 倍放大，導致量測雜訊急劇發散。",
+        effect: "校正曲線呈現劇烈振盪、產生負值或非物理尖峰，失去物理可信度。",
+        fix: "選取 f₁/f₂ ≈ 2–5× 之頻率配對，並提高 f₂ 以確保累積區 D(f₂) &lt; 10，同時以第三頻率檢核穩定度。"
       },
       en: {
-        tag: "Pitfall 3 | Freq & High-D",
+        tag: "Error 3 | Freq & High-D",
         title: "Close f₁/f₂ Pair or Excessive D (> 20)",
-        mech: "Close f₁≈f₂ shrinks (f₁²−f₂²); huge D₂ squares tiny phase offsets δθ into massive errors.",
-        effect: "Restored curve explodes with wild noise spikes or unphysical negative capacitance.",
-        fix: "Choose f₁/f₂ ≈ 2–5× and raise f₂ so that D(f₂) < 10 in strong accumulation."
+        mech: "Close f₁ ≈ f₂ shrinks (f₁²−f₂²); large D₂ scales small phase offsets δθ by D₂², amplifying measurement noise.",
+        effect: "Extracted capacitance exhibits severe oscillations, spikes, or unphysical negative values.",
+        fix: "Select f₁/f₂ ≈ 2–5× and raise f₂ so that D(f₂) < 10 in strong accumulation."
       }
     },
     {
       preset: "dist2d", tagClass: "tag-pitfall",
       zh: {
-        tag: "地雷 4｜2D 閘極 RC",
-        title: "大面積 × 高薄層電阻 R<sub>sheet</sub> 分散效應",
-        mech: "當 R<sub>sheet</sub>·G<sub>ox</sub>·L² ≳ 1 時，訊號沿閘極還沒傳到遠端就已漏光，等效 R<sub>s</sub>(f) 本身隨頻率改變！",
-        effect: "集中 3 元件模型徹底失效，Yang–Hu 校正後仍然嚴重偏低 Roll-off！",
-        fix: "將元件邊長從 200 μm 縮小至 20 μm（使 L² 降 100 倍），集中等效假設立刻恢復成立！"
+        tag: "誤差源 4｜2D 閘極 RC",
+        title: "大面積元件與高薄層電阻 R<sub>sheet</sub> 分散效應",
+        mech: "當 R<sub>sheet</sub>·G<sub>ox</sub>·L² ≳ 1 時，訊號沿閘極傳遞過程即產生漏電衰減，使等效串聯電阻 R<sub>s</sub>(f) 具有頻率相依性。",
+        effect: "集中三元件模型失效，Yang–Hu 校正後仍呈現明顯 Roll-off 低估。",
+        fix: "將元件邊長由 200 μm 縮小至 20 μm（L² 降低 100 倍），即可恢復集中等效假設。"
       },
       en: {
-        tag: "Pitfall 4 | 2D Gate RC",
+        tag: "Error 4 | 2D Gate RC",
         title: "Large Area × High Sheet Resistance R_sheet",
-        mech: "When R_sheet·G_ox·L² ≳ 1, current leaks out along the gate before reaching the far edge, making effective R_s(f) frequency-dependent.",
-        effect: "Lumped 3-element model breaks; Yang–Hu still severely underestimates C_ox even after correction.",
-        fix: "Shrink device side from 200 μm to 20 μm (100× drop in L²) to restore uniform lumped behavior instantly!"
+        mech: "When R_sheet·G_ox·L² ≳ 1, gate current leaks along the electrode before reaching the far edge, rendering effective R_s(f) frequency-dependent.",
+        effect: "The lumped 3-element model breaks down; Yang–Hu still substantially underestimates C_ox after correction.",
+        fix: "Reduce device side length from 200 μm to 20 μm (100× reduction in L²) to restore uniform lumped behavior."
       }
     },
     {
       preset: "irdrop", tagClass: "tag-pitfall",
       zh: {
-        tag: "地雷 5｜X 軸壓降",
-        title: "只修 Y 軸電容，忘修 X 軸 I<sub>g</sub>·R<sub>s</sub> 壓降",
-        mech: "強漏電 I<sub>g</sub> 達 mA 級時，跨在 R<sub>s</sub> 上的直流壓降 I<sub>g</sub>·R<sub>s</sub> 讓實際內部電壓 V<sub>int</sub> 落後於外部 V<sub>g</sub>！",
-        effect: "Y 軸雖已還原 C<sub>ox</sub>，整條累積段卻被水平向右拉伸變形，誤判 V<sub>FB</sub> 與 EOT 爬升斜率。",
-        fix: "勾選右側「V<sub>int</sub> = V<sub>g</sub> − I<sub>g</sub>·R<sub>s</sub>」同步修正 X 軸（R<sub>s</sub> 可由雙頻或四端法抽出）。"
+        tag: "誤差源 5｜X 軸壓降",
+        title: "僅校正 Y 軸電容而忽略 X 軸 I<sub>g</sub>·R<sub>s</sub> 壓降",
+        mech: "mA 等級直流漏電在 R<sub>s</sub> 上產生顯著直流壓降 I<sub>g</sub>·R<sub>s</sub>，使元件內部實際偏壓 V<sub>int</sub> 低於外部施加偏壓 V<sub>g</sub>。",
+        effect: "縱使 Y 軸電容已還原為 C<sub>ox</sub>，累積區曲線仍沿 X 軸向右延展變形，導致 V<sub>FB</sub> 與 EOT 爬升斜率判讀偏差。",
+        fix: "啟用「V<sub>int</sub> = V<sub>g</sub> − I<sub>g</sub>·R<sub>s</sub>」同步修正 X 軸偏壓（R<sub>s</sub> 可由雙頻法或四端量測取得）。"
       },
       en: {
-        tag: "Pitfall 5 | X-Axis IR",
-        title: "Fixing Capacitance Y-Axis but Ignoring I_g·R_s",
-        mech: "mA-level DC leakage creates a large I_g·R_s voltage drop, so internal bias V_int lags applied V_g.",
-        effect: "Even with Y-axis capacitance restored, the accumulation curve appears stretched along X-axis.",
+        tag: "Error 5 | X-Axis IR",
+        title: "Correcting Y-Axis Capacitance Without I_g·R_s Compensation",
+        mech: "mA-level DC leakage produces a substantial I_g·R_s voltage drop, causing internal bias V_int to lag applied V_g.",
+        effect: "Even with Y-axis capacitance restored, the accumulation curve remains stretched along the X-axis.",
         fix: "Apply X-axis IR-drop correction V_int = V_g − I_g·R_s using the extracted R_s."
       }
     },
     {
       preset: "silc", tagClass: "tag-pitfall",
       zh: {
-        tag: "地雷 6｜掃描間漂移",
-        title: "f₁ 與 f₂ 之間元件發生 SILC / 自熱退化",
-        mech: "強漏電長時間掃描產生的焦耳發熱或 SILC 使 f₂ 掃描時的 G<sub>ox</sub> 與 f₁ 不同（不再同一個元件）。",
-        effect: "分子中的 G<sub>ox</sub>(f₁)² − G<sub>ox</sub>(f₂)² 無法抵消，在 C<sub>corr</sub> 中留下劇烈偏差。",
-        fix: "採用「同一 V<sub>g</sub> 點瞬間切換多頻」的點對點掃描模式，將掃描間漂移降至最低。"
+        tag: "誤差源 6｜掃描間漂移",
+        title: "f₁ 與 f₂ 掃描間發生 SILC 或自熱退化",
+        mech: "高漏電長時間偏壓掃描引發焦耳發熱或應力誘發漏電（SILC），導致 f₂ 掃描時之 G<sub>ox</sub> 異於 f₁（元件狀態已改變）。",
+        effect: "分子中 G<sub>ox</sub>(f₁)² − G<sub>ox</sub>(f₂)² 無法完全抵消，在 C<sub>corr</sub> 中引入系統性偏差。",
+        fix: "採用單一 V<sub>g</sub> 偏壓點即時切換多頻率之步進式量測模式，將掃描間漂移降至最低。"
       },
       en: {
-        tag: "Pitfall 6 | SILC Drift",
+        tag: "Error 6 | SILC Drift",
         title: "Inter-Sweep SILC / Self-Heating Drift",
-        mech: "Joule heating or stress-induced leakage (SILC) alters G_ox between separate f₁ and f₂ voltage sweeps.",
-        effect: "G_ox(f₁)² and G_ox(f₂)² fail to cancel in subtraction, corrupting restored C_corr.",
+        mech: "Joule heating or stress-induced leakage current (SILC) alters G_ox between separate f₁ and f₂ voltage sweeps.",
+        effect: "G_ox(f₁)² and G_ox(f₂)² fail to cancel in subtraction, introducing systematic error in C_corr.",
         fix: "Use stepped-bias multi-frequency spot switching at each V_g point rather than separate slow sweeps."
       }
     },
     {
       preset: "subeat", tagClass: "tag-pitfall",
       zh: {
-        tag: "極限耦合｜基板吃壓+失真",
-        title: "漏電過高吃掉內部跨壓 × Roll-off × D 放大失真",
-        mech: "大電流讓基板吃掉 30%+ 跨壓 (V<sub>sub</sub> = I<sub>g</sub>R<sub>sub</sub>)，且相同因子 γ = R<sub>s</sub>AG<sub>ox</sub> 同時把增量壓降壓剩 1/(1+γ)、把 C-V roll-off 壓成 1/(1+γ)²！",
-        effect: "純理論 (δθ=0°) 雖可修回飢餓點 V<sub>int</sub> 處的電容，但實務上因 D 被 (1+γ) 放大至 > 25 且累積區吃不飽，微弱相位誤差 δθ=0.08° 立刻讓雙頻誤差爆衝 +20%！",
-        fix: "將元件邊長從 100 μm 縮至 20 μm（使 γ 與 V<sub>sub</sub> 同步驟降 25 倍），同時治好基板吃壓、Roll-off 與相位誤差爆炸！"
+        tag: "耦合效應｜基板分壓與失真",
+        title: "極高漏電下基板串聯壓降損耗、Roll-off 與 D 放大失真",
+        mech: "大電流於基板串聯電阻產生超過 30% 之分壓損耗 (V<sub>sub</sub> = I<sub>g</sub>R<sub>sub</sub>)；相同無因次因子 γ = R<sub>s</sub>AG<sub>ox</sub> 同時將增量電壓傳遞率衰減為 1/(1+γ)，並使 C-V roll-off 衰減為 1/(1+γ)²。",
+        effect: "於理想儀表 (δθ = 0°) 下雖可還原壓降後 V<sub>int</sub> 處之電容，但因 D 受 (1+γ) 放大至 &gt; 25 且內部累積跨壓受限，僅 δθ = 0.08° 之微小相位誤差即造成雙頻萃取誤差約 +20%。",
+        fix: "將元件邊長由 100 μm 縮減至 20 μm（使 γ 與 V<sub>sub</sub> 同步降低 25 倍），可同時抑制基板壓降損耗、Roll-off 與相位誤差放大。"
       },
       en: {
         tag: "Coupled | Sub. IR + Error",
-        title: "Substrate Voltage Eating × Roll-Off × D-Amplified Distortion",
-        mech: "Extreme leakage drops >30% voltage across the substrate (V<sub>sub</sub> = I<sub>g</sub>R<sub>sub</sub>); the same γ = R<sub>s</sub>AG<sub>ox</sub> shrinks dV<sub>int</sub>/dV<sub>app</sub> to 1/(1+γ) and C<sub>m</sub> to 1/(1+γ)²!",
-        effect: "At δθ=0° Yang–Hu still fits the starved V<sub>int</sub>, but since D scales by (1+γ) > 25, a tiny δθ = 0.08° blows up C<sub>corr,12</sub> by ~20% while clamping max V<sub>int</sub>!",
-        fix: "Shrink device side from 100 μm to 20 μm (25× drop in γ and V<sub>sub</sub>) to cure voltage starvation, roll-off, and phase distortion together!"
+        title: "Substrate Series Voltage Drop × Roll-Off × D-Amplified Distortion",
+        mech: "Extreme leakage drops >30% of applied voltage across substrate series resistance (V<sub>sub</sub> = I<sub>g</sub>R<sub>sub</sub>); the same γ = R<sub>s</sub>AG<sub>ox</sub> attenuates dV<sub>int</sub>/dV<sub>app</sub> to 1/(1+γ) and C<sub>m</sub> to 1/(1+γ)².",
+        effect: "At δθ = 0°, Yang–Hu still recovers C at the attenuated V<sub>int</sub>, but since D scales by (1+γ) > 25, a small δθ = 0.08° induces ~20% error in C<sub>corr,12</sub> while limiting maximum V<sub>int</sub>.",
+        fix: "Reduce device side length from 100 μm to 20 μm (25× reduction in γ and V<sub>sub</sub>) to mitigate voltage attenuation, roll-off, and phase-error amplification concurrently."
       }
     }
   ];
@@ -1746,13 +1766,13 @@
     const kNeg = 1.8;
     const vNegRef = 1.1;
 
-    const Gpos = Math.exp(kPos * (Math.min(Vox, 2.5) - vRef));
-    const Gneg = gNegScale * Math.exp(kNeg * (Math.min(-Vox, 2.5) - vNegRef));
+    const Gpos = Math.exp(kPos * (Math.min(Vox, 8.0) - vRef));
+    const Gneg = gNegScale * Math.exp(kNeg * (Math.min(-Vox, 8.0) - vNegRef));
     const Gox = Gpeak * driftMult * (Gpos + Gneg);
 
     // Exact integral from 0 to Vox for physically consistent DC leakage current
-    const Ipos = (Math.exp(kPos * (Math.min(Vox, 2.5) - vRef)) - Math.exp(-kPos * vRef)) / kPos;
-    const Ineg = (gNegScale * (Math.exp(kNeg * (Math.min(-Vox, 2.5) - vNegRef)) - Math.exp(-kNeg * vNegRef))) / (-kNeg);
+    const Ipos = (Math.exp(kPos * (Math.min(Vox, 8.0) - vRef)) - Math.exp(-kPos * vRef)) / kPos;
+    const Ineg = (gNegScale * (Math.exp(kNeg * (Math.min(-Vox, 8.0) - vNegRef)) - Math.exp(-kNeg * vNegRef))) / (-kNeg);
     const Ig = Gpeak * driftMult * (Ipos + Ineg);
     return { Gox, Ig };
   }
@@ -1851,7 +1871,7 @@
       const gOxAcc = Gox * wAcc;
 
       if (NbtPeak > 0) {
-        const halfSliceZ = (0.5 * dx) / (w * EPS_HK);
+        const [halfSliceZr, halfSliceZi] = cInv(2.0 * N_SLICE * gOxDepl, 2.0 * N_SLICE * w * Cox);
         const accWeight = 1.0 / (1.0 + Math.exp(-(psiS + 0.08) / 0.07));
         const NbtEff = NbtPeak * (0.20 + 0.80 * accWeight);
         const tau0Base = 1.0 / Math.max(1e-12, 8.0e-20 * VTH * sc.ns);
@@ -1863,15 +1883,16 @@
           const srcR = (w * wt * Q * NbtEff) / dT;
           const srcI = (w * Q * NbtEff) / dT;
           let [zr, zi] = cInv(yr, yi);
-          zi -= halfSliceZ;
+          zr += halfSliceZr;
+          zi += halfSliceZi;
           [yr, yi] = cInv(zr, zi);
           yr += dx * srcR;
           yi += dx * srcI;
           [zr, zi] = cInv(yr, yi);
-          zi -= halfSliceZ;
+          zr += halfSliceZr;
+          zi += halfSliceZi;
           [yr, yi] = cInv(zr, zi);
         }
-        if (gOxDepl > 0) yr += gOxDepl;
       } else {
         const [zSr, zSi] = cInv(yr, yi);
         const [zOxr, zOxi] = cInv(gOxDepl, w * Cox);
@@ -2080,6 +2101,28 @@
     const a = byVint[lo], b = byVint[hi];
     const t = (vint - a.Vint) / (b.Vint - a.Vint + 1e-12);
     return a.Ctrue + t * (b.Ctrue - a.Ctrue);
+  }
+
+  function interpAtVgApp(raw, vgApp) {
+    const byApp = raw.slice().sort((a, b) => a.VgApp - b.VgApp);
+    if (vgApp <= byApp[0].VgApp) return byApp[0];
+    if (vgApp >= byApp[byApp.length - 1].VgApp) return byApp[byApp.length - 1];
+    let lo = 0, hi = byApp.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (byApp[mid].VgApp <= vgApp) lo = mid; else hi = mid;
+    }
+    const a = byApp[lo], b = byApp[hi];
+    const t = (vgApp - a.VgApp) / (b.VgApp - a.VgApp + 1e-12);
+    const lerp = (x, y) => x + t * (y - x);
+    return {
+      psiS: lerp(a.psiS, b.psiS),
+      Vint: lerp(a.Vint, b.Vint),
+      VgApp: vgApp,
+      Vox: lerp(a.Vox, b.Vox),
+      Ig: lerp(a.Ig, b.Ig),
+      Gox: lerp(a.Gox, b.Gox)
+    };
   }
 
   // ==================== Canvas Rendering Helpers ====================
@@ -2477,8 +2520,8 @@
     const ratio = cur.Gox / Math.max(1e-9, cur.Gchord);
     const curIgAmps = Math.abs(cur.Ig * sim.A);
     const badgeTxt = isEn
-      ? `Cursor: |I_g| = ${formatCurrent(curIgAmps)} (${formatCurrDensity(Math.abs(cur.Ig))}) -> G_ox = ${formatG(cur.Gox)} S/cm² (${ratio.toFixed(1)}x naive J_g/V_ox)`
-      : `游標處：|I_g| = ${formatCurrent(curIgAmps)}（${formatCurrDensity(Math.abs(cur.Ig))}）→ AC G_ox = ${formatG(cur.Gox)} S/cm²（為靜態 J_g/V_ox 的 ${ratio.toFixed(1)} 倍）`;
+      ? `Cursor: |I_g| = ${formatCurrent(curIgAmps)} (${formatCurrDensity(Math.abs(cur.Ig))}) -> G_ox = ${formatG(cur.Gox)} S/cm² (${ratio.toFixed(1)}× static chord J_g/V_ox)`
+      : `游標處：|I_g| = ${formatCurrent(curIgAmps)}（${formatCurrDensity(Math.abs(cur.Ig))}）→ AC G_ox = ${formatG(cur.Gox)} S/cm²（為靜態割線 J_g/V_ox 之 ${ratio.toFixed(1)} 倍）`;
     ctx.font = "800 10.5px Microsoft JhengHei, sans-serif";
     const bw = Math.min(pw - 16, ctx.measureText(badgeTxt).width + 14);
     ctx.fillStyle = "rgba(255,255,255,0.92)";
@@ -2552,7 +2595,7 @@
     const ptsApp = sim.raw.slice().sort((a, b) => a.VgApp - b.VgApp)
       .filter(pt => pt.VgApp >= minV - 0.15 && pt.VgApp <= maxV + 0.15);
 
-    // Shaded substrate voltage-eating region between 1:1 line and V_int
+    // Shaded substrate series voltage-drop region between 1:1 line and V_int
     if (state.irDropOn && ptsApp.length > 1) {
       ctx.fillStyle = "rgba(220, 38, 38, 0.13)";
       ctx.beginPath();
@@ -2619,12 +2662,12 @@
     let badgeTxt;
     if (!state.irDropOn) {
       badgeTxt = isEn
-        ? "DC IR-drop OFF (V_sub neglected). Enable Pitfall 5 or click Preset 9 to simulate substrate eating!"
-        : "未勾選「地雷 5 (DC I_g·R_s)」：V_sub 預設忽略；勾選或點選「⑨ 極高漏電基板吃壓」即可模擬！";
+        ? "DC IR-drop OFF (V_sub neglected). Enable Error 5 or select Preset 9 to simulate substrate series voltage drop."
+        : "未啟用「誤差源 5 (DC I_g·R_s)」：預設忽略 V_sub；啟用該項或點選「9. 極高漏電：基板分壓損耗與失真」以進行模擬。";
     } else {
       badgeTxt = isEn
         ? `V_app=${cur.VgApp.toFixed(2)}V = V_int(${cur.Vint.toFixed(2)}V) + V_sub(${vSub.toFixed(2)}V, ${subPct.toFixed(0)}%) | γ=${cur.RsAGox.toFixed(2)} | η_V=${etaPct.toFixed(0)}% | Roll-off ${rollPct.toFixed(1)}%`
-        : `V_app=${cur.VgApp.toFixed(2)}V = V_int(${cur.Vint.toFixed(2)}V) + 基板吃壓(${vSub.toFixed(2)}V, ${subPct.toFixed(0)}%)｜γ=${cur.RsAGox.toFixed(2)}｜傳遞率 ${etaPct.toFixed(0)}%｜Roll-off ${rollPct.toFixed(1)}%`;
+        : `V_app=${cur.VgApp.toFixed(2)}V = V_int(${cur.Vint.toFixed(2)}V) + 基板分壓(${vSub.toFixed(2)}V, ${subPct.toFixed(0)}%)｜γ=${cur.RsAGox.toFixed(2)}｜傳遞率 ${etaPct.toFixed(0)}%｜Roll-off ${rollPct.toFixed(1)}%`;
     }
     ctx.font = "800 10.3px Microsoft JhengHei, sans-serif";
     const bw = Math.min(pw - 16, ctx.measureText(badgeTxt).width + 14);
@@ -2806,48 +2849,48 @@
     setAs(
       "as1", a1Ok,
       state.measMode !== "cp"
-        ? `目前切換至「${state.measMode.toUpperCase()}」模式，非 Yang–Hu 所需的平行 Cp-Gp 拓撲，表觀電容發生強烈 Roll-up！`
-        : `目前混入 L = ${state.indNh} nH 寄生電感（高頻 +jωL 電抗），3 元件假設破裂導致 Yang–Hu 系統性高估真實電容！`,
+        ? `目前切換至「${state.measMode.toUpperCase()}」模式，非 Yang–Hu 所需之並聯 Cp-Gp 拓撲，導致表觀電容出現顯著 Roll-up 假性特徵 (artifact)。`
+        : `目前包含 L = ${state.indNh} nH 寄生電感（高頻 +jωL 電抗），三元件集中假設失效，導致 Yang–Hu 法系統性高估真實電容。`,
       state.measMode !== "cp"
-        ? `Currently in ${state.measMode.toUpperCase()} mode rather than parallel Cp-Gp, creating massive Roll-up artifacts!`
-        : `Parasitic inductance L = ${state.indNh} nH breaks the 3-element lumped topology, overestimating C_true at MHz!`,
-      "無寄生電感且採平行 Cp-Gp 模式，完全符合 (C ∥ G_ox) + R_s 集中 3 元件電路。",
-      "Zero parasitic inductance and Cp-Gp mode selected; (C ∥ G_ox) + R_s lumped model holds strictly."
+        ? `Currently in ${state.measMode.toUpperCase()} mode rather than parallel Cp-Gp, producing pronounced Roll-up artifacts.`
+        : `Parasitic inductance L = ${state.indNh} nH violates the 3-element lumped topology, systematically overestimating C_true at MHz.`,
+      "無寄生電感且採用並聯 Cp-Gp 模式，嚴格符合 (C ∥ G_ox) + R_s 集中三元件電路模型。",
+      "Zero parasitic inductance and parallel Cp-Gp mode selected; (C ∥ G_ox) + R_s lumped model holds strictly."
     );
 
     setAs(
       "as2", a2Ok,
-      (state.trapsOn ? "已加入介面/邊界陷阱（D_it + N_bt）使 C(f₁) ≠ C(f₂)；" : "") + (state.driftPct > 0 ? `掃描間存在 ${state.driftPct}% SILC 漂移；` : "") + "雙頻相減無法消元，C_corr,12 與 C_corr,23 分家！",
-      (state.trapsOn ? "Active D_it + N_bt dispersion makes C(f₁) ≠ C(f₂); " : "") + (state.driftPct > 0 ? `${state.driftPct}% inter-sweep SILC drift breaks cancellation; ` : "") + "C_corr,12 and C_corr,23 diverge!",
-      "無陷阱色散且掃描間無漂移，C 與 G_ox 在 f₁–f₂ 之間嚴格與頻率無關。",
+      (state.trapsOn ? "已啟用介面與邊界陷阱（D_it + N_bt），造成 C(f₁) ≠ C(f₂)；" : "") + (state.driftPct > 0 ? `掃描間存在 ${state.driftPct}% SILC 漂移；` : "") + "雙頻相減無法完全消元，C_corr,12 與 C_corr,23 產生分歧。",
+      (state.trapsOn ? "Active D_it + N_bt dispersion causes C(f₁) ≠ C(f₂); " : "") + (state.driftPct > 0 ? `${state.driftPct}% inter-sweep SILC drift breaks cancellation; ` : "") + "C_corr,12 and C_corr,23 diverge.",
+      "無陷阱色散且掃描間無漂移，C 與 G_ox 於 f₁–f₂ 間嚴格與頻率無關。",
       "No trap dispersion and zero inter-sweep drift; C and G_ox are strictly frequency-invariant."
     );
 
     setAs(
       "as3", a3Ok,
-      `目前游標位於 ψ_s = ${cur.psiS.toFixed(2)} V（非強累積區），半導體電容 C_s 不可忽略，空乏區 G_ox 並聯於 C_ox 破壞單層等效！`,
-      `Cursor at ψ_s = ${cur.psiS.toFixed(2)} V (outside strong accumulation): finite C_s & depletion topology deviate from the 3-element model.`,
-      `游標位於強累積區（ψ_s = +${cur.psiS.toFixed(2)} V，C_s = ${(cur.CsHF * 1e6).toFixed(0)} μF/cm²），單層等效高度精確。`,
+      `目前游標位於 ψ_s = ${cur.psiS.toFixed(2)} V（非強累積區），半導體空間電荷電容 C_s 不可忽略，空乏區 G_ox 並聯於 C_ox 破壞單層等效假設。`,
+      `Cursor at ψ_s = ${cur.psiS.toFixed(2)} V (outside strong accumulation): finite C_s and depletion topology deviate from the 3-element model.`,
+      `游標位於強累積區（ψ_s = +${cur.psiS.toFixed(2)} V，C_s = ${(cur.CsHF * 1e6).toFixed(0)} μF/cm²），單層電容等效高度精確。`,
       `Cursor in strong accumulation (ψ_s = +${cur.psiS.toFixed(2)} V, C_s = ${(cur.CsHF * 1e6).toFixed(0)} μF/cm²); single-layer model holds.`
     );
 
     setAs(
       "as4", a4Ok,
-      `2D 分散式因子 R_sheet·G_ox·A = ${cur.RsheetFactor.toFixed(2)}（過大！），大面積 (${state.areaUm} μm) 電流沿閘極漏光使等效 R_s(f) 隨頻率改變！試著點選「20 μm」立即救回！`,
-      `2D distributed factor R_sheet·G_ox·A = ${cur.RsheetFactor.toFixed(2)} is too large at ${state.areaUm} μm; shrink device to 20 μm to restore lumped behavior!`,
+      `2D 分散式因子 R_sheet·G_ox·A = ${cur.RsheetFactor.toFixed(2)} 過大，於 ${state.areaUm} μm 尺寸下漏電流沿閘極衰減，使等效 R_s(f) 隨頻率變化；縮小元件邊長至 20 μm 可恢復集中等效。`,
+      `2D distributed factor R_sheet·G_ox·A = ${cur.RsheetFactor.toFixed(2)} is excessive at ${state.areaUm} μm; reducing device side length to 20 μm restores lumped behavior.`,
       state.rsheet === 0
-        ? "無 2D 閘極薄層分散式電阻效應（均勻電位），集中 R_s 假設成立。"
-        : `縮小面積至 ${state.areaUm} μm 使 R_sheet·G_ox·A = ${cur.RsheetFactor.toFixed(3)} ≪ 1，集中等效成功恢復！`,
+        ? "無 2D 閘極薄層分散式電阻效應（電位分佈均勻），集中 R_s 假設成立。"
+        : `元件邊長縮減至 ${state.areaUm} μm 後，R_sheet·G_ox·A = ${cur.RsheetFactor.toFixed(3)} ≪ 1，集中等效模型成立。`,
       state.rsheet === 0
         ? "Uniform gate potential (R_sheet = 0); lumped R_s assumption holds."
-        : `Shrinking area to ${state.areaUm} μm keeps R_sheet·G_ox·A = ${cur.RsheetFactor.toFixed(3)} ≪ 1, rescuing the lumped model!`
+        : `Reducing device side to ${state.areaUm} μm yields R_sheet·G_ox·A = ${cur.RsheetFactor.toFixed(3)} ≪ 1, restoring the lumped model.`
     );
 
     setAs(
       "as5", a5Ok,
-      `檢查警告：${Math.abs(cur.D2) > 15 ? `D₂=${cur.D2.toFixed(1)} 過高 ` : ""}${freqRatio < 1.8 ? `f₁/f₂=${freqRatio.toFixed(2)}× 太近 ` : ""}${Math.abs(state.phaseDeg) > 0.05 ? `δθ=${state.phaseDeg.toFixed(2)}° ` : ""}${(state.irDropOn && !state.irFixOn && irVal >= 0.05) ? `未修 X 軸 I_g·R_s = +${irVal.toFixed(2)} V` : ""}`.trim(),
-      `Warning: ${Math.abs(cur.D2) > 15 ? `D₂=${cur.D2.toFixed(1)} too high; ` : ""}${freqRatio < 1.8 ? `f₁/f₂=${freqRatio.toFixed(2)}× too close; ` : ""}${Math.abs(state.phaseDeg) > 0.05 ? `δθ=${state.phaseDeg.toFixed(2)}°; ` : ""}${(state.irDropOn && !state.irFixOn && irVal >= 0.05) ? `uncorrected IR-drop +${irVal.toFixed(2)} V` : ""}`.trim(),
-      `D(f₂) = ${cur.D2.toFixed(1)}（安全區）、頻率比 ${freqRatio.toFixed(1)}×、δθ ≈ 0，且 X 軸壓降無誤差。`,
+      `警示項目：${Math.abs(cur.D2) > 15 ? `D₂ = ${cur.D2.toFixed(1)} 過高 ` : ""}${freqRatio < 1.8 ? `f₁/f₂ = ${freqRatio.toFixed(2)}× 過近 ` : ""}${Math.abs(state.phaseDeg) > 0.05 ? `δθ = ${state.phaseDeg.toFixed(2)}° ` : ""}${(state.irDropOn && !state.irFixOn && irVal >= 0.05) ? `未校正 X 軸 I_g·R_s = +${irVal.toFixed(2)} V` : ""}`.trim(),
+      `Warning: ${Math.abs(cur.D2) > 15 ? `D₂=${cur.D2.toFixed(1)} excessive; ` : ""}${freqRatio < 1.8 ? `f₁/f₂=${freqRatio.toFixed(2)}× too close; ` : ""}${Math.abs(state.phaseDeg) > 0.05 ? `δθ=${state.phaseDeg.toFixed(2)}°; ` : ""}${(state.irDropOn && !state.irFixOn && irVal >= 0.05) ? `uncorrected IR-drop +${irVal.toFixed(2)} V` : ""}`.trim(),
+      `D(f₂) = ${cur.D2.toFixed(1)}（安全視窗）、頻率比 ${freqRatio.toFixed(1)}×、δθ ≈ 0，且 X 軸壓降誤差受控。`,
       `D(f₂) = ${cur.D2.toFixed(1)} (safe window), ratio ${freqRatio.toFixed(1)}×, δθ ≈ 0, and X-axis IR-drop controlled.`
     );
 
@@ -2862,54 +2905,54 @@
 
     if (state.measMode === "qscv") {
       bar.className = "verdict-bar is-fail";
-      vt.textContent = isEn ? "QSCV Severe Roll-Up Failure: DC Leakage Overwhelms Displacement Current" : "QSCV 嚴重 Roll-up 失效：直流漏電徹底淹沒位移電流";
+      vt.textContent = isEn ? "QSCV Severe Roll-Up Failure: DC Leakage Dominates Displacement Current" : "QSCV 嚴重 Roll-up 失效：直流漏電主導總電流";
       vx.textContent = isEn
-        ? `At V_g = ${state.vgCursor.toFixed(2)} V, I_g/rampRate adds +${((cur.Cm1 - cur.Ctrue) * 1e6).toFixed(0)} μF/cm²! Switch back to high-frequency Cp-Gp mode and use Yang–Hu two-frequency calibration.`
-        : `游標處直流漏電產生 +${((cur.Cm1 - cur.Ctrue) * 1e6).toFixed(0)} μF/cm² 假電容衝出畫面！超薄高漏電元件應立即棄用 QSCV，改用高頻 Cp-Gp 搭配 Yang–Hu 雙頻校正。`;
+        ? `At V_g = ${state.vgCursor.toFixed(2)} V, I_g/rampRate introduces +${((cur.Cm1 - cur.Ctrue) * 1e6).toFixed(0)} μF/cm² spurious capacitance. Use high-frequency parallel Cp-Gp mode with Yang–Hu two-frequency calibration.`
+        : `游標處直流漏電產生 +${((cur.Cm1 - cur.Ctrue) * 1e6).toFixed(0)} μF/cm² 表觀假性電容，遠超座標軸範圍。超薄高漏電氧化層元件應停用 QSCV，改採高頻並聯 Cp-Gp 模式結合 Yang–Hu 雙頻校正。`;
     } else if (state.measMode === "cs") {
       bar.className = "verdict-bar is-fail";
-      vt.textContent = isEn ? "Series Mode (Cs-Rs) Roll-Up Artifact: C_s = C_p(1 + D²)" : "LCR 串聯模式（Cs-Rs）造成異常 Roll-up：C_s = C_p(1 + D²)";
+      vt.textContent = isEn ? "Series Mode (Cs-Rs) Roll-Up Artifact: C_s = C_p(1 + D²)" : "LCR 串聯模式（Cs-Rs）引發表觀 Roll-up 假性特徵：C_s = C_p(1 + D²)";
       vx.textContent = isEn
-        ? `With D(f₂) = ${cur.D2.toFixed(1)}, series-mode C_m(f₂) rockets to ${(cur.Cm2 * 1e6).toFixed(1)} μF/cm² (${(cur.Cm2 / cur.Ctrue).toFixed(1)}× C_true)! Switch LCR meter to Parallel Cp-Gp mode.`
-        : `因 D(f₂) = ${cur.D2.toFixed(1)}，串聯模式把電容放大 (1+D²) 倍飆至 ${(cur.Cm2 * 1e6).toFixed(1)} μF/cm²（真值的 ${(cur.Cm2 / cur.Ctrue).toFixed(1)} 倍）！請將左側 LCR 模式切回「平行 Cp-G_p」。`;
+        ? `With D(f₂) = ${cur.D2.toFixed(1)}, series-mode C_m(f₂) increases to ${(cur.Cm2 * 1e6).toFixed(1)} μF/cm² (${(cur.Cm2 / cur.Ctrue).toFixed(1)}× C_true). Switch the LCR meter to Parallel Cp-Gp mode.`
+        : `因 D(f₂) = ${cur.D2.toFixed(1)}，串聯模式將電容放大 (1+D²) 倍至 ${(cur.Cm2 * 1e6).toFixed(1)} μF/cm²（真值的 ${(cur.Cm2 / cur.Ctrue).toFixed(1)} 倍）。請將 LCR 儀表模式切換為「並聯 C_p-G_p」。`;
     } else if (state.irDropOn && !state.irFixOn && irVal >= 0.05) {
       const etaPct = 100.0 / (1.0 + cur.RsAGox);
       const yBroken = Math.abs(err12Pct) > 2.5 || !isFinite(err12Pct) || cur.R2 < 0.995;
       if (yBroken) {
         bar.className = "verdict-bar is-fail";
         vt.textContent = isEn
-          ? `Extreme Leakage: Substrate Eats +${irVal.toFixed(2)} V + Roll-Off (${rawDropPct.toFixed(1)}%) + Calibration Distortion (${err12Pct.toFixed(1)}%)!`
-          : `極高漏電：基板吃壓 +${irVal.toFixed(2)} V × Roll-off (${rawDropPct.toFixed(1)}%) × 雙頻失真 (${err12Pct.toFixed(1)}%)！`;
+          ? `Extreme Leakage: Substrate Series Drop +${irVal.toFixed(2)} V + Roll-Off (${rawDropPct.toFixed(1)}%) + Calibration Error (${err12Pct.toFixed(1)}%)`
+          : `極高漏電耦合：基板串聯壓降 +${irVal.toFixed(2)} V × Roll-off (${rawDropPct.toFixed(1)}%) × 雙頻失真 (${err12Pct.toFixed(1)}%)`;
         vx.textContent = isEn
-          ? `Substrate eats +${irVal.toFixed(2)} V (leaving V_int=${cur.Vint.toFixed(2)} V, η_V=${etaPct.toFixed(0)}%) while γ=${cur.RsAGox.toFixed(2)} boosts D(f₂)=${cur.D2.toFixed(1)} via (1+γ): tiny δθ=${state.phaseDeg.toFixed(2)}° blows up C_corr,12 by ${err12Pct.toFixed(1)}% (3rd-freq split ${diff23Pct.toFixed(1)}%). Shrink area to 20 μm (cuts γ 25×) or zero δθ!`
-          : `基板吃掉 +${irVal.toFixed(2)} V（V_int=${cur.Vint.toFixed(2)} V、增量傳遞率剩 ${etaPct.toFixed(0)}%），同時 γ=R_s·A·G_ox=${cur.RsAGox.toFixed(2)} 把 D(f₂) 乘上 (1+γ) 衝至 ${cur.D2.toFixed(1)}，讓微弱 δθ=${state.phaseDeg.toFixed(2)}° 把 C_corr,12 炸偏 ${err12Pct.toFixed(1)}%（第3頻差異 ${diff23Pct.toFixed(1)}%）！請點「20 μm」縮面積讓 γ 驟降 25 倍，或把 δθ 歸 0° 對照純理論表現。`;
+          ? `Substrate series resistance drops +${irVal.toFixed(2)} V (leaving V_int=${cur.Vint.toFixed(2)} V, η_V=${etaPct.toFixed(0)}%) while γ=${cur.RsAGox.toFixed(2)} scales D(f₂)=${cur.D2.toFixed(1)} by (1+γ); small δθ=${state.phaseDeg.toFixed(2)}° induces ${err12Pct.toFixed(1)}% error in C_corr,12 (3rd-freq discrepancy ${diff23Pct.toFixed(1)}%). Reduce area to 20 μm (25× lower γ) or set δθ = 0°.`
+          : `直流漏電於基板串聯電阻產生 +${irVal.toFixed(2)} V 壓降損耗（V_int=${cur.Vint.toFixed(2)} V、增量傳遞率剩 ${etaPct.toFixed(0)}%），同時 γ=R_s·A·G_ox=${cur.RsAGox.toFixed(2)} 將 D(f₂) 放大 (1+γ) 倍至 ${cur.D2.toFixed(1)}，使微小 δθ=${state.phaseDeg.toFixed(2)}° 造成 C_corr,12 誤差 ${err12Pct.toFixed(1)}%（第三頻差異 ${diff23Pct.toFixed(1)}%）。可將邊長縮減至 20 μm（使 γ 降低 25 倍）或將 δθ 設為 0° 進行對照。`;
       } else {
         bar.className = "verdict-bar is-warn";
         vt.textContent = isEn
-          ? `Y-Axis Restored at Starved V_int (${cur.Vint.toFixed(2)} V), but Substrate Eats +${irVal.toFixed(2)} V!`
-          : `Y 軸電容已還原，但基板吃掉 +${irVal.toFixed(2)} V 導致累積跨壓縮水與 X 軸拉偏！`;
+          ? `Y-Axis Restored at Attenuated V_int (${cur.Vint.toFixed(2)} V), with Substrate Series Drop +${irVal.toFixed(2)} V`
+          : `Y 軸電容已還原，惟基板串聯壓降損耗 +${irVal.toFixed(2)} V 造成內部累積跨壓衰減與 X 軸偏移`;
         vx.textContent = isEn
-          ? `With ideal δθ=0°, Yang–Hu recovers C_true at starved V_int=${cur.Vint.toFixed(2)} V (γ=${cur.RsAGox.toFixed(2)}, η_V=${etaPct.toFixed(0)}%), yet +${irVal.toFixed(2)} V terminal stretch makes EOT look thicker. Check "Apply V_int Fix" or inspect Plot C Substrate V_int/V_sub!`
-          : `在 δθ=0° 理想儀表下，Yang–Hu 雖可修回受限點 V_int=${cur.Vint.toFixed(2)} V 處的 C_true（γ=${cur.RsAGox.toFixed(2)}、傳遞率 ${etaPct.toFixed(0)}%），但外部已被吃掉 +${irVal.toFixed(2)} V；勾選「同步修正 X 軸」或點「20 μm」即可恢復完整累積區！`;
+          ? `At δθ=0°, Yang–Hu recovers C_true at the attenuated V_int=${cur.Vint.toFixed(2)} V (γ=${cur.RsAGox.toFixed(2)}, η_V=${etaPct.toFixed(0)}%), whereas +${irVal.toFixed(2)} V series drop stretches the terminal C-V curve. Enable V_int X-axis correction or inspect Plot C Substrate V_int/V_sub.`
+          : `在 δθ=0° 理想相位條件下，Yang–Hu 法雖可還原受限點 V_int=${cur.Vint.toFixed(2)} V 處之真實電容 C_true（γ=${cur.RsAGox.toFixed(2)}、增量傳遞率 ${etaPct.toFixed(0)}%），但外部偏壓已因基板串聯電阻分壓損耗 +${irVal.toFixed(2)} V；啟用「V_int 校正 X 軸」或將面積縮減至 20 μm 可恢復完整累積區曲線。`;
       }
     } else if (!a4Ok) {
       bar.className = "verdict-bar is-fail";
-      vt.textContent = isEn ? "Pitfall 4: 2D Distributed Gate RC Breaks Lumped Model!" : "地雷 4 爆發：2D 分散式閘極 RC 令雙頻法依然偏低 Roll-off！";
+      vt.textContent = isEn ? "Error Source 4: 2D Distributed Gate RC Invalidates Lumped Model" : "誤差源 4 觸發：2D 分散式閘極 RC 導致雙頻校正仍殘留 Roll-off 低估";
       vx.textContent = isEn
-        ? `At ${state.areaUm}×${state.areaUm} μm² with R_sheet = ${state.rsheet} Ω/sq, Yang–Hu still underestimates C_true by ${err12Pct.toFixed(1)}%. Click "20 μm" area button on the left to shrink L² by 100× and see instant recovery!`
-        : `在 ${state.areaUm}×${state.areaUm} μm² 大面積配 R_sheet=${state.rsheet} Ω/sq 下，即使套用雙頻法仍低估 ${Math.abs(err12Pct).toFixed(1)}%！快點左側「20 μm」縮小面積讓 L² 驟降 100 倍，立刻見證雙頻奇蹟復活！`;
+        ? `At ${state.areaUm}×${state.areaUm} μm² with R_sheet = ${state.rsheet} Ω/sq, Yang–Hu still underestimates C_true by ${Math.abs(err12Pct).toFixed(1)}%. Select the 20 μm device geometry to reduce L² by 100× and restore lumped-element behavior.`
+        : `在 ${state.areaUm}×${state.areaUm} μm² 面積與 R_sheet=${state.rsheet} Ω/sq 條件下，套用雙頻法後仍低估 ${Math.abs(err12Pct).toFixed(1)}%。將元件邊長切換為「20 μm」使 L² 降低 100 倍，即可恢復集中元件假設。`;
     } else if (!a1Ok || !a2Ok || Math.abs(err12Pct) > 2.5 || !isFinite(err12Pct) || cur.R2 < 0.995) {
       bar.className = "verdict-bar is-fail";
-      vt.textContent = isEn ? "Calibration Compromised: One or More Assumptions Violated" : "雙頻校正失真警告：關鍵物理假設已遭破壞！";
+      vt.textContent = isEn ? "Calibration Compromised: Core Physical Assumptions Violated" : "雙頻校正失真警示：核心物理假設未成立";
       vx.textContent = isEn
-        ? `C_corr,12 deviates by ${isFinite(err12Pct) ? err12Pct.toFixed(1) : "NaN"}%, 3rd-freq discrepancy is ${isFinite(diff23Pct) ? diff23Pct.toFixed(1) : "NaN"}%, and Plot B R² drops to ${cur.R2.toFixed(4)}. Inspect the red violated cards below!`
-        : `目前 C_corr,12 誤差達 ${isFinite(err12Pct) ? err12Pct.toFixed(1) : "發散"}%、第 3 頻差異 ${isFinite(diff23Pct) ? diff23Pct.toFixed(1) : "發散"}%、Plot B 線性度 R² = ${cur.R2.toFixed(4)}！對照下方亮紅燈的假設卡與 Plot B 彎曲即可抓出元兇。`;
+        ? `C_corr,12 deviates by ${isFinite(err12Pct) ? err12Pct.toFixed(1) : "NaN"}%, 3rd-freq discrepancy is ${isFinite(diff23Pct) ? diff23Pct.toFixed(1) : "NaN"}%, and Plot B R² drops to ${cur.R2.toFixed(4)}. Inspect the violated assumption cards below.`
+        : `目前 C_corr,12 誤差為 ${isFinite(err12Pct) ? err12Pct.toFixed(1) : "發散"}%、第三頻差異 ${isFinite(diff23Pct) ? diff23Pct.toFixed(1) : "發散"}%、圖 B 線性度 R² = ${cur.R2.toFixed(4)}。可依據下方標示「違反 FAIL」之假設項目與圖 B 曲率變化鑑別主要誤差源。`;
     } else {
       bar.className = "verdict-bar";
-      vt.textContent = isEn ? "Ideal Yang–Hu Recovery Verified: Severe Roll-off Restored to < 0.1% Error!" : "Yang–Hu 雙頻校正完美成功：嚴重 Roll-off 已還原至 0.1% 內誤差！";
+      vt.textContent = isEn ? "Yang–Hu Calibration Verified: Severe Roll-off Restored to < 0.1% Error" : "Yang–Hu 雙頻校正驗證通過：嚴重 Roll-off 已還原至 0.1% 誤差內";
       vx.textContent = isEn
-        ? `Raw C_m(f₁) rolled off by ${rawDropPct.toFixed(1)}% due to R_s·G_ox = ${cur.RsAGox.toFixed(2)}, yet C_corr,12 recovers C_true within ${Math.abs(err12Pct).toFixed(2)}%, 3rd-freq check passes (${diff23Pct.toFixed(2)}%), and Plot B R² = ${cur.R2.toFixed(4)}!`
-        : `雖然原始高頻 C_m(f₁) 因 R_s·G_ox=${cur.RsAGox.toFixed(2)} 劇烈下墜 ${rawDropPct.toFixed(1)}%，雙頻線性相減精準消去 R_s 與 G_ox，誤差僅 ${Math.abs(err12Pct).toFixed(2)}%、第 3 頻交叉檢核 PASS（${diff23Pct.toFixed(2)}%）、Plot B 線性度 R² = ${cur.R2.toFixed(4)}！`;
+        ? `Raw C_m(f₁) rolled off by ${rawDropPct.toFixed(1)}% due to R_s·A·G_ox = ${cur.RsAGox.toFixed(2)}, while C_corr,12 recovers C_true within ${Math.abs(err12Pct).toFixed(2)}%, 3rd-freq check passes (${diff23Pct.toFixed(2)}%), and Plot B R² = ${cur.R2.toFixed(4)}.`
+        : `儘管原始高頻 C_m(f₁) 因 R_s·A·G_ox=${cur.RsAGox.toFixed(2)} 產生 ${rawDropPct.toFixed(1)}% 衰減，雙頻線性相減精確消去 R_s 與 G_ox，萃取誤差僅 ${Math.abs(err12Pct).toFixed(2)}%（第三頻交叉驗證差異 ${diff23Pct.toFixed(2)}%、圖 B 線性度 R² = ${cur.R2.toFixed(4)}）。`;
     }
   }
 
@@ -2967,6 +3010,10 @@
     document.getElementById("convChordVal").textContent = `${formatG(cur.Gchord)} S/cm²`;
     document.getElementById("convSlopeVal").textContent = `${formatG(cur.GmeasSlope)} S/cm²`;
     document.getElementById("convRatioTag").textContent = `${ratio.toFixed(1)}× |J_g/V_ox|`;
+    const pt1V = interpAtVgApp(sim.raw, 1.0);
+    const jg1V = Math.abs(pt1V.Ig);
+    const ig1V = jg1V * sim.A;
+    document.getElementById("convTerm1VVal").textContent = `${formatCurrDensity(jg1V)} (${formatCurrent(ig1V)})`;
 
     document.getElementById("valVg").textContent = (state.vgCursor >= 0 ? "+" : "") + state.vgCursor.toFixed(2) + " V";
     document.getElementById("valEot").textContent = state.eotNm.toFixed(1) + " nm (" + (sim.Cox * 1e6).toFixed(2) + " μF/cm²)";
@@ -3001,15 +3048,15 @@
     k3v.textContent = `D = ${Math.abs(cur.D2).toFixed(1)} (${thetaDeg.toFixed(1)}°)`;
     k3v.className = "kpi-val " + (Math.abs(cur.D2) > 15 ? "c-red" : "c-blue");
     document.getElementById("kpi3Sub").innerHTML = isEn
-      ? `${Math.abs(cur.D2) <= 10 ? "D < 10 Safe" : "High-D Alert"} | R<sub>s</sub>·A·G<sub>ox</sub> = ${cur.RsAGox.toFixed(2)}`
-      : `${Math.abs(cur.D2) <= 10 ? "D < 10 安全窗" : "高 D 放大警告"} ｜ R<sub>s</sub>·A·G<sub>ox</sub> = ${cur.RsAGox.toFixed(2)}`;
+      ? `${Math.abs(cur.D2) <= 10 ? "D < 10 Safe Window" : "High-D Alert"} | R<sub>s</sub>·A·G<sub>ox</sub> = ${cur.RsAGox.toFixed(2)}`
+      : `${Math.abs(cur.D2) <= 10 ? "D < 10 安全視窗" : "高 D 相位放大警示"} ｜ R<sub>s</sub>·A·G<sub>ox</sub> = ${cur.RsAGox.toFixed(2)}`;
 
     const k4v = document.getElementById("kpi4Val");
     if (isFinite(cur.Rext) && isFinite(cur.Gext)) {
       k4v.textContent = `${cur.Rext.toFixed(0)} Ω / ${formatG(cur.Gext)} S/cm²`;
       k4v.className = "kpi-val c-amber";
     } else {
-      k4v.textContent = isEn ? "Invalid (Broken)" : "無效 (假設破裂)";
+      k4v.textContent = isEn ? "Invalid (Model Violated)" : "無效 (假設不成立)";
       k4v.className = "kpi-val c-red";
     }
     document.getElementById("kpi4Sub").innerHTML = isEn
