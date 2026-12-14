@@ -322,8 +322,24 @@
     gap: 14px;
     align-items: start;
   }
+  .lab-grid > :first-child,
+  .lab-grid > :last-child {
+    position: sticky;
+    top: 64px;
+    max-height: calc(100vh - 76px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    min-width: 0;
+    scrollbar-width: thin;
+  }
   @media (max-width: 1080px) {
     .lab-grid { grid-template-columns: 1fr; }
+    .lab-grid > :first-child,
+    .lab-grid > :last-child {
+      position: static;
+      max-height: none;
+      overflow-y: visible;
+    }
     .tab-bar { grid-template-columns: repeat(2, 1fr); }
   }
 
@@ -682,7 +698,7 @@
         </div>
 
         <div class="preset-group" id="t0-presets" style="margin-bottom:9px;">
-          <button class="preset-btn active" data-preset="default" data-i18n="t0_p1">(1) 基準組態 (2 nm)</button>
+          <button class="preset-btn active" data-preset="default" data-i18n="t0_p1">(1) 基準組態 (1.0 nm)</button>
           <button class="preset-btn" data-preset="qf_shift" data-i18n="t0_p2">(2) Fixed Charge +Q<sub>f</sub> 平移</button>
           <button class="preset-btn" data-preset="thick_eot" data-i18n="t0_p3">(3) 高 EOT 分壓屏蔽 (50 nm)</button>
           <button class="preset-btn" data-preset="pure_dit" data-i18n="t0_p4">(4) 純淨 D<sub>it</sub> 頻移峰</button>
@@ -691,13 +707,13 @@
         <div class="ctrl compact">
           <div class="ctrl-head">
             <span class="ctrl-label" data-i18n="t0_lbl_eot">等效氧化層厚度 EOT (nm)</span>
-            <span class="ctrl-val" id="t0-eot-val">2.00 nm</span>
+            <span class="ctrl-val" id="t0-eot-val">1.00 nm (10.0 Å)</span>
           </div>
-          <input type="range" id="t0-eot" min="-0.30103" max="1.69897" step="0.001" value="0.30103">
+          <input type="range" id="t0-eot" min="-0.22185" max="1.69897" step="0.001" value="0">
           <div class="eot-chips" id="t0-eot-chips">
-            <button type="button" class="chip-btn" data-eot="0.5">0.5 nm</button>
-            <button type="button" class="chip-btn" data-eot="1">1 nm</button>
-            <button type="button" class="chip-btn active" data-eot="2">2 nm</button>
+            <button type="button" class="chip-btn" data-eot="0.6">0.6 nm</button>
+            <button type="button" class="chip-btn active" data-eot="1">1 nm</button>
+            <button type="button" class="chip-btn" data-eot="2">2 nm</button>
             <button type="button" class="chip-btn" data-eot="5">5 nm</button>
             <button type="button" class="chip-btn" data-eot="10">10 nm</button>
             <button type="button" class="chip-btn" data-eot="50">50 nm</button>
@@ -1010,7 +1026,7 @@
       <div class="card">
         <div class="card-title"><span data-i18n="t2_ctrl_title">邊界限制模擬參數</span> <span class="card-sub">Q4・Q5</span></div>
         <div class="preset-group" id="t2-presets">
-          <button class="preset-btn active" data-preset="sweet" data-i18n="t2_p1">(1) EOT 最佳量測區 (5 nm)</button>
+          <button class="preset-btn" data-preset="sweet" data-i18n="t2_p1">(1) EOT 最佳量測區 (5 nm)</button>
           <button class="preset-btn" data-preset="thick" data-i18n="t2_p2">(2) 高 CET 分壓屏蔽 (50 nm SiC)</button>
           <button class="preset-btn" data-preset="thin" data-i18n="t2_p3">(3) 超薄氧高 Gate Leakage (1.25 nm)</button>
           <button class="preset-btn" data-preset="area" data-i18n="t2_p4">(4) 大面積 R<sub>s</sub> vs 均勻漏電</button>
@@ -1019,10 +1035,10 @@
         <div class="ctrl">
           <div class="ctrl-head">
             <span class="ctrl-label" data-i18n="t2_lbl_cet">等效氧化層厚度 CET (nm)</span>
-            <span class="ctrl-val" id="t2-cet-val">5.0 nm</span>
+            <span class="ctrl-val" id="t2-cet-val">1.00 nm (10.0 Å)</span>
           </div>
-          <input type="range" id="t2-cet" min="-0.1" max="1.78" step="0.01" value="0.70">
-          <div class="ctrl-hint" data-i18n="t2_hint_cet">對數尺度：0.8 nm（漏電限制邊界） ↔ 60 nm（C<sub>it</sub>≳C<sub>ox</sub> 分壓屏蔽邊界）</div>
+          <input type="range" id="t2-cet" min="-0.22185" max="1.78" step="0.01" value="0">
+          <div class="ctrl-hint" data-i18n="t2_hint_cet">對數尺度：0.6 nm (6 Å)（漏電限制邊界） ↔ 60 nm（C<sub>it</sub>≳C<sub>ox</sub> 分壓屏蔽邊界）</div>
         </div>
 
         <div class="ctrl">
@@ -1463,7 +1479,7 @@
 
     // TAB 0
     t0_ctrl_title: ['MOSCAP 模擬參數設定', 'MOSCAP Simulation Parameters'],
-    t0_p1: ['(1) 基準組態 (2 nm)', '(1) Baseline (2 nm)'],
+    t0_p1: ['(1) 基準組態 (1.0 nm)', '(1) Baseline (1.0 nm)'],
     t0_p2: ['(2) Fixed Charge +Q<sub>f</sub> 平移', '(2) Fixed Charge +Q<sub>f</sub> Shift'],
     t0_p3: ['(3) 高 EOT 分壓屏蔽 (50 nm)', '(3) Thick EOT Screening (50 nm)'],
     t0_p4: ['(4) 純淨 D<sub>it</sub> 頻移峰', '(4) Pure D<sub>it</sub> Bias-Dependent Peaks'],
@@ -1534,7 +1550,7 @@
     t2_p3: ['(3) 超薄氧高 Gate Leakage (1.25 nm)', '(3) Thin-Oxide Leakage (1.25 nm)'],
     t2_p4: ['(4) 大面積 R<sub>s</sub> vs 均勻漏電', '(4) Large-Area R<sub>s</sub> vs. Uniform Leakage'],
     t2_lbl_cet: ['等效氧化層厚度 CET (nm)', 'Capacitance Equiv. Thickness CET (nm)'],
-    t2_hint_cet: ['對數尺度：0.8 nm（漏電限制邊界） ↔ 60 nm（C<sub>it</sub>≳C<sub>ox</sub> 分壓屏蔽邊界）', 'Log scale: 0.8 nm (leakage limit) ↔ 60 nm (C<sub>it</sub>≳C<sub>ox</sub> screening limit)'],
+    t2_hint_cet: ['對數尺度：0.6 nm (6 Å)（漏電限制邊界） ↔ 60 nm（C<sub>it</sub>≳C<sub>ox</sub> 分壓屏蔽邊界）', 'Log scale: 0.6 nm (6 Å, leakage limit) ↔ 60 nm (C<sub>it</sub>≳C<sub>ox</sub> screening limit)'],
     t2_lbl_dit: ['設定 Interface Traps log<sub>10</sub>(D<sub>it</sub>)', 'True Interface Traps log<sub>10</sub>(D<sub>it</sub>)'],
     t2_chk_dt: ['耦合直接穿隧 Gate Leakage（CET &lt; 2 nm 指數增加）', 'Auto-couple direct-tunneling gate leakage (exponential below 2 nm)'],
     t2_lbl_leak: ['漏電倍率調整 / 手動 G<sub>ox,leak</sub>', 'Leakage Multiplier / Manual G<sub>ox,leak</sub>'],
@@ -2345,7 +2361,8 @@
     t0State.lastResult = res;
 
     // Update sidebar values
-    document.getElementById('t0-eot-val').textContent = cfg.eotNm < 10 ? cfg.eotNm.toFixed(2) + ' nm' : cfg.eotNm.toFixed(1) + ' nm';
+    const eotStr = cfg.eotNm < 10 ? cfg.eotNm.toFixed(2) : cfg.eotNm.toFixed(1);
+    document.getElementById('t0-eot-val').textContent = `${eotStr} nm (${(cfg.eotNm * 10).toFixed(1)} Å)`;
     document.querySelectorAll('#t0-eot-chips .chip-btn').forEach(b => {
       const targetEot = parseFloat(b.dataset.eot);
       b.classList.toggle('active', Math.abs(cfg.eotNm - targetEot) / targetEot < 0.04);
@@ -3043,7 +3060,8 @@
     const CoxEst = Cox * (1 + coxErrPct / 100);
 
     // Update UI labels
-    document.getElementById('t2-cet-val').textContent = cetNm < 10 ? cetNm.toFixed(2) + ' nm' : cetNm.toFixed(1) + ' nm';
+    const cetStr = cetNm < 10 ? cetNm.toFixed(2) : cetNm.toFixed(1);
+    document.getElementById('t2-cet-val').textContent = `${cetStr} nm (${(cetNm * 10).toFixed(1)} Å)`;
     document.getElementById('t2-dit-val').innerHTML = `${fmtSciHTML(Dit, 2)} cm<sup>−2</sup>eV<sup>−1</sup>`;
     document.getElementById('t2-leak-val').innerHTML = autoDT
       ? `${leakSlider >= 0 ? '+' : ''}${leakSlider.toFixed(1)} dec (${fmtSciHTML(GoxLeak, 1)} S/cm<sup>2</sup>)`
@@ -3196,7 +3214,7 @@
     // Companion Canvas: EOT Sweet Spot Map
     const cm = setupCanvas(document.getElementById('c2-map'));
     const pm = { l: 66, r: 16, t: 20, b: 44 };
-    const xLMin = Math.log10(0.8), xLMax = Math.log10(60);
+    const xLMin = Math.log10(0.6), xLMax = Math.log10(60);
     const yLMin = 10.5, yLMax = 13.8;
     const xm = (cet) => pm.l + ((Math.log10(cet) - xLMin) / (xLMax - xLMin)) * (cm.w - pm.l - pm.r);
     const ym = (ld) => pm.t + (1 - (ld - yLMin) / (yLMax - yLMin)) * (cm.h - pm.t - pm.b);
@@ -3226,10 +3244,10 @@
     // Thick CET ceiling wall: D_it > C_ox / q
     cm.ctx.fillStyle = 'rgba(217, 119, 6, 0.22)';
     cm.ctx.beginPath();
-    cm.ctx.moveTo(xm(0.8), ym(Math.log10(EPS_SIO2 / (0.8e-7 * Q_E))));
+    cm.ctx.moveTo(xm(0.6), ym(Math.log10(EPS_SIO2 / (0.6e-7 * Q_E))));
     cm.ctx.lineTo(xm(60), ym(Math.log10(EPS_SIO2 / (60e-7 * Q_E))));
     cm.ctx.lineTo(xm(60), pm.t);
-    cm.ctx.lineTo(xm(0.8), pm.t);
+    cm.ctx.lineTo(xm(0.6), pm.t);
     cm.ctx.closePath();
     cm.ctx.fill();
 
@@ -3237,7 +3255,7 @@
     cm.ctx.strokeStyle = '#D97706';
     cm.ctx.lineWidth = 2.2;
     cm.ctx.beginPath();
-    cm.ctx.moveTo(xm(0.8), ym(Math.log10(EPS_SIO2 / (0.8e-7 * Q_E))));
+    cm.ctx.moveTo(xm(0.6), ym(Math.log10(EPS_SIO2 / (0.6e-7 * Q_E))));
     cm.ctx.lineTo(xm(60), ym(Math.log10(EPS_SIO2 / (60e-7 * Q_E))));
     cm.ctx.stroke();
 
@@ -4002,7 +4020,7 @@
       document.querySelectorAll('#t0-gp-mode button').forEach(b => b.classList.toggle('active', b.dataset.gmode === 'gp'));
 
       if (p === 'default') {
-        document.getElementById('t0-eot').value = Math.log10(2.0).toFixed(3);
+        document.getElementById('t0-eot').value = Math.log10(1.0).toFixed(3);
         document.getElementById('t0-qf').value = 0.0;
         document.getElementById('t0-dit').value = 11.9;
         document.getElementById('t0-sigmas').value = 0.8;

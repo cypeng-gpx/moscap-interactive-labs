@@ -152,8 +152,17 @@
   .workspace {
     display: grid; grid-template-columns: 332px 1fr; gap: 14px; align-items: start;
   }
+  .sidebar,
+  .workspace > :last-child {
+    position: sticky; top: 64px; max-height: calc(100vh - 76px);
+    overflow-y: auto; overscroll-behavior: contain; min-width: 0; scrollbar-width: thin;
+  }
   @media (max-width: 1120px) {
     .workspace { grid-template-columns: 1fr; }
+    .sidebar,
+    .workspace > :last-child {
+      position: static; max-height: none; overflow-y: visible;
+    }
   }
 
   /* Left Control Sidebar */
@@ -272,6 +281,24 @@
   .chart-hd {
     display: flex; align-items: center; justify-content: space-between;
     gap: 8px; margin-bottom: 5px; flex-wrap: wrap;
+  }
+  .chart-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .seg-switch {
+    display: inline-flex; align-items: center; gap: 2px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 7px; padding: 2px; flex-shrink: 0;
+  }
+  .seg-switch.seg-grid { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+  .seg-btn {
+    border: none; background: transparent; color: var(--muted);
+    padding: 3px 8px; border-radius: 5px; cursor: pointer;
+    font-family: var(--font); font-size: 11px; font-weight: 800;
+    transition: all 0.15s; line-height: 1.25; white-space: nowrap;
+  }
+  .seg-btn:hover { color: var(--ink); }
+  .seg-btn.active {
+    background: var(--blue); color: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(29, 78, 216, 0.25);
   }
   .chart-title { font-size: 13.2px; font-weight: 800; color: var(--ink); }
   .chart-legend { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 11px; font-weight: 700; color: var(--body); }
@@ -435,9 +462,21 @@
         <div class="ctrl">
           <div class="ctrl-row">
             <span data-i18n="lblEot">真實等效氧化層厚度 EOT</span>
-            <span class="ctrl-val" id="valEot">5.0 nm</span>
+            <span class="ctrl-val" id="valEot">1.0 nm (10 Å)</span>
           </div>
-          <input type="range" id="slEot" min="1.5" max="20.0" step="0.5" value="5.0" />
+          <input type="range" id="slEot" min="0.6" max="20.0" step="0.1" value="1.0" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-row">
+            <span data-i18n-html="lblArea">元件閘極面積 A<sub>G</sub></span>
+            <span class="ctrl-val" id="valArea">1.00×10⁻⁴ cm²</span>
+          </div>
+          <div class="seg-switch seg-grid" id="areaSwitch" role="group" aria-label="元件面積選擇">
+            <button class="seg-btn" data-area="20" type="button" aria-pressed="false">20×20 μm²</button>
+            <button class="seg-btn" data-area="50" type="button" aria-pressed="false">50×50 μm²</button>
+            <button class="seg-btn active" data-area="100" type="button" aria-pressed="true">100×100 μm²</button>
+          </div>
         </div>
 
         <div class="ctrl">
@@ -583,11 +622,18 @@
         <div class="chart-card">
           <div class="chart-hd">
             <span class="chart-title" data-i18n-html="c1Title">圖 1｜Ideal C-V C<sub>ideal</sub>(V<sub>g</sub>) vs 實測 Stretch-Out C<sub>HF</sub>(V<sub>g</sub>)</span>
-            <div class="chart-legend">
-              <span class="leg-item"><span class="leg-dash" style="border-color:#1D4ED8"></span><span data-i18n-html="c1LegIdeal">Ideal C<sub>ideal</sub></span></span>
-              <span class="leg-item"><span class="leg-line" style="background:#D97706"></span><span data-i18n-html="c1LegMeas">實測 C<sub>HF</sub></span></span>
-              <span class="leg-item" id="legPatch" style="display:none"><span class="leg-dash" style="border-color:#94A3B8"></span><span data-i18n-html="c1LegPatch">Lateral Q<sub>f</sub> 微區</span></span>
-              <span class="leg-item"><span class="leg-line" style="background:#DC2626"></span><span data-i18n-html="c1LegDv">Stretch-Out ΔV<sub>g</sub></span></span>
+            <div class="chart-tools">
+              <div class="seg-switch" id="capUnitSwitch" role="group" aria-label="C-V 電容顯示單位">
+                <button class="seg-btn active" data-unit="norm" type="button" aria-pressed="true">C / C<sub>ox</sub></button>
+                <button class="seg-btn" data-unit="uf" type="button" aria-pressed="false">μF/cm²</button>
+                <button class="seg-btn" data-unit="pf" type="button" aria-pressed="false">pF</button>
+              </div>
+              <div class="chart-legend">
+                <span class="leg-item"><span class="leg-dash" style="border-color:#1D4ED8"></span><span data-i18n-html="c1LegIdeal">Ideal C<sub>ideal</sub></span></span>
+                <span class="leg-item"><span class="leg-line" style="background:#D97706"></span><span data-i18n-html="c1LegMeas">實測 C<sub>HF</sub></span></span>
+                <span class="leg-item" id="legPatch" style="display:none"><span class="leg-dash" style="border-color:#94A3B8"></span><span data-i18n-html="c1LegPatch">Lateral Q<sub>f</sub> 微區</span></span>
+                <span class="leg-item"><span class="leg-line" style="background:#DC2626"></span><span data-i18n-html="c1LegDv">Stretch-Out ΔV<sub>g</sub></span></span>
+              </div>
             </div>
           </div>
           <div class="canvas-wrap"><canvas id="cvCanvas"></canvas></div>
@@ -727,7 +773,9 @@
     preset: "ideal",
     psiCursor: -0.30,   // V
     logNd: 16.0,        // log10(cm^-3)
-    eotNm: 5.0,         // nm
+    eotNm: 1.0,         // nm
+    areaUm: 100,        // um (square device side length: 20, 50, 100)
+    capUnit: "norm",    // "norm" | "uf" | "pf"
     ditScale: 1.5,      // x1e12 cm^-2 eV^-1
     qfVal: 0.5,         // x1e12 cm^-2 (Q_f / q)
     ndErrPct: 0,        // % error in analyst's assumed N_D
@@ -1267,6 +1315,9 @@
       lblPsi: "探測表面位勢 ψ<sub>s</sub>*（可於圖表調整）",
       lblNd: "真實基板摻雜濃度 N<sub>D,true</sub>",
       lblEot: "真實等效氧化層厚度 EOT",
+      lblArea: "元件閘極面積 A<sub>G</sub>",
+      areaAria: "元件面積選擇",
+      capUnitAria: "C-V 電容顯示單位",
       lblDit: "真實介面陷阱密度 D<sub>it,true</sub>",
       lblQf: "固定氧化層電荷密度 Q<sub>f</sub> / q",
       hdPitfalls: "六項系統誤差源（Ideal C-V 偏差）",
@@ -1302,6 +1353,8 @@
       c1Note: "原理：於同一電容值進行水平對齊（紅箭頭），對照出 ψ<sub>s</sub> 與水平 stretch-out ΔV<sub>g</sub> = V<sub>g,meas</sub> − V<sub>g,ideal</sub>",
       c1AxisX: "閘極電壓 Vg (V)（反轉 → 空乏 → 累積）",
       c1AxisY: "歸一化電容 C / Cox",
+      c1AxisYUF: "單位面積電容 C (μF/cm²)",
+      c1AxisYPF: "總電容 C (pF)",
       c2Title: "圖 2｜水平偏移 ΔV<sub>g</sub>(ψ<sub>s</sub>) 與局部切線斜率",
       c2LegTan: "游標切線 d(ΔV<sub>g</sub>)/dψ<sub>s</sub>",
       c2Note: "斜率關係：D<sub>it</sub> = (C<sub>ox</sub>/q)·d(ΔV<sub>g</sub>)/dψ<sub>s</sub>；斜率為負時將產生非物理負值 D<sub>it</sub>。",
@@ -1413,6 +1466,9 @@
       lblPsi: "Probe Surface Potential ψ<sub>s</sub>* (adjust on plot)",
       lblNd: "True Substrate Doping N<sub>D,true</sub>",
       lblEot: "True Equivalent Oxide Thickness (EOT)",
+      lblArea: "Device Area A<sub>G</sub>",
+      areaAria: "Device area selector",
+      capUnitAria: "C-V display unit",
       lblDit: "True Interface Trap D<sub>it,true</sub>",
       lblQf: "Fixed Oxide Charge Q<sub>f</sub> / q",
       hdPitfalls: "Six Error Sources (Ideal C-V Mismatch)",
@@ -1448,6 +1504,8 @@
       c1Note: "Principle: Align at constant C (red arrow) to map ψ<sub>s</sub> and horizontal stretch-out ΔV<sub>g</sub> = V<sub>g,meas</sub> − V<sub>g,ideal</sub>",
       c1AxisX: "Gate Voltage Vg (V) (Inversion → Depletion → Accumulation)",
       c1AxisY: "Normalized C / Cox",
+      c1AxisYUF: "Capacitance C (μF/cm²)",
+      c1AxisYPF: "Capacitance C (pF)",
       c2Title: "Fig. 2 | Voltage Shift ΔV<sub>g</sub>(ψ<sub>s</sub>) & Local Tangent Slope",
       c2LegTan: "Tangent d(ΔV<sub>g</sub>)/dψ<sub>s</sub>",
       c2Note: "Slope relation: D<sub>it</sub> = (C<sub>ox</sub>/q)·d(ΔV<sub>g</sub>)/dψ<sub>s</sub>; negative slope yields unphysical negative D<sub>it</sub>.",
@@ -1595,6 +1653,10 @@
     });
     const btnM = document.getElementById("btnMagicSwap");
     if (btnM) btnM.setAttribute("title", t.magicBtnTitle);
+    const areaSw = document.getElementById("areaSwitch");
+    if (areaSw) areaSw.setAttribute("aria-label", t.areaAria);
+    const capSw = document.getElementById("capUnitSwitch");
+    if (capSw) capSw.setAttribute("aria-label", t.capUnitAria);
 
     updateInternalLinks(currentLang);
 
@@ -1665,11 +1727,28 @@
   // Store chart coordinate mappers for click/drag cursor interaction
   const chartMaps = { cv: null, dv: null };
 
+  function computeNiceAxis(rawMax) {
+    const safeMax = Math.max(1e-6, rawMax);
+    const roughStep = safeMax / 5;
+    const mag = Math.pow(10, Math.floor(Math.log10(roughStep)));
+    const norm = roughStep / mag;
+    let niceNorm;
+    if (norm <= 1.0) niceNorm = 1.0;
+    else if (norm <= 2.0) niceNorm = 2.0;
+    else if (norm <= 2.5) niceNorm = 2.5;
+    else if (norm <= 5.0) niceNorm = 5.0;
+    else niceNorm = 10.0;
+    const step = niceNorm * mag;
+    const yMax = Math.ceil(safeMax / step) * step;
+    const decimals = step >= 1 ? (Number.isInteger(step) ? 0 : 1) : Math.min(3, Math.max(1, -Math.floor(Math.log10(step)) + (niceNorm === 2.5 ? 1 : 0)));
+    return { yMax, step, decimals };
+  }
+
   // ===================== CHART 1: C_ideal vs C_HF =====================
   function drawChartCV(sim) {
     const canvas = document.getElementById("cvCanvas");
     const { ctx, w, h } = setupCanvas(canvas);
-    const pad = { l: 56, r: 18, t: 16, b: 38 };
+    const pad = { l: 58, r: 18, t: 16, b: 38 };
     const pw = w - pad.l - pad.r;
     const ph = h - pad.t - pad.b;
 
@@ -1680,22 +1759,39 @@
     const xMax = Math.min(vgMax, sim.cursor.vgMeas + 2.4, 4.5);
     const spanX = Math.max(1.8, xMax - xMin);
     const cRef = Math.max(sim.CoxTrue, sim.CoxModel);
-    const yMin = 0, yMax = 1.08;
+    const areaCm2 = (state.areaUm * 1e-4) * (state.areaUm * 1e-4);
+    const t = I18N[currentLang];
+
+    let unitMul, yMin = 0, yMax, yStep, yTickMax, yDec, yLabel;
+    if (state.capUnit === "uf") {
+      unitMul = 1e6;
+      const ax = computeNiceAxis(cRef * unitMul * 1.12);
+      yMax = ax.yMax; yStep = ax.step; yTickMax = ax.yMax + ax.step * 0.001; yDec = ax.decimals;
+      yLabel = t.c1AxisYUF;
+    } else if (state.capUnit === "pf") {
+      unitMul = areaCm2 * 1e12;
+      const ax = computeNiceAxis(cRef * unitMul * 1.12);
+      yMax = ax.yMax; yStep = ax.step; yTickMax = ax.yMax + ax.step * 0.001; yDec = ax.decimals;
+      yLabel = t.c1AxisYPF;
+    } else {
+      unitMul = 1 / cRef;
+      yMax = 1.08; yStep = 0.2; yTickMax = 1.0001; yDec = 1;
+      yLabel = t.c1AxisY;
+    }
 
     const toX = v => pad.l + ((v - xMin) / spanX) * pw;
-    const toY = cNorm => pad.t + (1 - (cNorm - yMin) / (yMax - yMin)) * ph;
-    chartMaps.cv = { pad, pw, ph, xMin, spanX, yMin, yMax, cRef };
+    const toY = cDisp => pad.t + (1 - (cDisp - yMin) / (yMax - yMin)) * ph;
+    chartMaps.cv = { pad, pw, ph, xMin, spanX, yMin, yMax, cRef, unitMul };
 
     // Grid
     ctx.strokeStyle = "#E2E8F0"; ctx.lineWidth = 1;
     ctx.font = '11px "Cascadia Code", Consolas, monospace';
     ctx.fillStyle = "#64748B";
-    for (let g = 0; g <= 5; g++) {
-      const val = g * 0.2;
+    for (let val = 0; val <= yTickMax; val += yStep) {
       const y = toY(val);
       ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
       ctx.textAlign = "right";
-      ctx.fillText(val.toFixed(1), pad.l - 7, y + 3.5);
+      ctx.fillText(val.toFixed(yDec), pad.l - 7, y + 3.5);
     }
     const tickStep = spanX > 5 ? 1.0 : 0.5;
     const firstTick = Math.ceil(xMin / tickStep) * tickStep;
@@ -1709,7 +1805,7 @@
     // Cox reference line
     ctx.save();
     ctx.strokeStyle = "#94A3B8"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2;
-    const yCox = toY(sim.CoxTrue / cRef);
+    const yCox = toY(sim.CoxTrue * unitMul);
     ctx.beginPath(); ctx.moveTo(pad.l, yCox); ctx.lineTo(w - pad.r, yCox); ctx.stroke();
     ctx.restore();
 
@@ -1720,14 +1816,13 @@
     ctx.stroke();
 
     // Axis Labels
-    const t = I18N[currentLang];
     ctx.fillStyle = "#334155"; ctx.font = canvasFont(11.5);
     ctx.textAlign = "center";
     ctx.fillText(t.c1AxisX, pad.l + pw / 2, h - 6);
     ctx.save();
     ctx.translate(15, pad.t + ph / 2);
     ctx.rotate(-Math.PI / 2);
-    ctx.fillText(t.c1AxisY, 0, 0);
+    ctx.fillText(yLabel, 0, 0);
     ctx.restore();
 
     // Clip to plot area
@@ -1742,7 +1837,7 @@
       for (const pts of sim.patchCurves) {
         ctx.beginPath();
         pts.forEach((p, idx) => {
-          const x = toX(p.vg), y = toY(p.c / cRef);
+          const x = toX(p.vg), y = toY(p.c * unitMul);
           if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });
         ctx.stroke();
@@ -1754,7 +1849,7 @@
     ctx.strokeStyle = "#1D4ED8"; ctx.lineWidth = 2.4; ctx.setLineDash([6, 4]);
     ctx.beginPath();
     sim.idealCurve.forEach((p, idx) => {
-      const x = toX(p.vg), y = toY(p.c / cRef);
+      const x = toX(p.vg), y = toY(p.c * unitMul);
       if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
     ctx.stroke();
@@ -1764,13 +1859,13 @@
     ctx.strokeStyle = "#D97706"; ctx.lineWidth = 2.6;
     ctx.beginPath();
     for (let i = 0; i < sim.vgGrid.length; i++) {
-      const x = toX(sim.vgGrid[i]), y = toY(sim.cMeasNoisy[i] / cRef);
+      const x = toX(sim.vgGrid[i]), y = toY(sim.cMeasNoisy[i] * unitMul);
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.stroke();
 
     // Interactive horizontal alignment arrow at cursor capacitance
-    const yCur = toY(sim.cursor.c / cRef);
+    const yCur = toY(sim.cursor.c * unitMul);
     const xId = toX(sim.cursor.vgIdeal);
     const xMs = toX(sim.cursor.vgMeas);
     ctx.strokeStyle = "rgba(220, 38, 38, 0.35)"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
@@ -2041,7 +2136,12 @@
     const ndExp = Math.floor(state.logNd);
     const ndMant = Math.pow(10, state.logNd - ndExp);
     document.getElementById("valNd").textContent = `${ndMant.toFixed(1)}×10${ndExp === 15 ? "¹⁵" : ndExp === 16 ? "¹⁶" : "¹⁷"} cm⁻³`;
-    document.getElementById("valEot").textContent = `${state.eotNm.toFixed(1)} nm`;
+    document.getElementById("valEot").textContent = `${state.eotNm.toFixed(1)} nm (${Math.round(state.eotNm * 10)} Å)`;
+    const areaCm2 = (state.areaUm * 1e-4) * (state.areaUm * 1e-4);
+    const areaExp = Math.floor(Math.log10(areaCm2));
+    const areaMant = areaCm2 / Math.pow(10, areaExp);
+    const supMap = { "-6": "⁻⁶", "-5": "⁻⁵", "-4": "⁻⁴" };
+    document.getElementById("valArea").textContent = `${areaMant.toFixed(2)}×10${supMap[areaExp] || `^${areaExp}`} cm²`;
     document.getElementById("valDit").textContent = `${state.ditScale.toFixed(1)}×10¹² cm⁻²eV⁻¹`;
     document.getElementById("valQf").textContent = `${state.qfVal >= 0 ? "+" : ""}${state.qfVal.toFixed(1)}×10¹² cm⁻²`;
 
@@ -2173,6 +2273,16 @@
     document.querySelectorAll("#riskTable tbody tr").forEach(tr => {
       tr.classList.toggle("row-active", tr.dataset.preset === state.preset);
     });
+    document.querySelectorAll("#capUnitSwitch .seg-btn").forEach(b => {
+      const on = b.dataset.unit === state.capUnit;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    document.querySelectorAll("#areaSwitch .seg-btn").forEach(b => {
+      const on = parseInt(b.dataset.area, 10) === state.areaUm;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
   }
 
   function renderAll() {
@@ -2187,9 +2297,9 @@
   function applyPreset(name) {
     state.preset = name;
     state.swapped = false;
-    // Textbook classic MOSCAP defaults (vivid Cmin/Cox ~0.24 & dramatic horizontal stretch!)
+    // Textbook classic MOSCAP defaults
     state.logNd = 16.5;   // ~3.16e16 cm^-3
-    state.eotNm = 12.0;   // 12 nm SiO2
+    state.eotNm = 1.0;    // 1.0 nm (10 Å) SiO2 EOT
     state.ditScale = 1.5;
     state.qfVal = 0.5;
     state.ndErrPct = 0;
@@ -2286,6 +2396,22 @@
     renderAll();
   });
 
+  document.querySelectorAll("#capUnitSwitch .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.capUnit = btn.dataset.unit;
+      syncInputsFromState();
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll("#areaSwitch .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.areaUm = parseInt(btn.dataset.area, 10);
+      syncInputsFromState();
+      renderAll();
+    });
+  });
+
   document.querySelectorAll("#presetBar .preset-btn").forEach(btn => {
     btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
   });
@@ -2322,8 +2448,9 @@
   bindCanvasDrag("cvCanvas", (x, y) => {
     const m = chartMaps.cv;
     if (!m || !lastSim) return;
-    const fracY = Math.max(0.02, Math.min(0.98, 1 - (y - m.pad.t) / m.ph));
-    const cVal = (m.yMin + fracY * (m.yMax - m.yMin)) * m.cRef;
+    const fracY = Math.max(0.0, Math.min(1.0, 1 - (y - m.pad.t) / m.ph));
+    const cDisp = m.yMin + fracY * (m.yMax - m.yMin);
+    const cVal = cDisp / m.unitMul;
     const psi = invertCIdeal(cVal, lastSim.NdModel, lastSim.CoxModel, !state.ignoreQm, -0.85, 0.32);
     if (psi !== null) {
       state.psiCursor = Math.max(-0.62, Math.min(0.06, psi));

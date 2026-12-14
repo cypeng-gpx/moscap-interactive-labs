@@ -965,8 +965,27 @@
       font-size: 11.5px;
     }
 
+    @media (min-width: 1181px) {
+      .workspace { align-items: start; }
+      .workspace > :first-child,
+      .workspace > :last-child {
+        position: sticky;
+        top: 64px;
+        max-height: calc(100vh - 76px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        min-width: 0;
+        scrollbar-width: thin;
+      }
+    }
     @media (max-width: 1180px) {
       .workspace { grid-template-columns: 1fr; }
+      .workspace > :first-child,
+      .workspace > :last-child {
+        position: static;
+        max-height: none;
+        overflow-y: visible;
+      }
       .pillars-grid { grid-template-columns: repeat(2, 1fr); }
       .checks-grid { grid-template-columns: repeat(3, 1fr); }
       .series-kpis { grid-template-columns: repeat(2, 1fr); }
@@ -1085,12 +1104,12 @@
           <div class="ctrl-item">
             <div class="ctrl-label-row">
               <label for="sl-eot" data-i18n="lblEot">等效氧化層厚度 EOT</label>
-              <span class="ctrl-val" id="val-eot">1.0 nm</span>
+              <span class="ctrl-val" id="val-eot">1.0 nm (10 Å)</span>
             </div>
-            <input type="range" id="sl-eot" min="0.5" max="30" step="0.1" value="1.0" />
+            <input type="range" id="sl-eot" min="0.6" max="30" step="0.1" value="1.0" />
             <div class="quick-chips" id="eot-chips">
-              <button type="button" class="q-chip" data-eot="0.5">0.5 nm</button>
-              <button type="button" class="q-chip" data-eot="1.0">1.0 nm</button>
+              <button type="button" class="q-chip" data-eot="0.6">0.6 nm</button>
+              <button type="button" class="q-chip active" data-eot="1.0">1.0 nm</button>
               <button type="button" class="q-chip" data-eot="2.0">2.0 nm</button>
               <button type="button" class="q-chip" data-eot="10.0">10 nm</button>
               <button type="button" class="q-chip" data-eot="20.0">20 nm</button>
@@ -1638,7 +1657,7 @@
       material: "si",
       preset: "clean",
       logNd: 17.3,         // log10(cm^-3), 2.0e17 cm^-3 realistic for thin EOT
-      eot: 1.0,            // nm (0.5 - 30 nm, default 1.0 nm)
+      eot: 1.0,            // nm (0.6 - 30 nm, default 1.0 nm)
       logDit: 12.0,        // log10(cm^-2 eV^-1) midgap baseline
       qf11: 0.0,           // Qf/q in 1e11 cm^-2
       logFlf: 3.0,         // log10(Hz), default 1.0 kHz
@@ -3125,7 +3144,7 @@
       // Sidebar readouts
       document.getElementById("val-vg").textContent = `${cur.Vg >= 0 ? "+" : ""}${cur.Vg.toFixed(2)} V`;
       document.getElementById("val-nd").innerHTML = `${fmtSci(p.ND, 1)} cm<sup>−3</sup>`;
-      document.getElementById("val-eot").textContent = `${state.eot.toFixed(1)} nm`;
+      document.getElementById("val-eot").textContent = `${state.eot.toFixed(1)} nm (${Math.round(state.eot * 10)} Å)`;
       document.getElementById("val-dit").innerHTML = `${fmtSci(p.ditMid, 1)} cm<sup>−2</sup>eV<sup>−1</sup>`;
       document.getElementById("val-qf").innerHTML = `${state.qf11 >= 0 ? "+" : ""}${state.qf11.toFixed(1)}×10<sup>11</sup> cm<sup>−2</sup>`;
       document.getElementById("val-flf").textContent = fmtFreq(p.fLF);
@@ -3270,11 +3289,11 @@
           ? `<strong>[Thin-Oxide Regime: Denominator C<sub>ox</sub> Dilution Dominates (η<sub>series</sub> = ${cur.etaSeries.toFixed(2)} → 1)]</strong> ` +
             `At EOT = ${state.eot.toFixed(1)} nm, C<sub>ox</sub> (${fmtCapPf(p.CoxTrue, p.areaCm2)}) ≫ C<sub>s</sub> + C<sub>it</sub> (C<sub>s</sub>/C<sub>ox</sub> = ${csRatio.toFixed(2)}, C<sub>it</sub>/C<sub>ox</sub> = ${citRatio.toFixed(2)}). ` +
             `The ideal capacitance split ΔC<sub>ideal</sub> = ${fmtCapPf(cur.dCIdeal, p.areaCm2)} retains <strong>${etaPct.toFixed(0)}%</strong> of C<sub>it</sub> (${fmtCapPf(cur.citTrue, p.areaCm2)}) with minimal series compression. ` +
-            `Further EOT reduction (e.g., 1.0 → 0.5 nm) shrinks Δ(C/C<sub>ox</sub>) primarily through <strong>larger-denominator C<sub>ox</sub> dilution</strong> while narrowing voltage stretch-out ΔV<sub>g</sub> = −ΔQ<sub>it</sub>/C<sub>ox</sub>.`
+            `Further EOT reduction (e.g., 1.0 → 0.6 nm) shrinks Δ(C/C<sub>ox</sub>) primarily through <strong>larger-denominator C<sub>ox</sub> dilution</strong> while narrowing voltage stretch-out ΔV<sub>g</sub> = −ΔQ<sub>it</sub>/C<sub>ox</sub>.`
           : `<strong>【薄氧化層區間：分母 C<sub>ox</sub> 稀釋效應主導（η<sub>series</sub> = ${cur.etaSeries.toFixed(2)} → 1）】</strong>` +
             `目前 EOT = ${state.eot.toFixed(1)} nm，C<sub>ox</sub>（${fmtCapPf(p.CoxTrue, p.areaCm2)}）遠大於 C<sub>s</sub> + C<sub>it</sub>（C<sub>s</sub>/C<sub>ox</sub> = ${csRatio.toFixed(2)}、C<sub>it</sub>/C<sub>ox</sub> = ${citRatio.toFixed(2)}）。` +
             `理想電容差 ΔC<sub>ideal</sub> = ${fmtCapPf(cur.dCIdeal, p.areaCm2)} 保留了真實 C<sub>it</sub>（${fmtCapPf(cur.citTrue, p.areaCm2)}）的 <strong>${etaPct.toFixed(0)}%</strong>，串聯衰減極小；` +
-            `進一步減薄 EOT（如 1.0 → 0.5 nm）時，歸一化差值 Δ(C/C<sub>ox</sub>) 減小主要由<strong>分母 C<sub>ox</sub> 增大之比例稀釋</strong>所致，且閘壓軸 stretch-out ΔV<sub>g</sub> = −ΔQ<sub>it</sub>/C<sub>ox</sub> 同步收窄。`;
+            `進一步減薄 EOT（如 1.0 → 0.6 nm）時，歸一化差值 Δ(C/C<sub>ox</sub>) 減小主要由<strong>分母 C<sub>ox</sub> 增大之比例稀釋</strong>所致，且閘壓軸 stretch-out ΔV<sub>g</sub> = −ΔQ<sub>it</sub>/C<sub>ox</sub> 同步收窄。`;
       } else if (cur.etaSeries >= 0.25) {
         svEl.className = "series-verdict regime-mid";
         svEl.innerHTML = isEn
@@ -3290,11 +3309,11 @@
           ? `<strong>[Thick-Oxide Regime: Series Voltage-Divider Compression Dominates (η<sub>series</sub> = ${cur.etaSeries.toFixed(2)} ≪ 1)]</strong> ` +
             `At EOT = ${state.eot.toFixed(1)} nm, C<sub>ox</sub> (${fmtCapPf(p.CoxTrue, p.areaCm2)}) ≤ C<sub>s</sub> + C<sub>it</sub> (C<sub>it</sub>/C<sub>ox</sub> = ${citRatio.toFixed(2)}). ` +
             `Beyond simple C<sub>ox</sub> normalization, the oxide acts as a series impedance bottleneck that attenuates ΔC<sub>ideal</sub> to <strong>${etaPct.toFixed(1)}%</strong> of C<sub>it</sub> (${fmtCapPf(cur.dCIdeal, p.areaCm2)} vs ${fmtCapPf(cur.citTrue, p.areaCm2)}), ` +
-            `while increasing C/C<sub>ox</sub> contrast and widening gate-bias stretch-out. Compare Total (pF, Fixed Y) against Norm (C/C<sub>ox</sub>) across 0.5 / 1.0 / 10 nm.`
+            `while increasing C/C<sub>ox</sub> contrast and widening gate-bias stretch-out. Compare Total (pF, Fixed Y) against Norm (C/C<sub>ox</sub>) across 0.6 / 1.0 / 10 nm.`
           : `<strong>【厚氧化層區間：串聯分壓壓縮效應主導（η<sub>series</sub> = ${cur.etaSeries.toFixed(2)} ≪ 1）】</strong>` +
             `目前 EOT = ${state.eot.toFixed(1)} nm，C<sub>ox</sub>（${fmtCapPf(p.CoxTrue, p.areaCm2)}）已小於或接近 C<sub>s</sub> + C<sub>it</sub>（C<sub>it</sub>/C<sub>ox</sub> = ${citRatio.toFixed(2)}）。` +
             `此現象不僅為除以 C<sub>ox</sub> 之數學縮放：氧化層構成顯著串聯阻抗瓶頸，使實測 ΔC<sub>ideal</sub> 衰減至原始 C<sub>it</sub> 的 <strong>${etaPct.toFixed(1)}%</strong>（${fmtCapPf(cur.dCIdeal, p.areaCm2)} vs ${fmtCapPf(cur.citTrue, p.areaCm2)}），` +
-            `同時放大 C/C<sub>ox</sub> 對比度並展寬 stretch-out（高密度下可引發 Fermi-level pinning）。可於 0.5 / 1.0 / 10 nm 切換對照「實際 (pF) 固定尺標」與「歸一化 (C/C<sub>ox</sub>)」。`;
+            `同時放大 C/C<sub>ox</sub> 對比度並展寬 stretch-out（高密度下可引發 Fermi-level pinning）。可於 0.6 / 1.0 / 10 nm 切換對照「實際 (pF) 固定尺標」與「歸一化 (C/C<sub>ox</sub>)」。`;
       }
 
       setStatusBadge("badge-b",
@@ -3520,7 +3539,7 @@
 
     function setEotWithOptionalPsiLock(newEot) {
       const targetPsi = (state.lockPsiOnEot && lastSim) ? lastSim.cur.psiTrue : null;
-      state.eot = Math.max(0.5, Math.min(30, newEot));
+      state.eot = Math.max(0.6, Math.min(30, newEot));
       clearPresetHighlight();
       if (targetPsi !== null) {
         const tmp = runSimulation();
@@ -3737,7 +3756,7 @@
     }
     if (params.has("eot")) {
       const e = parseFloat(params.get("eot"));
-      if (isFinite(e) && e >= 0.5 && e <= 30) {
+      if (isFinite(e) && e >= 0.6 && e <= 30) {
         setEotWithOptionalPsiLock(e);
       }
     }

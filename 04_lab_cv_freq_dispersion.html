@@ -245,8 +245,24 @@
     align-items: start;
     margin-bottom: 18px;
   }
+  .main-grid > :first-child,
+  .main-grid > :last-child {
+    position: sticky;
+    top: 64px;
+    max-height: calc(100vh - 76px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    min-width: 0;
+    scrollbar-width: thin;
+  }
   @media (max-width: 1120px) {
     .main-grid { grid-template-columns: 1fr; }
+    .main-grid > :first-child,
+    .main-grid > :last-child {
+      position: static;
+      max-height: none;
+      overflow-y: visible;
+    }
   }
 
   .card {
@@ -934,8 +950,13 @@
         <div class="chart-card">
           <div class="chart-top">
             <div>
-              <div class="chart-title" data-i18n-html="cvTitle">並聯等效電容 C<sub>m</sub>(V<sub>g</sub>, f) / A（單位面積歸一化）</div>
+              <div class="chart-title" id="cv-title" data-i18n-html="cvTitle">並聯等效電容 C<sub>m</sub>(V<sub>g</sub>, f) / A（單位面積歸一化）</div>
               <div class="chart-sub" id="cv-subtitle" data-i18n-html="cvSub">5 條頻率曲線即時演算｜虛線標示真實 C<sub>ox</sub> = 1.726 μF/cm²</div>
+            </div>
+            <div class="toggle-inline" role="group" aria-label="C-V display unit">
+              <button type="button" id="btn-cv-uf" class="active">μF/cm²</button>
+              <button type="button" id="btn-cv-pf">pF</button>
+              <button type="button" id="btn-cv-norm">C / C<sub>ox</sub></button>
             </div>
           </div>
           <div class="canvas-wrap">
@@ -949,7 +970,7 @@
             <span class="leg-item"><span class="leg-line" style="background:#DC2626;"></span><span>10 MHz</span></span>
             <span class="leg-item"><span class="leg-line dashed"></span><span data-i18n-html="legCox">真實 C<sub>ox</sub></span></span>
             <span class="leg-item" id="leg-yh" style="display:none; color:#059669;"><span class="leg-line" style="background:#059669; height:4px;"></span><span data-i18n-html="legYh">Yang–Hu 校正 C<sub>corr</sub></span></span>
-            <span class="leg-item" id="leg-ghost" style="display:none; color:#64748B;"><span class="leg-line dashed" style="border-color:#94A3B8;"></span><span data-i18n="legGhost">1×A 基準</span></span>
+            <span class="leg-item" id="leg-ghost" style="display:none; color:#64748B;"><span class="leg-line dashed" style="border-color:#94A3B8;"></span><span id="leg-ghost-text" data-i18n="legGhost">1×A 基準</span></span>
           </div>
         </div>
 
@@ -1154,6 +1175,7 @@
     yangHuOn: false,   // Yang-Hu 1999 two-frequency correction
     tempK: 300,        // 200..450 K
     guardOn: false,    // Guard ring ON/OFF
+    cvUnit: 'uf',      // 'uf' | 'pf' | 'norm'
     gwScale: 'log',    // 'log' | 'lin'
     activePreset: 'traps3'
   };
@@ -1654,10 +1676,15 @@
       lblInv: '8. 少數載子 minority-carrier inversion',
       hintInv: '低頻（1–10 kHz）回升至 C<sub>ox</sub>、高頻維持平坦；開啟 guard ring 可阻斷橫向外圍載子源。',
       cvTitle: '並聯等效電容 C<sub>m</sub>(V<sub>g</sub>, f) / A（單位面積歸一化）',
+      cvTitlePf: '實測並聯等效電容 C<sub>m</sub>(V<sub>g</sub>, f)（總電容 pF）',
+      cvTitleNorm: '歸一化並聯電容 C<sub>m</sub>(V<sub>g</sub>, f) / (A · C<sub>ox</sub>)',
       cvSub: '5 條頻率曲線即時演算｜虛線標示真實 C<sub>ox</sub> = 1.726 μF/cm²',
+      cvSubPf: '面積 {area}×A｜虛線標示真實 C<sub>ox</sub> = {cox} pF',
+      cvSubNorm: '5 條頻率曲線即時演算｜虛線標示真實 C / C<sub>ox</sub> = 1.00',
       legCox: '真實 C<sub>ox</sub>',
       legYh: 'Yang–Hu 校正 C<sub>corr</sub>',
       legGhost: '1×A 基準',
+      legGhostPf: '1×A 實測基準 (pF)',
       gwTitle: '同步歸一化電導損耗 G<sub>m</sub>(V<sub>g</sub>, f) / (ω·A)',
       gwSub: '區分 D<sub>it</sub> 位移峰・N<sub>T</sub> 靜止峰・gate leakage 1/ω 發散尾端',
       btnLog: '對數軸 Log',
@@ -1709,10 +1736,13 @@
       cvRegInv: '反轉區 (ψs < −2φB)',
       cvRegDep: '空乏區 (ψs < 0)',
       cvRegAcc: '累積區 (ψs > 0, 能帶向下彎)',
-      cvTrueCox: '真實 Cox = ',
+      cvTrueCox: '真實 C_ox = ',
+      cvTrueNorm: '真實 C / C_ox = 1.00',
       cvSelfRes: '[WARN] 10 MHz 逼近寄生電感自諧振',
       cvAxisX: '閘極偏壓 Vg (V)',
-      cvAxisY: '歸一化電容 Cm / A (μF/cm²)',
+      cvAxisY: '單位面積電容 C (μF/cm²)',
+      cvAxisYPf: '實測電容 C (pF)',
+      cvAxisYNorm: '歸一化電容 C / C_ox',
       gwRegInv: '反轉 G-R',
       gwRegDep: '空乏損耗峰',
       gwRegAcc: '累積損耗／漏電尾端',
@@ -1784,10 +1814,15 @@
       lblInv: '8. Minority-Carrier / Perimeter Inversion',
       hintInv: 'Low-f (1–10 kHz) recovers toward C<sub>ox</sub> while high-f remains flat; guard ring suppresses lateral supply.',
       cvTitle: 'Parallel Equivalent Capacitance C<sub>m</sub>(V<sub>g</sub>, f) / A (Area-Normalized)',
+      cvTitlePf: 'Measured Parallel Capacitance C<sub>m</sub>(V<sub>g</sub>, f) (Total pF)',
+      cvTitleNorm: 'Normalized Parallel Capacitance C<sub>m</sub>(V<sub>g</sub>, f) / (A · C<sub>ox</sub>)',
       cvSub: 'Real-time 5-frequency admittance solver | Dashed line: True C<sub>ox</sub> = 1.726 μF/cm²',
+      cvSubPf: 'Area {area}×A | Dashed line: True C<sub>ox</sub> = {cox} pF',
+      cvSubNorm: 'Real-time 5-frequency admittance solver | Dashed line: C / C<sub>ox</sub> = 1.00',
       legCox: 'True C<sub>ox</sub>',
       legYh: 'Yang–Hu C<sub>corr</sub>',
       legGhost: '1×A Baseline',
+      legGhostPf: '1×A Measured Baseline (pF)',
       gwTitle: 'Synchronized Conductance Loss G<sub>m</sub>(V<sub>g</sub>, f) / (ω·A)',
       gwSub: 'Distinguish shifting D<sub>it</sub> peaks · stationary N<sub>T</sub> peaks · 1/ω leakage tail',
       btnLog: 'Log Scale',
@@ -1839,10 +1874,13 @@
       cvRegInv: 'Inv. (ψs < −2φB)',
       cvRegDep: 'Depletion (ψs < 0)',
       cvRegAcc: 'Accumulation (ψs > 0, bands bend down)',
-      cvTrueCox: 'True Cox = ',
+      cvTrueCox: 'True C_ox = ',
+      cvTrueNorm: 'True C / C_ox = 1.00',
       cvSelfRes: '[WARN] 10 MHz near L self-resonance',
       cvAxisX: 'Gate Voltage Vg (V)',
-      cvAxisY: 'Normalized Capacitance Cm / A (μF/cm²)',
+      cvAxisY: 'C (μF/cm²)',
+      cvAxisYPf: 'C (pF)',
+      cvAxisYNorm: 'C / C_ox',
       gwRegInv: 'Inv. G-R',
       gwRegDep: 'Depletion Peaks',
       gwRegAcc: 'Accum. Loss / Leakage',
@@ -1927,11 +1965,40 @@
 
     const VMIN = -1.8, VMAX = 2.0;
     const CMIN = 0.0;
-    const CMAX = 2.45; // uF/cm^2 (room above Cox=1.726 for inductance upturn!)
-    const coxUF = COX * 1e6;
+    const unit = state.cvUnit || 'uf';
+    let scale, scaleGhost, CMAX, yTicks, tickDecimals, coxVal, coxText, yAxisLabel;
+    if (unit === 'pf') {
+      const A = AREA_BASE * state.areaMult;
+      scale = A * 1e12;
+      scaleGhost = AREA_BASE * 1e12;
+      CMAX = 2.45 * state.areaMult * 100;
+      yTicks = (state.areaMult === 4) ? [0, 200, 400, 600, 800] : [0, 50, 100, 150, 200];
+      tickDecimals = 0;
+      coxVal = COX * scale;
+      coxText = dict.cvTrueCox + coxVal.toFixed(1) + ' pF';
+      yAxisLabel = dict.cvAxisYPf;
+    } else if (unit === 'norm') {
+      scale = 1.0 / COX;
+      scaleGhost = scale;
+      CMAX = 1.42;
+      yTicks = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4];
+      tickDecimals = 1;
+      coxVal = 1.0;
+      coxText = dict.cvTrueNorm;
+      yAxisLabel = dict.cvAxisYNorm;
+    } else {
+      scale = 1e6;
+      scaleGhost = scale;
+      CMAX = 2.45;
+      yTicks = [0, 0.5, 1.0, 1.5, 2.0];
+      tickDecimals = 1;
+      coxVal = COX * scale;
+      coxText = dict.cvTrueCox + coxVal.toFixed(2) + ' μF/cm²';
+      yAxisLabel = dict.cvAxisY;
+    }
 
     const xOf = (v) => pad.l + ((v - VMIN) / (VMAX - VMIN)) * pw;
-    const yOf = (cUF) => pad.t + (1.0 - (cUF - CMIN) / (CMAX - CMIN)) * ph;
+    const yOf = (cVal) => pad.t + (1.0 - (cVal - CMIN) / (CMAX - CMIN)) * ph;
 
     // Region background tint strips: Inversion (-1.8 to -0.82), Depletion (-0.82 to 0), Accumulation (0 to +2.0)
     const xInvEnd = xOf(-0.82);
@@ -1956,14 +2023,13 @@
     // Gridlines
     ctx.strokeStyle = '#E2E8F0';
     ctx.lineWidth = 1;
-    const yTicks = [0, 0.5, 1.0, 1.5, 2.0, 2.4];
     ctx.font = '11px Consolas, monospace';
     ctx.fillStyle = '#64748B';
     ctx.textAlign = 'right';
     for (const yt of yTicks) {
       const y = yOf(yt);
       ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
-      ctx.fillText(yt.toFixed(1), pad.l - 7, y + 4);
+      ctx.fillText(yt.toFixed(tickDecimals), pad.l - 7, y + 4);
     }
 
     const xTicks = [-1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0];
@@ -1983,7 +2049,7 @@
     ctx.restore();
 
     // True Cox reference dashed line
-    const yCox = yOf(coxUF);
+    const yCox = yOf(coxVal);
     ctx.save();
     ctx.setLineDash([6, 4]);
     ctx.strokeStyle = '#475569';
@@ -1993,7 +2059,7 @@
     ctx.font = '700 11px Consolas, "Microsoft JhengHei", sans-serif';
     ctx.fillStyle = '#334155';
     ctx.textAlign = 'left';
-    ctx.fillText(dict.cvTrueCox + coxUF.toFixed(2) + ' μF/cm²', pad.l + 6, yCox - 6);
+    ctx.fillText(coxText, pad.l + 6, yCox - 6);
 
     // Clip plotting region
     ctx.save();
@@ -2001,7 +2067,7 @@
     ctx.rect(pad.l, pad.t, pw, ph);
     ctx.clip();
 
-    // If Area = 4xA, draw ghost 1xA 1 MHz & 10 MHz reference curves for dramatic side-by-side proof!
+    // If Area = 4xA, draw ghost 1xA reference curves (scaled by 1xA area in pF mode, normalized otherwise)
     if (state.areaMult === 4 && sim1x) {
       ctx.save();
       ctx.setLineDash([4, 4]);
@@ -2011,7 +2077,7 @@
         ctx.beginPath();
         for (let k = 0; k < sim1x.vgGrid.length; k++) {
           const x = xOf(sim1x.vgGrid[k]);
-          const y = yOf(Math.max(-0.2, Math.min(CMAX + 0.3, sim1x.cmCurves[fi][k] * 1e6)));
+          const y = yOf(Math.max(-0.08 * CMAX, Math.min(CMAX * 1.12, sim1x.cmCurves[fi][k] * scaleGhost)));
           if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.stroke();
@@ -2019,7 +2085,7 @@
       ctx.restore();
     }
 
-    // Plot 5 frequency C_m(V_g)/A curves
+    // Plot 5 frequency C_m(V_g) curves in active display unit
     let selfResWarn = false;
     for (let fi = 0; fi < FREQS.length; fi++) {
       ctx.strokeStyle = FREQS[fi].color;
@@ -2027,9 +2093,9 @@
       ctx.beginPath();
       let started = false;
       for (let k = 0; k < sim.vgGrid.length; k++) {
-        const cUF = sim.cmCurves[fi][k] * 1e6;
-        if (cUF > CMAX * 1.05 || cUF < -0.1) selfResWarn = true;
-        const clamped = Math.max(-0.08, Math.min(CMAX + 0.15, cUF));
+        const cVal = sim.cmCurves[fi][k] * scale;
+        if (cVal > CMAX * 1.05 || cVal < -0.04 * CMAX) selfResWarn = true;
+        const clamped = Math.max(-0.03 * CMAX, Math.min(CMAX * 1.06, cVal));
         const x = xOf(sim.vgGrid[k]);
         const y = yOf(clamped);
         if (!started) { ctx.moveTo(x, y); started = true; } else { ctx.lineTo(x, y); }
@@ -2043,9 +2109,9 @@
       ctx.lineWidth = 3.2;
       ctx.beginPath();
       for (let k = 0; k < sim.vgGrid.length; k++) {
-        const cUF = Math.max(-0.05, Math.min(CMAX + 0.1, sim.yhCurve[k] * 1e6));
+        const cVal = Math.max(-0.02 * CMAX, Math.min(CMAX * 1.04, sim.yhCurve[k] * scale));
         const x = xOf(sim.vgGrid[k]);
-        const y = yOf(cUF);
+        const y = yOf(cVal);
         if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.stroke();
@@ -2077,7 +2143,7 @@
     ctx.save();
     ctx.translate(15, pad.t + ph / 2);
     ctx.rotate(-Math.PI / 2);
-    ctx.fillText(dict.cvAxisY, 0, 0);
+    ctx.fillText(yAxisLabel, 0, 0);
     ctx.restore();
   }
 
@@ -2477,6 +2543,30 @@
     btnGuard.className = 'f-btn' + (state.guardOn ? ' active' : '');
     document.getElementById('fbox-guard').classList.toggle('active-test', state.guardOn);
 
+    document.getElementById('btn-cv-uf').classList.toggle('active', state.cvUnit === 'uf');
+    document.getElementById('btn-cv-pf').classList.toggle('active', state.cvUnit === 'pf');
+    document.getElementById('btn-cv-norm').classList.toggle('active', state.cvUnit === 'norm');
+
+    const cvTitleEl = document.getElementById('cv-title');
+    const cvSubEl = document.getElementById('cv-subtitle');
+    if (cvTitleEl && cvSubEl) {
+      if (state.cvUnit === 'pf') {
+        const coxPf = (COX * AREA_BASE * state.areaMult * 1e12).toFixed(1);
+        cvTitleEl.innerHTML = dict.cvTitlePf;
+        cvSubEl.innerHTML = dict.cvSubPf.replace('{area}', state.areaMult).replace('{cox}', coxPf);
+      } else if (state.cvUnit === 'norm') {
+        cvTitleEl.innerHTML = dict.cvTitleNorm;
+        cvSubEl.innerHTML = dict.cvSubNorm;
+      } else {
+        cvTitleEl.innerHTML = dict.cvTitle;
+        cvSubEl.innerHTML = dict.cvSub;
+      }
+    }
+    const legGhostTextEl = document.getElementById('leg-ghost-text');
+    if (legGhostTextEl) {
+      legGhostTextEl.textContent = (state.cvUnit === 'pf') ? dict.legGhostPf : dict.legGhost;
+    }
+
     document.getElementById('btn-gw-log').classList.toggle('active', state.gwScale === 'log');
     document.getElementById('btn-gw-lin').classList.toggle('active', state.gwScale === 'lin');
 
@@ -2566,6 +2656,9 @@
     btn.addEventListener('click', () => { state.tempK = Number(btn.getAttribute('data-temp')); renderAll(); });
   });
   document.getElementById('btn-guard-toggle').addEventListener('click', () => { state.guardOn = !state.guardOn; renderAll(); });
+  document.getElementById('btn-cv-uf').addEventListener('click', () => { state.cvUnit = 'uf'; renderAll(); });
+  document.getElementById('btn-cv-pf').addEventListener('click', () => { state.cvUnit = 'pf'; renderAll(); });
+  document.getElementById('btn-cv-norm').addEventListener('click', () => { state.cvUnit = 'norm'; renderAll(); });
   document.getElementById('btn-gw-log').addEventListener('click', () => { state.gwScale = 'log'; renderAll(); });
   document.getElementById('btn-gw-lin').addEventListener('click', () => { state.gwScale = 'lin'; renderAll(); });
 

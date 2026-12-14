@@ -188,9 +188,6 @@
     align-items: start;
     margin-bottom: 14px;
   }
-  @media (max-width: 1080px) {
-    .lab-grid { grid-template-columns: 1fr; }
-  }
 
   /* Sidebar Controls */
   .sidebar {
@@ -339,6 +336,25 @@
   /* Right Main Visual Stage */
   .stage {
     display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  }
+  .sidebar,
+  .stage {
+    position: sticky;
+    top: 64px;
+    max-height: calc(100vh - 76px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    min-width: 0;
+    scrollbar-width: thin;
+  }
+  @media (max-width: 1080px) {
+    .lab-grid { grid-template-columns: 1fr; }
+    .sidebar,
+    .stage {
+      position: static;
+      max-height: none;
+      overflow-y: visible;
+    }
   }
 
   /* 4 KPI Cards */
@@ -601,9 +617,9 @@
         <div class="ctrl-row">
           <div class="ctrl-top">
             <span class="ctrl-name" data-i18n="lblEot">等效氧化層厚度 EOT</span>
-            <span class="ctrl-val" id="valEot">1.2 nm (2.88 μF/cm²)</span>
+            <span class="ctrl-val" id="valEot">1.0 nm (10 Å · 3.45 μF/cm²)</span>
           </div>
-          <input type="range" id="slEot" min="0.5" max="10.0" step="0.1" value="1.2" />
+          <input type="range" id="slEot" min="0.6" max="10.0" step="0.1" value="1.0" />
         </div>
 
         <div class="ctrl-row">
@@ -701,28 +717,49 @@
                 <option value="1000000" selected>1 MHz</option>
                 <option value="500000">500 kHz</option>
                 <option value="300000">300 kHz</option>
+                <option value="200000">200 kHz</option>
+                <option value="100000">100 kHz</option>
+                <option value="50000">50 kHz</option>
+                <option value="20000">20 kHz</option>
+                <option value="10000">10 kHz</option>
+                <option value="5000">5 kHz</option>
+                <option value="1000">1 kHz</option>
               </select>
             </div>
             <div class="freq-box">
               <label for="selF2" data-i18n="lblF2">低頻 f<sub>2</sub></label>
               <select id="selF2">
+                <option value="2000000">2 MHz</option>
+                <option value="1000000">1 MHz</option>
+                <option value="500000">500 kHz</option>
                 <option value="450000">450 kHz</option>
                 <option value="300000">300 kHz</option>
-                <option value="250000" selected>250 kHz</option>
+                <option value="250000">250 kHz</option>
                 <option value="200000">200 kHz</option>
-                <option value="100000">100 kHz</option>
+                <option value="100000" selected>100 kHz</option>
                 <option value="50000">50 kHz</option>
                 <option value="20000">20 kHz</option>
+                <option value="10000">10 kHz</option>
+                <option value="5000">5 kHz</option>
+                <option value="1000">1 kHz</option>
               </select>
             </div>
             <div class="freq-box">
               <label for="selF3" data-i18n="lblF3">第三驗證頻率 f<sub>3</sub></label>
               <select id="selF3">
+                <option value="0" id="optF3Off">關閉</option>
                 <option value="2000000">2 MHz</option>
                 <option value="1000000">1 MHz</option>
                 <option value="500000" selected>500 kHz</option>
                 <option value="400000">400 kHz</option>
+                <option value="250000">250 kHz</option>
+                <option value="200000">200 kHz</option>
                 <option value="100000">100 kHz</option>
+                <option value="50000">50 kHz</option>
+                <option value="20000">20 kHz</option>
+                <option value="10000">10 kHz</option>
+                <option value="5000">5 kHz</option>
+                <option value="1000">1 kHz</option>
               </select>
             </div>
           </div>
@@ -849,8 +886,13 @@
         <div class="plot-card">
           <div class="plot-head">
             <div>
-              <div class="plot-title" data-i18n="plotATitle">圖 A｜原始 Roll-off／Roll-up C-V 與雙頻校正及第三頻驗證</div>
-              <div class="plot-sub" data-i18n="plotASub">單位面積電容 C (μF/cm²) 與閘極偏壓關係（點擊或拖曳圖面可移動 V<sub>g</sub> 游標）</div>
+              <div class="plot-title" id="plotATitle" data-i18n="plotATitle">圖 A｜原始 Roll-off／Roll-up C-V 與雙頻校正及第三頻驗證</div>
+              <div class="plot-sub" id="plotASubEl" data-i18n="plotASub">單位面積電容 C (μF/cm²) 與閘極偏壓關係（點擊或拖曳圖面可移動 V<sub>g</sub> 游標）</div>
+            </div>
+            <div class="plot-mode-tabs" id="cvUnitBtns" role="group" aria-label="Plot A capacitance unit">
+              <button type="button" class="plot-tab-btn active" data-cvunit="uf">μF/cm²</button>
+              <button type="button" class="plot-tab-btn" data-cvunit="pf">pF</button>
+              <button type="button" class="plot-tab-btn" data-cvunit="norm">C / C<sub>ox</sub></button>
             </div>
           </div>
           <div class="canvas-wrap tall">
@@ -861,7 +903,7 @@
             <span class="leg-item"><span class="leg-sw" style="background:#DC2626;"></span><span data-i18n="legCm1">原始 C<sub>m</sub>(f<sub>1</sub>)</span></span>
             <span class="leg-item"><span class="leg-sw" style="background:#D97706;"></span><span data-i18n="legCm2">原始 C<sub>m</sub>(f<sub>2</sub>)</span></span>
             <span class="leg-item"><span class="leg-sw" style="background:#059669; height:3.5px;"></span><span data-i18n="legC12">Yang–Hu C<sub>corr,12</sub></span></span>
-            <span class="leg-item"><span class="leg-dash" style="border-color:#7C3AED;"></span><span data-i18n="legC23">第三頻檢核 C<sub>corr,23</sub></span></span>
+            <span class="leg-item" id="legC23Item"><span class="leg-dash" style="border-color:#7C3AED;"></span><span data-i18n="legC23">第三頻檢核 C<sub>corr,23</sub></span></span>
           </div>
         </div>
 
@@ -1128,20 +1170,21 @@
 
   const PROBE_FREQS = [5e4, 2e5, 5e5, 1e6, 2e6];
 
-  // ==================== State & 8 Presets ====================
+  // ==================== State & 9 Presets ====================
   const state = {
     lang: "zh",
     activePreset: "ideal",
     vgCursor: 1.65,
-    eotNm: 1.2,
+    eotNm: 1.0,
     areaUm: 100,
     logGpeak: 1.40,   // 10^1.40 = 25.1 S/cm^2
     sjVdec: 0.68,     // DC IV slope (V/dec) -> kPos = ln(10)/0.68 = 3.386 V^-1
     leakInputMode: "gpeak", // 'gpeak' | 'jg' | 'ig'
-    plotCMode: "safe",      // 'safe' | 'igvg'
+    cvUnit: "uf",           // 'uf' | 'pf' | 'norm'
+    plotCMode: "safe",      // 'safe' | 'igvg' | 'vsplit'
     rsOhm: 180,
     f1: 1000000,
-    f2: 250000,
+    f2: 100000,
     f3: 500000,
     measMode: "cp",   // 'cp' | 'cs' | 'qscv'
     trapsOn: false,
@@ -1157,8 +1200,8 @@
 
   const PRESETS = {
     ideal: {
-      vgCursor: 1.65, eotNm: 1.2, areaUm: 100, logGpeak: 1.40, rsOhm: 180,
-      f1: 1000000, f2: 250000, f3: 500000, measMode: "cp",
+      vgCursor: 1.65, eotNm: 1.0, areaUm: 100, logGpeak: 1.40, rsOhm: 180,
+      f1: 1000000, f2: 100000, f3: 500000, measMode: "cp",
       trapsOn: false, trapsVal: 0, indNh: 0, phaseDeg: 0, noiseOn: false,
       rsheet: 0, irDropOn: false, irFixOn: false, driftPct: 0
     },
@@ -1282,12 +1325,15 @@
       lblDrift: "誤差源 6｜f<sub>1</sub>→f<sub>2</sub> 掃描間 SILC／自熱漂移",
       offText: "關閉",
       onText: "開啟",
+      f3OffOpt: "關閉",
       kpi1Lbl: "游標校正 C<sub>corr,12</sub> 與真值 C<sub>true</sub>",
       kpi2Lbl: "第三頻交叉驗證 &amp; 線性度 R²",
       kpi3Lbl: "游標耗散因子 D(f<sub>2</sub>) &amp; 相位角 θ",
       kpi4Lbl: "雙頻萃取寄生參數 R<sub>s,ext</sub> / G<sub>ox,ext</sub>",
       plotATitle: "圖 A｜原始 Roll-off／Roll-up C-V 與雙頻校正及第三頻驗證",
       plotASub: "單位面積電容 C (μF/cm²) 與閘極偏壓關係（點擊或拖曳圖面可移動 V<sub>g</sub> 游標）",
+      plotASubPf: "元件電容 C (pF) 與閘極偏壓關係（點擊或拖曳圖面可移動 V<sub>g</sub> 游標）",
+      plotASubNorm: "歸一化電容 C / C<sub>ox</sub> 與閘極偏壓關係（點擊或拖曳圖面可移動 V<sub>g</sub> 游標）",
       plotBTitle: "圖 B｜Yang–Hu 線性關係驗證：f²·C<sub>m</sub>(1+D<sub>m</sub>²) 與 f²",
       plotBSub: "於游標 V<sub>g</sub> 處檢驗五個頻率點：斜率 = C<sub>true</sub>，截距 = G<sub>ox</sub>²/(4π²C<sub>true</sub>)",
       plotCTitle: "圖 C｜有效操作視窗：耗散因子 D(V<sub>g</sub>) 與 Roll-off 因子 R<sub>s</sub>·A·G<sub>ox</sub>",
@@ -1361,8 +1407,12 @@
       axVg: "閘極偏壓 V_g (V)",
       axVgCorr: "IR 校正後內部電壓 V_int = V_g − I_g·R_s (V)",
       axC: "單位面積電容 C (μF/cm²)",
+      axCpf: "電容 C (pF)",
+      axCnorm: "歸一化電容 C / C_ox",
       axF2: "頻率平方 f² (MHz²)",
+      axF2Khz: "頻率平方 f² (kHz²)",
       axYlin: "f²·C_m·(1 + D_m²) [MHz²·μF/cm²]",
+      axYlinKhz: "f²·C_m·(1 + D_m²) [kHz²·μF/cm²]",
       axD: "耗散因子 D = G_m / (ω·C_m)",
       axRsG: "Roll-off 因子 R_s·A·G_ox",
       axIgVg: "|J_g| (A/cm²) 或 G_ox (S/cm²)",
@@ -1441,12 +1491,15 @@
       lblDrift: "Error 6 | Inter-Sweep SILC / Thermal Drift",
       offText: "OFF",
       onText: "ON",
+      f3OffOpt: "Off",
       kpi1Lbl: "Corrected C<sub>corr,12</sub> vs. True C<sub>true</sub>",
       kpi2Lbl: "3rd-Freq Cross-Check & R²",
       kpi3Lbl: "Cursor D(f<sub>2</sub>) & Phase Angle θ",
       kpi4Lbl: "Extracted Parasitics R<sub>s,ext</sub> / G<sub>ox,ext</sub>",
       plotATitle: "Plot A | Raw Roll-off / Roll-up C-V vs. Two-Freq Corrected & 3rd-Freq Check",
       plotASub: "Area-normalized C (μF/cm²) vs. Gate Bias (click or drag to position V<sub>g</sub> cursor)",
+      plotASubPf: "Total Capacitance C (pF) vs. Gate Bias (click or drag to position V<sub>g</sub> cursor)",
+      plotASubNorm: "Normalized Capacitance C / C<sub>ox</sub> vs. Gate Bias (click or drag to position V<sub>g</sub> cursor)",
       plotBTitle: "Plot B | Yang–Hu Linearity Verification: f²·C<sub>m</sub>(1+D<sub>m</sub>²) vs. f²",
       plotBSub: "5-frequency check at cursor V<sub>g</sub>: slope = C<sub>true</sub>, intercept = G<sub>ox</sub>²/(4π²C<sub>true</sub>)",
       plotCTitle: "Plot C | Valid Operating Window: Dissipation D(V<sub>g</sub>) & Roll-off Factor R<sub>s</sub>·A·G<sub>ox</sub>",
@@ -1520,8 +1573,12 @@
       axVg: "Gate Voltage V_g (V)",
       axVgCorr: "IR-Corrected Internal Voltage V_int = V_g − I_g·R_s (V)",
       axC: "Normalized Cap C (μF/cm²)",
+      axCpf: "Capacitance C (pF)",
+      axCnorm: "Normalized Cap C / C_ox",
       axF2: "Squared Frequency f² (MHz²)",
+      axF2Khz: "Squared Frequency f² (kHz²)",
       axYlin: "f²·C_m·(1 + D_m²) [MHz²·μF/cm²]",
+      axYlinKhz: "f²·C_m·(1 + D_m²) [kHz²·μF/cm²]",
       axD: "Dissipation Factor D = G_m / (ω·C_m)",
       axRsG: "Roll-off Factor R_s·A·G_ox",
       axIgVg: "|J_g| (A/cm²) or G_ox (S/cm²)",
@@ -1833,11 +1890,26 @@
     for (let i = 0; i < psiGrid.length; i++) QitGrid[i] -= QitRef;
 
     const raw = [];
-    const evalFreqs = [cfg.f1, cfg.f2, cfg.f3];
-    const maxEvalF = Math.max(cfg.f1, cfg.f2, cfg.f3);
-    const probeFreqs = maxEvalF > 2e6
-      ? [5e5, 1e6, 2e6, 3.5e6, maxEvalF]
-      : PROBE_FREQS;
+    const f3Enabled = cfg.f3 > 0;
+    const f3On = f3Enabled && cfg.f3 !== cfg.f1 && cfg.f3 !== cfg.f2;
+    const evalFreqs = f3Enabled ? [cfg.f1, cfg.f2, cfg.f3] : [cfg.f1, cfg.f2];
+    const minPairF = Math.min(cfg.f1, cfg.f2);
+    const minEvalF = Math.min(...evalFreqs);
+    const maxEvalF = Math.max(...evalFreqs);
+    let probeFreqs;
+    if (maxEvalF > 2e6) {
+      probeFreqs = [5e5, 1e6, 2e6, 3.5e6, maxEvalF];
+    } else if (minPairF < 1e5 || maxEvalF < 5e5) {
+      if (maxEvalF === minEvalF) {
+        probeFreqs = [0.25, 0.5, 1.0, 1.5, 2.0].map(m => Math.max(500, Math.round(maxEvalF * m)));
+      } else {
+        const f2Min = minEvalF * minEvalF;
+        const f2Max = maxEvalF * maxEvalF;
+        probeFreqs = [0, 0.25, 0.5, 0.75, 1.0].map(t => Math.round(Math.sqrt(f2Min + t * (f2Max - f2Min))));
+      }
+    } else {
+      probeFreqs = PROBE_FREQS;
+    }
     const allFreqs = Array.from(new Set([...evalFreqs, ...probeFreqs])).sort((a, b) => a - b);
 
     function solveFreqAtPsi(psiS, sc, DitVal, QitVal, f, freqTagIdx, isF2Drift) {
@@ -1971,21 +2043,21 @@
 
       const res1 = solveFreqAtPsi(psiS, sc, DitVal, QitGrid[i], cfg.f1, 1, false);
       const res2 = solveFreqAtPsi(psiS, sc, DitVal, QitGrid[i], cfg.f2, 2, cfg.driftPct > 0);
-      const res3 = solveFreqAtPsi(psiS, sc, DitVal, QitGrid[i], cfg.f3, 3, false);
+      const res3 = f3Enabled ? solveFreqAtPsi(psiS, sc, DitVal, QitGrid[i], cfg.f3, 3, false) : null;
 
       // Yang-Hu (1999) two-frequency extraction (uses displayed C as Cp if user feeds wrong Cs-Rs mode!)
       const cIn1 = cfg.measMode === "cs" ? res1.Cdisp : res1.Cp;
       const cIn2 = cfg.measMode === "cs" ? res2.Cdisp : res2.Cp;
-      const cIn3 = cfg.measMode === "cs" ? res3.Cdisp : res3.Cp;
-      const d1 = res1.D, d2 = res2.D, d3 = res3.D;
+      const cIn3 = res3 ? (cfg.measMode === "cs" ? res3.Cdisp : res3.Cp) : NaN;
+      const d1 = res1.D, d2 = res2.D, d3 = res3 ? res3.D : NaN;
 
       const denom12 = cfg.f1 * cfg.f1 - cfg.f2 * cfg.f2;
-      const C12 = Math.abs(denom12) > 1
+      const C12 = (cfg.f1 !== cfg.f2 && Math.abs(denom12) > 1)
         ? (cfg.f1 * cfg.f1 * cIn1 * (1.0 + d1 * d1) - cfg.f2 * cfg.f2 * cIn2 * (1.0 + d2 * d2)) / denom12
         : NaN;
 
-      const denom23 = cfg.f2 * cfg.f2 - cfg.f3 * cfg.f3;
-      const C23 = Math.abs(denom23) > 1
+      const denom23 = f3On ? (cfg.f2 * cfg.f2 - cfg.f3 * cfg.f3) : 0;
+      const C23 = (f3On && Math.abs(denom23) > 1)
         ? (cfg.f2 * cfg.f2 * cIn2 * (1.0 + d2 * d2) - cfg.f3 * cfg.f3 * cIn3 * (1.0 + d3 * d3)) / denom23
         : NaN;
 
@@ -2028,7 +2100,7 @@
 
       raw.push({
         psiS, Vint, VgApp, Vplot, Vox, Cox, A, Gox, Ig, Gchord, GmeasSlope, Ctrue, CsHF: sc.CsHF,
-        Cm1: res1.Cdisp, Cm2: res2.Cdisp, Cm3: res3.Cdisp,
+        Cm1: res1.Cdisp, Cm2: res2.Cdisp, Cm3: res3 ? res3.Cdisp : NaN,
         D1: d1, D2: d2, D3: d3,
         C12, C23, Gext, Rext,
         RsAGox: rsAGox,
@@ -2038,7 +2110,7 @@
     }
 
     raw.sort((a, b) => a.Vplot - b.Vplot);
-    return { Cox, A, Gpeak, raw };
+    return { Cox, A, Gpeak, f3Enabled, f3On, raw };
   }
 
   function interpAtVg(raw, vg) {
@@ -2051,7 +2123,7 @@
     }
     const a = raw[lo], b = raw[hi];
     const t = (vg - a.Vplot) / (b.Vplot - a.Vplot + 1e-12);
-    const lerp = (x, y) => x + t * (y - x);
+    const lerp = (x, y) => (isFinite(x) && isFinite(y)) ? (x + t * (y - x)) : NaN;
     return {
       psiS: lerp(a.psiS, b.psiS),
       Vint: lerp(a.Vint, b.Vint),
@@ -2142,8 +2214,10 @@
   }
 
   function formatFreqShort(f) {
+    if (!(f > 0)) return "OFF";
     if (f >= 1e6) return (f / 1e6).toFixed(f % 1e6 === 0 ? 0 : 1) + " MHz";
-    return Math.round(f / 1e3) + " kHz";
+    if (f >= 1e3) return (f / 1e3).toFixed(f % 1e3 === 0 ? 0 : 1) + " kHz";
+    return f + " Hz";
   }
 
   function formatG(val) {
@@ -2158,20 +2232,60 @@
   let plotABounds = { minV: -1.5, maxV: 2.0, padL: 52, padR: 16 };
   let plotCBounds = { minV: -1.5, maxV: 2.0, padL: 52, padR: 48 };
 
+  function getCvUnitMeta(sim) {
+    const dict = I18N[state.lang];
+    if (state.cvUnit === "pf") {
+      return {
+        unitMul: sim.A * 1e12,
+        axisLabel: dict.axCpf,
+        subKey: "plotASubPf"
+      };
+    }
+    if (state.cvUnit === "norm") {
+      return {
+        unitMul: 1.0 / sim.Cox,
+        axisLabel: dict.axCnorm,
+        subKey: "plotASubNorm"
+      };
+    }
+    return {
+      unitMul: 1e6,
+      axisLabel: dict.axC,
+      subKey: "plotASub"
+    };
+  }
+
+  function updatePlotAChrome() {
+    const dict = I18N[state.lang];
+    const subKey = state.cvUnit === "pf" ? "plotASubPf" : (state.cvUnit === "norm" ? "plotASubNorm" : "plotASub");
+    document.getElementById("plotASubEl").innerHTML = dict[subKey];
+    const legC23 = document.getElementById("legC23Item");
+    if (legC23) legC23.style.display = (state.f3 > 0 && state.f3 !== state.f1 && state.f3 !== state.f2) ? "inline-flex" : "none";
+  }
+
   function drawPlotA(sim, cur) {
     const dict = I18N[state.lang];
     const { ctx, w, h } = prepCanvas(document.getElementById("cvPlotA"));
-    const padL = 52, padR = 16, padT = 18, padB = 34;
+    const padL = 54, padR = 16, padT = 18, padB = 34;
     const pw = w - padL - padR, ph = h - padT - padB;
     const minV = -1.5, maxV = 2.0;
     plotABounds = { minV, maxV, padL, padR };
 
-    const coxUf = sim.Cox * 1e6;
-    const yMax = coxUf * 1.45;
-    const yMin = -0.15 * coxUf;
+    const { unitMul, axisLabel } = getCvUnitMeta(sim);
+    const coxDisp = sim.Cox * unitMul;
+    const yMax = coxDisp * 1.45;
+    const yMin = -0.15 * coxDisp;
+    const ySpan = yMax - yMin;
 
     const xOf = (v) => padL + ((v - minV) / (maxV - minV)) * pw;
-    const yOf = (c) => padT + ph - ((Math.max(yMin - 0.5, Math.min(yMax + 0.5, c)) - yMin) / (yMax - yMin)) * ph;
+    const yOf = (c) => padT + ph - ((Math.max(yMin - 0.2 * ySpan, Math.min(yMax + 0.2 * ySpan, c)) - yMin) / ySpan) * ph;
+
+    const fmtTick = (v) => {
+      if (state.cvUnit === "norm") return v.toFixed(2);
+      if (yMax >= 100) return Math.round(v).toString();
+      if (yMax >= 10) return v.toFixed(1);
+      return v.toFixed(2);
+    };
 
     // Regime background
     const xFlat = xOf(0.0);
@@ -2190,7 +2304,7 @@
       ctx.fillStyle = "#64748B";
       ctx.font = "600 10.5px Consolas, monospace";
       ctx.textAlign = "right";
-      ctx.fillText(yv.toFixed(1), padL - 6, yp + 3.5);
+      ctx.fillText(fmtTick(yv), padL - 6, yp + 3.5);
     }
     // Zero line
     ctx.strokeStyle = "#94A3B8";
@@ -2210,12 +2324,17 @@
     ctx.save();
     ctx.strokeStyle = "#64748B";
     ctx.setLineDash([4, 4]);
-    ctx.beginPath(); ctx.moveTo(padL, yOf(coxUf)); ctx.lineTo(padL + pw, yOf(coxUf)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(padL, yOf(coxDisp)); ctx.lineTo(padL + pw, yOf(coxDisp)); ctx.stroke();
     ctx.restore();
     ctx.fillStyle = "#475569";
     ctx.font = "700 10.5px Microsoft JhengHei, sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText("C_ox = " + coxUf.toFixed(2), padL + 6, yOf(coxUf) - 5);
+    const coxLbl = state.cvUnit === "norm"
+      ? "C_ox = 1.00"
+      : (state.cvUnit === "pf"
+        ? "C_ox = " + (coxDisp >= 100 ? coxDisp.toFixed(0) : coxDisp.toFixed(1)) + " pF"
+        : "C_ox = " + coxDisp.toFixed(2) + " μF/cm²");
+    ctx.fillText(coxLbl, padL + 6, yOf(coxDisp) - 5);
 
     // Clip plot area for curves
     ctx.save();
@@ -2231,7 +2350,7 @@
       for (const pt of sim.raw) {
         const vx = pt[xField];
         if (vx < minV - 0.1 || vx > maxV + 0.1) continue;
-        const val = pt[key] * 1e6;
+        const val = pt[key] * unitMul;
         if (!isFinite(val)) { started = false; continue; }
         const px = xOf(vx), py = yOf(val);
         if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
@@ -2244,11 +2363,13 @@
     trace("Cm2", "#D97706", 2.0, null);
     trace("Cm1", "#DC2626", 2.3, null);
     trace("C12", "#059669", 3.0, null);
-    trace("C23", "#7C3AED", 2.0, [4, 3]);
+    if (sim.f3On) {
+      trace("C23", "#7C3AED", 2.0, [4, 3]);
+    }
     ctx.restore();
 
     // Check off-scale Roll-up warning
-    if (cur.Cm2 * 1e6 > yMax || cur.Cm1 * 1e6 > yMax) {
+    if (cur.Cm2 * unitMul > yMax || cur.Cm1 * unitMul > yMax) {
       ctx.fillStyle = "rgba(220, 38, 38, 0.9)";
       ctx.font = "800 11px Microsoft JhengHei, sans-serif";
       ctx.textAlign = "right";
@@ -2266,7 +2387,7 @@
 
     const drawDot = (val, col) => {
       if (!isFinite(val)) return;
-      const py = yOf(val * 1e6);
+      const py = yOf(val * unitMul);
       if (py < padT || py > padT + ph) return;
       ctx.fillStyle = col;
       ctx.beginPath(); ctx.arc(cx, py, 4.3, 0, Math.PI * 2); ctx.fill();
@@ -2292,7 +2413,7 @@
     ctx.save();
     ctx.translate(14, padT + ph / 2);
     ctx.rotate(-Math.PI / 2);
-    ctx.fillText(dict.axC, 0, 0);
+    ctx.fillText(axisLabel, 0, 0);
     ctx.restore();
   }
 
@@ -2303,20 +2424,37 @@
     const pw = w - padL - padR, ph = h - padT - padB;
 
     const pts = cur.linPts;
-    const maxPx = Math.max(4.0, ...pts.map(p => p.x));
-    const xMax = maxPx * 1.05;
+    const maxPxMHz2 = Math.max(...pts.map(p => p.x), 1e-12);
+    const useKHz = maxPxMHz2 < 0.05;
+    const xScale = useKHz ? 1e6 : 1.0;
+
+    const maxPx = maxPxMHz2 * xScale;
+    const xMax = maxPx * 1.08;
     const cTrueUf = cur.Ctrue * 1e6;
-    const B_ideal = (cur.Gox * cur.Gox) / (4.0 * Math.PI * Math.PI * (cur.Ctrue + 1e-30)) * 1e-6; // MHz^2 * uF/cm^2
+    const B_ideal_MHz2 = (cur.Gox * cur.Gox) / (4.0 * Math.PI * Math.PI * (cur.Ctrue + 1e-30)) * 1e-6; // MHz^2 * uF/cm^2
+    const B_ideal = B_ideal_MHz2 * xScale;
     const yIdealAt0 = B_ideal;
     const yIdealAtMax = B_ideal + cTrueUf * xMax;
 
-    let yTop = Math.max(yIdealAtMax, ...pts.map(p => p.y)) * 1.15;
-    if (!isFinite(yTop) || yTop <= 0.5) yTop = 5.0;
-    yTop = Math.min(yTop, 400);
-    const yBot = Math.min(0, ...pts.map(p => p.y)) * 1.1;
+    let yTop = Math.max(yIdealAtMax, ...pts.map(p => p.y * xScale)) * 1.15;
+    if (!isFinite(yTop) || yTop <= 0) yTop = Math.max(1e-6, cTrueUf * xMax * 1.2);
+    const yCap = Math.max(400 * xScale, yIdealAtMax * 2.5);
+    yTop = Math.min(yTop, yCap);
+    const yBot = Math.min(0, ...pts.map(p => p.y * xScale)) * 1.1;
 
     const xOf = (x) => padL + (x / xMax) * pw;
-    const yOf = (y) => padT + ph - ((Math.max(yBot, Math.min(yTop, y)) - yBot) / (yTop - yBot)) * ph;
+    const yOf = (y) => padT + ph - ((Math.max(yBot, Math.min(yTop, y)) - yBot) / (yTop - yBot || 1)) * ph;
+
+    const fmtNum = (v) => {
+      const a = Math.abs(v);
+      if (a === 0) return "0";
+      if (a >= 1e5) return v.toExponential(1);
+      if (a >= 100) return v.toFixed(0);
+      if (a >= 10) return v.toFixed(1);
+      if (a >= 0.1) return v.toFixed(2);
+      if (a >= 0.001) return v.toFixed(3);
+      return v.toExponential(1);
+    };
 
     // Grid
     ctx.strokeStyle = "#E2E8F0";
@@ -2326,18 +2464,18 @@
       const yp = yOf(yv);
       ctx.beginPath(); ctx.moveTo(padL, yp); ctx.lineTo(padL + pw, yp); ctx.stroke();
       ctx.fillStyle = "#64748B";
-      ctx.font = "600 10.5px Consolas, monospace";
+      ctx.font = "600 10px Consolas, monospace";
       ctx.textAlign = "right";
-      ctx.fillText(yv >= 10 ? yv.toFixed(0) : yv.toFixed(1), padL - 6, yp + 3.5);
+      ctx.fillText(fmtNum(yv), padL - 6, yp + 3.5);
     }
-    const xStep = xMax > 12 ? 5.0 : 1.0;
-    for (let xv = 0; xv <= xMax + 0.01; xv += xStep) {
+    for (let i = 0; i <= 4; i++) {
+      const xv = (xMax * i) / 4;
       const xp = xOf(xv);
       ctx.beginPath(); ctx.moveTo(xp, padT); ctx.lineTo(xp, padT + ph); ctx.stroke();
       ctx.fillStyle = "#64748B";
-      ctx.font = "600 10.5px Consolas, monospace";
+      ctx.font = "600 10px Consolas, monospace";
       ctx.textAlign = "center";
-      ctx.fillText(xv.toFixed(0), xp, padT + ph + 14);
+      ctx.fillText(fmtNum(xv), xp, padT + ph + 14);
     }
 
     ctx.save();
@@ -2354,12 +2492,12 @@
     ctx.stroke();
     ctx.restore();
 
-    // Secant through f1, f2 if finite
-    if (isFinite(cur.C12)) {
-      const x1 = (state.f1 / 1e6) ** 2, x2 = (state.f2 / 1e6) ** 2;
+    // Secant through f1, f2 if finite & distinct
+    if (isFinite(cur.C12) && state.f1 !== state.f2) {
+      const x1 = ((state.f1 / 1e6) ** 2) * xScale, x2 = ((state.f2 / 1e6) ** 2) * xScale;
       const y1 = x1 * (cur.Cm1 * 1e6) * (1 + cur.D1 * cur.D1);
       const y2 = x2 * (cur.Cm2 * 1e6) * (1 + cur.D2 * cur.D2);
-      if (Math.abs(x1 - x2) > 1e-5) {
+      if (Math.abs(x1 - x2) > 1e-9 * xMax) {
         const slope = (y1 - y2) / (x1 - x2);
         const y0 = y1 - slope * x1;
         const yE = y0 + slope * xMax;
@@ -2377,21 +2515,23 @@
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     pts.forEach((p, idx) => {
-      const px = xOf(p.x), py = yOf(p.y);
+      const px = xOf(p.x * xScale), py = yOf(p.y * xScale);
       if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     });
     ctx.stroke();
 
-    pts.forEach((p) => {
-      const px = xOf(p.x), py = yOf(p.y);
+    let lastLblX = -1e9;
+    pts.forEach((p, idx) => {
+      const px = xOf(p.x * xScale), py = yOf(p.y * xScale);
       ctx.fillStyle = "#DC2626";
       ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.3; ctx.stroke();
       ctx.fillStyle = "#334155";
       ctx.font = "700 9.5px Consolas, monospace";
       ctx.textAlign = "left";
-      if (p.f >= 5e5) {
-        ctx.fillText(formatFreqShort(p.f), Math.min(padL + pw - 42, px + 5), Math.max(padT + 12, py - 6));
+      if (idx === 0 || idx === pts.length - 1 || px - lastLblX > 44) {
+        ctx.fillText(formatFreqShort(p.f), Math.min(padL + pw - 44, px + 5), Math.max(padT + 12, py - 6));
+        lastLblX = px;
       }
     });
     ctx.restore();
@@ -2413,12 +2553,12 @@
     ctx.fillStyle = "#334155";
     ctx.font = "700 11px Microsoft JhengHei, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(dict.axF2, padL + pw / 2, h - 5);
+    ctx.fillText(useKHz ? dict.axF2Khz : dict.axF2, padL + pw / 2, h - 5);
 
     ctx.save();
     ctx.translate(14, padT + ph / 2);
     ctx.rotate(-Math.PI / 2);
-    ctx.fillText(dict.axYlin, 0, 0);
+    ctx.fillText(useKHz ? dict.axYlinKhz : dict.axYlin, 0, 0);
     ctx.restore();
   }
 
@@ -2834,8 +2974,11 @@
     const a3Ok = cur.psiS >= 0.08;
     const a4Ok = state.rsheet === 0 || cur.RsheetFactor < 0.05;
     const freqRatio = Math.max(state.f1, state.f2) / Math.min(state.f1, state.f2);
+    const samePair = state.f1 === state.f2;
+    const f3On = sim.f3On;
+    const f3Off = state.f3 <= 0;
     const irVal = Math.abs(cur.Ig * sim.A * state.rsOhm);
-    const a5Ok = Math.abs(cur.D2) <= 15 && freqRatio >= 1.8 && Math.abs(state.phaseDeg) <= 0.05 && (!state.irDropOn || state.irFixOn || irVal < 0.05);
+    const a5Ok = !samePair && Math.abs(cur.D2) <= 15 && freqRatio >= 1.8 && Math.abs(state.phaseDeg) <= 0.05 && (!state.irDropOn || state.irFixOn || irVal < 0.05);
 
     const setAs = (id, ok, zhBad, enBad, zhGood, enGood) => {
       const el = document.getElementById(id);
@@ -2860,8 +3003,8 @@
 
     setAs(
       "as2", a2Ok,
-      (state.trapsOn ? "已啟用介面與邊界陷阱（D_it + N_bt），造成 C(f₁) ≠ C(f₂)；" : "") + (state.driftPct > 0 ? `掃描間存在 ${state.driftPct}% SILC 漂移；` : "") + "雙頻相減無法完全消元，C_corr,12 與 C_corr,23 產生分歧。",
-      (state.trapsOn ? "Active D_it + N_bt dispersion causes C(f₁) ≠ C(f₂); " : "") + (state.driftPct > 0 ? `${state.driftPct}% inter-sweep SILC drift breaks cancellation; ` : "") + "C_corr,12 and C_corr,23 diverge.",
+      (state.trapsOn ? "已啟用介面與邊界陷阱（D_it + N_bt），造成 C(f₁) ≠ C(f₂)；" : "") + (state.driftPct > 0 ? `掃描間存在 ${state.driftPct}% SILC 漂移；` : "") + (f3On ? "雙頻相減無法完全消元，C_corr,12 與 C_corr,23 產生分歧。" : "雙頻相減無法完全消元，C_corr,12 產生誤差且圖 B 線性度下降。"),
+      (state.trapsOn ? "Active D_it + N_bt dispersion causes C(f₁) ≠ C(f₂); " : "") + (state.driftPct > 0 ? `${state.driftPct}% inter-sweep SILC drift breaks cancellation; ` : "") + (f3On ? "C_corr,12 and C_corr,23 diverge." : "C_corr,12 deviates and Plot B linearity degrades."),
       "無陷阱色散且掃描間無漂移，C 與 G_ox 於 f₁–f₂ 間嚴格與頻率無關。",
       "No trap dispersion and zero inter-sweep drift; C and G_ox are strictly frequency-invariant."
     );
@@ -2888,16 +3031,22 @@
 
     setAs(
       "as5", a5Ok,
-      `警示項目：${Math.abs(cur.D2) > 15 ? `D₂ = ${cur.D2.toFixed(1)} 過高 ` : ""}${freqRatio < 1.8 ? `f₁/f₂ = ${freqRatio.toFixed(2)}× 過近 ` : ""}${Math.abs(state.phaseDeg) > 0.05 ? `δθ = ${state.phaseDeg.toFixed(2)}° ` : ""}${(state.irDropOn && !state.irFixOn && irVal >= 0.05) ? `未校正 X 軸 I_g·R_s = +${irVal.toFixed(2)} V` : ""}`.trim(),
-      `Warning: ${Math.abs(cur.D2) > 15 ? `D₂=${cur.D2.toFixed(1)} excessive; ` : ""}${freqRatio < 1.8 ? `f₁/f₂=${freqRatio.toFixed(2)}× too close; ` : ""}${Math.abs(state.phaseDeg) > 0.05 ? `δθ=${state.phaseDeg.toFixed(2)}°; ` : ""}${(state.irDropOn && !state.irFixOn && irVal >= 0.05) ? `uncorrected IR-drop +${irVal.toFixed(2)} V` : ""}`.trim(),
+      `警示項目：${samePair ? `f₁ = f₂ (${formatFreqShort(state.f1)}) 無法相減 ` : (freqRatio < 1.8 ? `f₁/f₂ = ${freqRatio.toFixed(2)}× 過近 ` : "")}${Math.abs(cur.D2) > 15 ? `D₂ = ${cur.D2.toFixed(1)} 過高 ` : ""}${Math.abs(state.phaseDeg) > 0.05 ? `δθ = ${state.phaseDeg.toFixed(2)}° ` : ""}${(state.irDropOn && !state.irFixOn && irVal >= 0.05) ? `未校正 X 軸 I_g·R_s = +${irVal.toFixed(2)} V` : ""}`.trim(),
+      `Warning: ${samePair ? `f₁ = f₂ (${formatFreqShort(state.f1)}) cannot subtract; ` : (freqRatio < 1.8 ? `f₁/f₂=${freqRatio.toFixed(2)}× too close; ` : "")}${Math.abs(cur.D2) > 15 ? `D₂=${cur.D2.toFixed(1)} excessive; ` : ""}${Math.abs(state.phaseDeg) > 0.05 ? `δθ=${state.phaseDeg.toFixed(2)}°; ` : ""}${(state.irDropOn && !state.irFixOn && irVal >= 0.05) ? `uncorrected IR-drop +${irVal.toFixed(2)} V` : ""}`.trim(),
       `D(f₂) = ${cur.D2.toFixed(1)}（安全視窗）、頻率比 ${freqRatio.toFixed(1)}×、δθ ≈ 0，且 X 軸壓降誤差受控。`,
       `D(f₂) = ${cur.D2.toFixed(1)} (safe window), ratio ${freqRatio.toFixed(1)}×, δθ ≈ 0, and X-axis IR-drop controlled.`
     );
 
     // Overall Verdict Banner
     const err12Pct = isFinite(cur.C12) ? ((cur.C12 - cur.Ctrue) / cur.Ctrue) * 100.0 : NaN;
-    const diff23Pct = (isFinite(cur.C12) && isFinite(cur.C23)) ? (Math.abs(cur.C12 - cur.C23) / cur.Ctrue) * 100.0 : NaN;
+    const diff23Pct = (f3On && isFinite(cur.C12) && isFinite(cur.C23)) ? (Math.abs(cur.C12 - cur.C23) / cur.Ctrue) * 100.0 : NaN;
     const rawDropPct = ((cur.Cm1 - cur.Ctrue) / cur.Ctrue) * 100.0;
+    const f3ClauseZh = f3On
+      ? `第三頻差異 ${isFinite(diff23Pct) ? diff23Pct.toFixed(1) : "發散"}%`
+      : (f3Off ? "雙頻模式（f₃ 已關閉）" : "f₃ 與 f₁ 或 f₂ 重複");
+    const f3ClauseEn = f3On
+      ? `3rd-freq discrepancy ${isFinite(diff23Pct) ? diff23Pct.toFixed(1) : "NaN"}%`
+      : (f3Off ? "2-frequency mode (f₃ Off)" : "f₃ duplicates f₁ or f₂");
 
     const bar = document.getElementById("verdictBar");
     const vt = document.getElementById("verdictTitle");
@@ -2915,6 +3064,12 @@
       vx.textContent = isEn
         ? `With D(f₂) = ${cur.D2.toFixed(1)}, series-mode C_m(f₂) increases to ${(cur.Cm2 * 1e6).toFixed(1)} μF/cm² (${(cur.Cm2 / cur.Ctrue).toFixed(1)}× C_true). Switch the LCR meter to Parallel Cp-Gp mode.`
         : `因 D(f₂) = ${cur.D2.toFixed(1)}，串聯模式將電容放大 (1+D²) 倍至 ${(cur.Cm2 * 1e6).toFixed(1)} μF/cm²（真值的 ${(cur.Cm2 / cur.Ctrue).toFixed(1)} 倍）。請將 LCR 儀表模式切換為「並聯 C_p-G_p」。`;
+    } else if (samePair) {
+      bar.className = "verdict-bar is-fail";
+      vt.textContent = isEn ? "Invalid Frequency Pair: f₁ Equals f₂" : "頻率配對無效：f₁ 與 f₂ 相同";
+      vx.textContent = isEn
+        ? `Both f₁ and f₂ are set to ${formatFreqShort(state.f1)}, making (f₁² − f₂²) = 0 so two-frequency subtraction is undefined. Select distinct f₁ and f₂ frequencies.`
+        : `目前 f₁ 與 f₂ 皆設為 ${formatFreqShort(state.f1)}，使分母 (f₁² − f₂²) = 0 而無法執行雙頻相減。請選取不同的 f₁ 與 f₂ 頻率。`;
     } else if (state.irDropOn && !state.irFixOn && irVal >= 0.05) {
       const etaPct = 100.0 / (1.0 + cur.RsAGox);
       const yBroken = Math.abs(err12Pct) > 2.5 || !isFinite(err12Pct) || cur.R2 < 0.995;
@@ -2924,8 +3079,8 @@
           ? `Extreme Leakage: Substrate Series Drop +${irVal.toFixed(2)} V + Roll-Off (${rawDropPct.toFixed(1)}%) + Calibration Error (${err12Pct.toFixed(1)}%)`
           : `極高漏電耦合：基板串聯壓降 +${irVal.toFixed(2)} V × Roll-off (${rawDropPct.toFixed(1)}%) × 雙頻失真 (${err12Pct.toFixed(1)}%)`;
         vx.textContent = isEn
-          ? `Substrate series resistance drops +${irVal.toFixed(2)} V (leaving V_int=${cur.Vint.toFixed(2)} V, η_V=${etaPct.toFixed(0)}%) while γ=${cur.RsAGox.toFixed(2)} scales D(f₂)=${cur.D2.toFixed(1)} by (1+γ); small δθ=${state.phaseDeg.toFixed(2)}° induces ${err12Pct.toFixed(1)}% error in C_corr,12 (3rd-freq discrepancy ${diff23Pct.toFixed(1)}%). Reduce area to 20 μm (25× lower γ) or set δθ = 0°.`
-          : `直流漏電於基板串聯電阻產生 +${irVal.toFixed(2)} V 壓降損耗（V_int=${cur.Vint.toFixed(2)} V、增量傳遞率剩 ${etaPct.toFixed(0)}%），同時 γ=R_s·A·G_ox=${cur.RsAGox.toFixed(2)} 將 D(f₂) 放大 (1+γ) 倍至 ${cur.D2.toFixed(1)}，使微小 δθ=${state.phaseDeg.toFixed(2)}° 造成 C_corr,12 誤差 ${err12Pct.toFixed(1)}%（第三頻差異 ${diff23Pct.toFixed(1)}%）。可將邊長縮減至 20 μm（使 γ 降低 25 倍）或將 δθ 設為 0° 進行對照。`;
+          ? `Substrate series resistance drops +${irVal.toFixed(2)} V (leaving V_int=${cur.Vint.toFixed(2)} V, η_V=${etaPct.toFixed(0)}%) while γ=${cur.RsAGox.toFixed(2)} scales D(f₂)=${cur.D2.toFixed(1)} by (1+γ); small δθ=${state.phaseDeg.toFixed(2)}° induces ${err12Pct.toFixed(1)}% error in C_corr,12 (${f3ClauseEn}). Reduce area to 20 μm (25× lower γ) or set δθ = 0°.`
+          : `直流漏電於基板串聯電阻產生 +${irVal.toFixed(2)} V 壓降損耗（V_int=${cur.Vint.toFixed(2)} V、增量傳遞率剩 ${etaPct.toFixed(0)}%），同時 γ=R_s·A·G_ox=${cur.RsAGox.toFixed(2)} 將 D(f₂) 放大 (1+γ) 倍至 ${cur.D2.toFixed(1)}，使微小 δθ=${state.phaseDeg.toFixed(2)}° 造成 C_corr,12 誤差 ${err12Pct.toFixed(1)}%（${f3ClauseZh}）。可將邊長縮減至 20 μm（使 γ 降低 25 倍）或將 δθ 設為 0° 進行對照。`;
       } else {
         bar.className = "verdict-bar is-warn";
         vt.textContent = isEn
@@ -2945,14 +3100,16 @@
       bar.className = "verdict-bar is-fail";
       vt.textContent = isEn ? "Calibration Compromised: Core Physical Assumptions Violated" : "雙頻校正失真警示：核心物理假設未成立";
       vx.textContent = isEn
-        ? `C_corr,12 deviates by ${isFinite(err12Pct) ? err12Pct.toFixed(1) : "NaN"}%, 3rd-freq discrepancy is ${isFinite(diff23Pct) ? diff23Pct.toFixed(1) : "NaN"}%, and Plot B R² drops to ${cur.R2.toFixed(4)}. Inspect the violated assumption cards below.`
-        : `目前 C_corr,12 誤差為 ${isFinite(err12Pct) ? err12Pct.toFixed(1) : "發散"}%、第三頻差異 ${isFinite(diff23Pct) ? diff23Pct.toFixed(1) : "發散"}%、圖 B 線性度 R² = ${cur.R2.toFixed(4)}。可依據下方標示「違反 FAIL」之假設項目與圖 B 曲率變化鑑別主要誤差源。`;
+        ? `C_corr,12 deviates by ${isFinite(err12Pct) ? err12Pct.toFixed(1) : "NaN"}%, ${f3ClauseEn}, and Plot B R² drops to ${cur.R2.toFixed(4)}. Inspect the violated assumption cards below.`
+        : `目前 C_corr,12 誤差為 ${isFinite(err12Pct) ? err12Pct.toFixed(1) : "發散"}%、${f3ClauseZh}、圖 B 線性度 R² = ${cur.R2.toFixed(4)}。可依據下方標示「違反 FAIL」之假設項目與圖 B 曲率變化鑑別主要誤差源。`;
     } else {
       bar.className = "verdict-bar";
       vt.textContent = isEn ? "Yang–Hu Calibration Verified: Severe Roll-off Restored to < 0.1% Error" : "Yang–Hu 雙頻校正驗證通過：嚴重 Roll-off 已還原至 0.1% 誤差內";
+      const passF3En = f3On ? `3rd-freq check passes (${diff23Pct.toFixed(2)}%)` : (f3Off ? "2-frequency mode (f₃ Off)" : "f₃ duplicates f₁ or f₂");
+      const passF3Zh = f3On ? `第三頻交叉驗證差異 ${diff23Pct.toFixed(2)}%` : (f3Off ? "雙頻模式（f₃ 已關閉）" : "f₃ 與 f₁ 或 f₂ 重複");
       vx.textContent = isEn
-        ? `Raw C_m(f₁) rolled off by ${rawDropPct.toFixed(1)}% due to R_s·A·G_ox = ${cur.RsAGox.toFixed(2)}, while C_corr,12 recovers C_true within ${Math.abs(err12Pct).toFixed(2)}%, 3rd-freq check passes (${diff23Pct.toFixed(2)}%), and Plot B R² = ${cur.R2.toFixed(4)}.`
-        : `儘管原始高頻 C_m(f₁) 因 R_s·A·G_ox=${cur.RsAGox.toFixed(2)} 產生 ${rawDropPct.toFixed(1)}% 衰減，雙頻線性相減精確消去 R_s 與 G_ox，萃取誤差僅 ${Math.abs(err12Pct).toFixed(2)}%（第三頻交叉驗證差異 ${diff23Pct.toFixed(2)}%、圖 B 線性度 R² = ${cur.R2.toFixed(4)}）。`;
+        ? `Raw C_m(f₁) rolled off by ${rawDropPct.toFixed(1)}% due to R_s·A·G_ox = ${cur.RsAGox.toFixed(2)}, while C_corr,12 recovers C_true within ${Math.abs(err12Pct).toFixed(2)}%, ${passF3En}, and Plot B R² = ${cur.R2.toFixed(4)}.`
+        : `儘管原始高頻 C_m(f₁) 因 R_s·A·G_ox=${cur.RsAGox.toFixed(2)} 產生 ${rawDropPct.toFixed(1)}% 衰減，雙頻線性相減精確消去 R_s 與 G_ox，萃取誤差僅 ${Math.abs(err12Pct).toFixed(2)}%（${passF3Zh}、圖 B 線性度 R² = ${cur.R2.toFixed(4)}）。`;
     }
   }
 
@@ -3016,7 +3173,8 @@
     document.getElementById("convTerm1VVal").textContent = `${formatCurrDensity(jg1V)} (${formatCurrent(ig1V)})`;
 
     document.getElementById("valVg").textContent = (state.vgCursor >= 0 ? "+" : "") + state.vgCursor.toFixed(2) + " V";
-    document.getElementById("valEot").textContent = state.eotNm.toFixed(1) + " nm (" + (sim.Cox * 1e6).toFixed(2) + " μF/cm²)";
+    const angVal = Math.round(state.eotNm * 10);
+    document.getElementById("valEot").textContent = `${state.eotNm.toFixed(1)} nm (${angVal} Å · ${(sim.Cox * 1e6).toFixed(2)} μF/cm²)`;
     document.getElementById("valArea").textContent = `${state.areaUm}×${state.areaUm} μm²`;
     document.getElementById("valRs").textContent = state.rsOhm + " Ω";
     document.getElementById("valTraps").textContent = state.trapsOn ? `${state.trapsVal}%` : dict.offText;
@@ -3025,23 +3183,58 @@
     document.getElementById("valRsheet").textContent = state.rsheet + " Ω/sq";
     document.getElementById("valDrift").textContent = state.driftPct + "%";
 
+    const formatCapKpi = (cVal) => {
+      if (!isFinite(cVal)) return isEn ? "Invalid" : "無效";
+      if (state.cvUnit === "pf") {
+        const pf = cVal * sim.A * 1e12;
+        return (Math.abs(pf) >= 100 ? pf.toFixed(1) : pf.toFixed(2)) + " pF";
+      }
+      if (state.cvUnit === "norm") {
+        return (cVal / sim.Cox).toFixed(3) + " C_ox";
+      }
+      return (cVal * 1e6).toFixed(3) + " μF/cm²";
+    };
+
+    const samePair = state.f1 === state.f2;
     const err12 = isFinite(cur.C12) ? ((cur.C12 - cur.Ctrue) / cur.Ctrue) * 100.0 : NaN;
     const rawDrop = ((cur.Cm1 - cur.Ctrue) / cur.Ctrue) * 100.0;
     const k1v = document.getElementById("kpi1Val");
-    k1v.textContent = isFinite(cur.C12) ? (cur.C12 * 1e6).toFixed(3) + " μF/cm²" : "NaN";
-    k1v.className = "kpi-val " + (!isFinite(err12) || Math.abs(err12) > 3 ? "c-red" : "c-green");
-    document.getElementById("kpi1Sub").innerHTML = isEn
-      ? `Err ${isFinite(err12) ? (err12 >= 0 ? "+" : "") + err12.toFixed(2) : "NaN"}% | Raw C<sub>m</sub>(f₁): ${rawDrop >= 0 ? "+" : ""}${rawDrop.toFixed(1)}%`
-      : `誤差 ${isFinite(err12) ? (err12 >= 0 ? "+" : "") + err12.toFixed(2) : "NaN"}% ｜ 原始 C<sub>m</sub>(f₁) ${rawDrop >= 0 ? "+" : ""}${rawDrop.toFixed(1)}%`;
+    if (samePair) {
+      k1v.textContent = "f₁ = f₂";
+      k1v.className = "kpi-val c-red";
+      document.getElementById("kpi1Sub").innerHTML = isEn
+        ? `Select distinct f₁ and f₂ | Raw C<sub>m</sub>(f₁): ${rawDrop >= 0 ? "+" : ""}${rawDrop.toFixed(1)}%`
+        : `請選取不同 f₁ 與 f₂ ｜ 原始 C<sub>m</sub>(f₁) ${rawDrop >= 0 ? "+" : ""}${rawDrop.toFixed(1)}%`;
+    } else {
+      k1v.textContent = formatCapKpi(cur.C12);
+      k1v.className = "kpi-val " + (!isFinite(err12) || Math.abs(err12) > 3 ? "c-red" : "c-green");
+      document.getElementById("kpi1Sub").innerHTML = isEn
+        ? `Err ${isFinite(err12) ? (err12 >= 0 ? "+" : "") + err12.toFixed(2) : "Invalid"}% | Raw C<sub>m</sub>(f₁): ${rawDrop >= 0 ? "+" : ""}${rawDrop.toFixed(1)}%`
+        : `誤差 ${isFinite(err12) ? (err12 >= 0 ? "+" : "") + err12.toFixed(2) : "無效"}% ｜ 原始 C<sub>m</sub>(f₁) ${rawDrop >= 0 ? "+" : ""}${rawDrop.toFixed(1)}%`;
+    }
 
-    const diff23 = (isFinite(cur.C12) && isFinite(cur.C23)) ? (Math.abs(cur.C12 - cur.C23) / cur.Ctrue) * 100.0 : NaN;
-    const pass23 = isFinite(diff23) && diff23 < 1.0 && cur.R2 > 0.998;
     const k2v = document.getElementById("kpi2Val");
-    k2v.textContent = (pass23 ? "PASS " : "FAIL ") + (isFinite(diff23) ? `(${diff23.toFixed(2)}%)` : "(NaN)");
-    k2v.className = "kpi-val " + (pass23 ? "c-purple" : "c-red");
-    document.getElementById("kpi2Sub").innerHTML = isEn
-      ? `|C<sub>12</sub> − C<sub>23</sub>| = ${isFinite(diff23) ? diff23.toFixed(2) : "NaN"}% | R² = ${cur.R2.toFixed(4)}`
-      : `|C<sub>12</sub> − C<sub>23</sub>| = ${isFinite(diff23) ? diff23.toFixed(2) : "NaN"}% ｜ R² = ${cur.R2.toFixed(4)}`;
+    if (state.f3 <= 0) {
+      k2v.textContent = isEn ? "OFF" : "已關閉";
+      k2v.className = "kpi-val " + (cur.R2 > 0.998 ? "c-purple" : "c-red");
+      document.getElementById("kpi2Sub").innerHTML = isEn
+        ? `2-Freq Mode (f₃ Off) | R² = ${cur.R2.toFixed(4)}`
+        : `雙頻模式（f₃ 已關閉）｜ R² = ${cur.R2.toFixed(4)}`;
+    } else if (!sim.f3On) {
+      k2v.textContent = isEn ? "SAME f" : "頻率重複";
+      k2v.className = "kpi-val c-amber";
+      document.getElementById("kpi2Sub").innerHTML = isEn
+        ? `f₃ equals f₁ or f₂ | R² = ${cur.R2.toFixed(4)}`
+        : `f₃ 與 f₁ 或 f₂ 重複 ｜ R² = ${cur.R2.toFixed(4)}`;
+    } else {
+      const diff23 = (isFinite(cur.C12) && isFinite(cur.C23)) ? (Math.abs(cur.C12 - cur.C23) / cur.Ctrue) * 100.0 : NaN;
+      const pass23 = isFinite(diff23) && diff23 < 1.0 && cur.R2 > 0.998;
+      k2v.textContent = (pass23 ? "PASS " : "FAIL ") + (isFinite(diff23) ? `(${diff23.toFixed(2)}%)` : "(Invalid)");
+      k2v.className = "kpi-val " + (pass23 ? "c-purple" : "c-red");
+      document.getElementById("kpi2Sub").innerHTML = isEn
+        ? `|C<sub>12</sub> − C<sub>23</sub>| = ${isFinite(diff23) ? diff23.toFixed(2) : "Invalid"}% | R² = ${cur.R2.toFixed(4)}`
+        : `|C<sub>12</sub> − C<sub>23</sub>| = ${isFinite(diff23) ? diff23.toFixed(2) : "無效"}% ｜ R² = ${cur.R2.toFixed(4)}`;
+    }
 
     const thetaDeg = (Math.atan2(1.0, Math.abs(cur.D2) + 1e-9) * 180.0) / Math.PI;
     const k3v = document.getElementById("kpi3Val");
@@ -3065,6 +3258,7 @@
   }
 
   function renderAll() {
+    updatePlotAChrome();
     updatePlotCChrome();
     const sim = simulateDevice(state);
     lastSim = sim;
@@ -3115,6 +3309,9 @@
     });
     document.querySelectorAll("#leakModeBtns button").forEach(b => {
       b.classList.toggle("active", b.dataset.lmode === state.leakInputMode);
+    });
+    document.querySelectorAll("#cvUnitBtns button").forEach(b => {
+      b.classList.toggle("active", b.dataset.cvunit === state.cvUnit);
     });
     document.querySelectorAll("#plotCModeBtns button").forEach(b => {
       b.classList.toggle("active", b.dataset.pmode === state.plotCMode);
@@ -3201,6 +3398,10 @@
       a.setAttribute("href", withLangParam(base, norm));
     });
 
+    const optF3Off = document.getElementById("optF3Off");
+    if (optF3Off && dict.f3OffOpt !== undefined) optF3Off.textContent = dict.f3OffOpt;
+
+    updatePlotAChrome();
     updatePlotCChrome();
     if (shouldRender !== false) renderAll();
   }
@@ -3302,6 +3503,21 @@
     });
   });
 
+  document.querySelectorAll("#cvUnitBtns button").forEach(b => {
+    b.addEventListener("click", () => {
+      state.cvUnit = b.dataset.cvunit;
+      updatePlotAChrome();
+      syncControlsToState();
+      if (lastSim) {
+        const cur = interpAtVg(lastSim.raw, state.vgCursor);
+        updateKPIsAndControls(lastSim, cur);
+        drawPlotA(lastSim, cur);
+      } else {
+        renderAll();
+      }
+    });
+  });
+
   document.querySelectorAll("#plotCModeBtns button").forEach(b => {
     b.addEventListener("click", () => {
       state.plotCMode = b.dataset.pmode;
@@ -3356,7 +3572,7 @@
   // Expose API for Node verification
   window.__LAB5 = {
     state, PRESETS, I18N,
-    leakKpos, leakAlpha, voxAtVg1, leakAlphaVg1, formatCurrent,
+    leakKpos, leakAlpha, voxAtVg1, leakAlphaVg1, formatCurrent, formatFreqShort,
     simulateDevice, interpAtVg, applyPreset, setLang, renderAll
   };
 
